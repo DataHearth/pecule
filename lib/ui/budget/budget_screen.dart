@@ -812,8 +812,8 @@ class _Chevron extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedRotation(
       turns: open ? 0 : -0.25,
-      duration: const Duration(milliseconds: 220),
-      curve: peculeCurve,
+      duration: foldDuration,
+      curve: foldCurve,
       child: PcIcon(PcIcons.chevD, size: 16, color: color),
     );
   }

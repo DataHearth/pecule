@@ -273,6 +273,28 @@ void main() {
     },
   );
 
+  testApp('a group is seen unfolding, not there at once', _phone, (
+    tester,
+  ) async {
+    final group = find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(CapsLabel),
+    );
+    double height() => tester.getSize(find.byType(Fold).first).height;
+    final full = height();
+    await tapOn(tester, group.first);
+    expect(height(), 0);
+
+    await tester.tap(group.first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(height(), inExclusiveRange(0, full * 0.25));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(height(), inExclusiveRange(full * 0.25, full));
+    await settle(tester);
+    expect(height(), full);
+  });
+
   testApp('every bar has the same length, whatever the amount', _phone, (
     tester,
   ) async {

@@ -17,6 +17,12 @@ const peculeCurve = Cubic(0.2, 0.8, 0.2, 1);
 const dockDuration = Duration(milliseconds: 320);
 const dockCurve = Curves.fastOutSlowIn;
 
+/// How a [Fold] opens and closes. [peculeCurve] would not do: it covers most of
+/// the height in the first frames, the very ones a phone drops as it builds
+/// what unfolds, which then seems to appear at once.
+const foldDuration = Duration(milliseconds: 300);
+const foldCurve = Curves.fastOutSlowIn;
+
 /// An amount of money: mono, tabular, and blurred while amounts are hidden.
 class Amount extends ConsumerWidget {
   const Amount(this.cents, {super.key, this.style, this.plus = false})
@@ -374,8 +380,8 @@ class Fold extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: open ? 1 : 0),
-      duration: const Duration(milliseconds: 260),
-      curve: peculeCurve,
+      duration: foldDuration,
+      curve: foldCurve,
       builder: (context, factor, child) => factor == 0
           ? const SizedBox(width: double.infinity)
           : ClipRect(
