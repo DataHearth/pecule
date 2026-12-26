@@ -1288,16 +1288,13 @@
   "budgetPickMonth": "Choisir un mois",
   "budgetReviewOps": "Opérations à valider",
   "budgetNoCategories": "Aucune catégorie pour l’instant. Créez-les dans les réglages.",
-  "budgetNoMatch": "Aucune catégorie ne correspond à ce filtre.",
   "budgetAddCategory": "Ajouter une catégorie",
   "budgetFix": "Corriger",
   "budgetFilterAll": "Toutes",
   "@budgetFilterAll": {
-    "description": "Categories or transactions, in a filter"
+    "description": "Transactions, in a filter"
   },
   "budgetFilterUnder": "À compléter",
-  "budgetFilterOver": "Dépassées",
-  "budgetFilterBalance": "Avec solde",
   "budgetFilter": "Filtrer les catégories",
   "budgetAssignMoneyTo": "Attribuer de l’argent à {name}",
   "@budgetAssignMoneyTo": {
@@ -1658,14 +1655,19 @@
       }
     }
   },
-  "budgetUnderfunded": "{count, plural, one{{count} catégorie} other{{count} catégories}} à compléter : {amount}",
-  "@budgetUnderfunded": {
+  "budgetAlertUnder": "{count} à compléter",
+  "@budgetAlertUnder": {
     "placeholders": {
       "count": {
         "type": "int"
-      },
-      "amount": {
-        "type": "String"
+      }
+    }
+  },
+  "budgetAlertOver": "{count, plural, one{{count} dépassée} other{{count} dépassées}}",
+  "@budgetAlertOver": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

@@ -318,17 +318,6 @@ void main() {
       find.text('Réservé au prochain prélèvement de la carte'),
       findsOneWidget,
     );
-
-    await scrollToTop(tester);
-    await tapOn(tester, find.text('Avec solde'));
-    expect(find.text('Courses'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Ajouter ou réorganiser des catégories'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Cadeaux'), findsOneWidget);
-    expect(find.text('Visa Premier'), findsNothing);
   });
 
   testApp(

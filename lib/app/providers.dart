@@ -97,7 +97,7 @@ class HideAmounts extends Toggle {
 
 final hideAmountsProvider = NotifierProvider<Toggle, bool>(HideAmounts.new);
 
-enum BudgetFilter { all, under, over, withBalance }
+enum BudgetFilter { all, under, over }
 
 class FilterNotifier extends Notifier<BudgetFilter> {
   @override

@@ -41,11 +41,23 @@ final _collapsedProvider = NotifierProvider<_Collapsed, Set<String>>(
   _Collapsed.new,
 );
 
+/// The groups shown folded: none while an alert narrows the list, or what it
+/// points at could stay out of sight.
+final _foldedProvider = Provider<Set<String>>(
+  (ref) => ref.watch(budgetFilterProvider) == BudgetFilter.all
+      ? ref.watch(_collapsedProvider)
+      : const {},
+);
+
+VoidCallback? _folding(WidgetRef ref, String groupId) =>
+    ref.watch(budgetFilterProvider) == BudgetFilter.all
+    ? () => ref.read(_collapsedProvider.notifier).toggle(groupId)
+    : null;
+
 bool _passes(BudgetFilter filter, CategoryBudget line) => switch (filter) {
   BudgetFilter.all => true,
   BudgetFilter.under => line.status == CategoryStatus.under,
   BudgetFilter.over => line.status == CategoryStatus.over,
-  BudgetFilter.withBalance => line.available > 0 && !line.isCard,
 };
 
 /// Width the table and its inspector need next to each other. A window
@@ -109,7 +121,19 @@ class BudgetScreen extends ConsumerWidget {
         ),
       ),
       data: (budget) {
-        final filter = ref.watch(budgetFilterProvider);
+        final picked = ref.watch(budgetFilterProvider);
+        final filter = budget.categories.any((line) => _passes(picked, line))
+            ? picked
+            : BudgetFilter.all;
+        // The last alert it showed is dealt with: it must not come back on its
+        // own with the next one.
+        if (filter != picked) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              ref.read(budgetFilterProvider.notifier).pick(filter);
+            }
+          });
+        }
         // A group whose categories are all hidden stays out of the way; one
         // that has none yet waits for its first.
         final filled = {
@@ -399,13 +423,25 @@ class _PhoneBudgetState extends ConsumerState<_PhoneBudget> {
                     budget: budget,
                     onTap: onOpenUncategorized,
                   ),
-                const SizedBox(height: 12),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  // Scrolled chips run to the edges of the screen, over the
-                  // padding of the list.
+                AnimatedSize(
+                  duration: foldDuration,
+                  curve: foldCurve,
+                  alignment: Alignment.topCenter,
                   clipBehavior: Clip.none,
-                  child: _Filters(budget: budget, height: 40, fontSize: 13.5),
+                  child: budget.underfunded.isEmpty && budget.overspent.isEmpty
+                      ? const SizedBox(width: double.infinity)
+                      : SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.only(top: 12),
+                          // Scrolled chips run to the edges of the screen, over
+                          // the padding of the list.
+                          clipBehavior: Clip.none,
+                          child: _Alerts(
+                            budget: budget,
+                            height: 40,
+                            fontSize: 13.5,
+                          ),
+                        ),
                 ),
                 for (final group in groups) ...[
                   const SizedBox(height: 12),
@@ -426,9 +462,7 @@ class _PhoneBudgetState extends ConsumerState<_PhoneBudget> {
                   Padding(
                     padding: const EdgeInsets.only(top: 32),
                     child: Text(
-                      budget.categories.isEmpty
-                          ? l10n.budgetNoCategories
-                          : l10n.budgetNoMatch,
+                      l10n.budgetNoCategories,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 14, color: c.textSecondary),
                     ),
@@ -735,10 +769,11 @@ class _Banner extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(
-                      toAssignHint(budget),
-                      style: const TextStyle(fontSize: 12.5, height: 1.35),
-                    ),
+                    if (toAssignHint(budget) case final hint?)
+                      Text(
+                        hint,
+                        style: const TextStyle(fontSize: 12.5, height: 1.35),
+                      ),
                   ],
                 ),
               ),
@@ -759,8 +794,10 @@ class _Banner extends StatelessWidget {
   }
 }
 
-class _Filters extends ConsumerWidget {
-  const _Filters({
+/// What needs a hand among the categories, each alert narrowing the list to
+/// those it counts until it is tapped again. Nothing when all is well.
+class _Alerts extends ConsumerWidget {
+  const _Alerts({
     required this.budget,
     required this.height,
     required this.fontSize,
@@ -774,11 +811,25 @@ class _Filters extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final current = ref.watch(budgetFilterProvider);
-    final chips = [
-      (BudgetFilter.all, l10n.budgetFilterAll, 0),
-      (BudgetFilter.under, l10n.budgetFilterUnder, budget.underfunded.length),
-      (BudgetFilter.over, l10n.budgetFilterOver, budget.overspent.length),
-      (BudgetFilter.withBalance, l10n.budgetFilterBalance, 0),
+    final under = budget.underfunded.length;
+    final over = budget.overspent.length;
+    final alerts = [
+      if (under > 0)
+        (
+          filter: BudgetFilter.under,
+          label: l10n.budgetAlertUnder(under),
+          amount: budget.missing,
+          fg: c.warn,
+          bg: c.warnBackground,
+        ),
+      if (over > 0)
+        (
+          filter: BudgetFilter.over,
+          label: l10n.budgetAlertOver(over),
+          amount: -budget.overspent.fold(0, (sum, l) => sum + l.available),
+          fg: c.bad,
+          bg: c.badBackground,
+        ),
     ];
     return Semantics(
       container: true,
@@ -787,41 +838,41 @@ class _Filters extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          for (final (filter, label, count) in chips)
+          for (final alert in alerts)
             Tappable(
-              onTap: () => ref.read(budgetFilterProvider.notifier).pick(filter),
+              onTap: () => ref
+                  .read(budgetFilterProvider.notifier)
+                  .pick(
+                    alert.filter == current ? BudgetFilter.all : alert.filter,
+                  ),
               radius: 999,
-              selected: filter == current,
+              selected: alert.filter == current,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 constraints: BoxConstraints(minHeight: height),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 13),
                 decoration: BoxDecoration(
-                  color: filter == current ? c.text : c.surface,
+                  color: alert.filter == current ? alert.fg : alert.bg,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: filter == current ? c.text : c.line,
-                  ),
                 ),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
-                    color: filter == current ? c.background : c.textSecondary,
+                    color: alert.filter == current ? c.surface : alert.fg,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
+                    spacing: 8,
                     children: [
-                      Text(label),
-                      if (count > 0)
-                        Opacity(
-                          opacity: 0.85,
-                          child: Text(
-                            '$count',
-                            style: TextStyle(fontSize: fontSize - 1.5).amount,
-                          ),
+                      Text(alert.label),
+                      Amount(
+                        alert.amount,
+                        style: TextStyle(
+                          fontSize: fontSize - 1,
+                          fontWeight: FontWeight.w500,
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -918,15 +969,14 @@ class _PhoneGroup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final open = !ref.watch(_collapsedProvider).contains(group.group.id);
+    final open = !ref.watch(_foldedProvider).contains(group.group.id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           expanded: open,
           child: Tappable(
-            onTap: () =>
-                ref.read(_collapsedProvider.notifier).toggle(group.group.id),
+            onTap: _folding(ref, group.group.id),
             child: Container(
               constraints: const BoxConstraints(minHeight: 40),
               // The total lines up with the amounts of the rows, which stand
@@ -1235,7 +1285,7 @@ class _WideBudget extends ConsumerWidget {
         .where((line) => line.category.id == selectedId)
         .firstOrNull;
     final undoable = ref.watch(undoableProvider).value;
-    final folded = ref.watch(_collapsedProvider);
+    final folded = ref.watch(_foldedProvider);
     final rows = [
       for (final group in groups)
         if (!folded.contains(group.group.id))
@@ -1338,7 +1388,7 @@ class _WideBudget extends ConsumerWidget {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   reverse: true,
-                  child: _Filters(
+                  child: _Alerts(
                     budget: budget,
                     height: m.controlHeight - 2,
                     fontSize: 12.5,
@@ -1597,7 +1647,7 @@ class _WideGroup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final open = !ref.watch(_collapsedProvider).contains(group.group.id);
+    final open = !ref.watch(_foldedProvider).contains(group.group.id);
     final selectedId = ref.watch(selectedCategoryProvider);
     final total = TextStyle(fontSize: 12.5, color: c.textSecondary);
     return Padding(
@@ -1610,9 +1660,7 @@ class _WideGroup extends ConsumerWidget {
               Semantics(
                 expanded: open,
                 child: Tappable(
-                  onTap: () => ref
-                      .read(_collapsedProvider.notifier)
-                      .toggle(group.group.id),
+                  onTap: _folding(ref, group.group.id),
                   child: SizedBox(
                     height: 30,
                     child: Row(

@@ -203,7 +203,7 @@ String toAssignLine(BudgetMonth budget) => budget.toAssign == 0
         formatCents(budget.toAssign.abs()),
       );
 
-String toAssignHint(BudgetMonth budget) {
+String? toAssignHint(BudgetMonth budget) {
   final toAssign = budget.toAssign;
   switch (budget.shortfall) {
     case Shortfall.overassigned:
@@ -221,15 +221,14 @@ String toAssignHint(BudgetMonth budget) {
         ? l10n.budgetTakenLater(formatCents(budget.unassigned))
         : l10n.budgetNothingToShare;
   }
-  final count = budget.underfunded.length;
-  if (count == 0) {
+  if (budget.underfunded.isEmpty) {
     final paused = budget.categories.where((c) => c.paused).length;
     if (paused > 0) return l10n.budgetGoalsPaused(paused);
     return budget.categories.any((c) => c.hasGoal && !c.isCard)
         ? l10n.budgetGoalsFunded
         : l10n.budgetToShareOut;
   }
-  return l10n.budgetUnderfunded(count, formatCents(budget.missing));
+  return null;
 }
 
 /// A navigation entry read aloud with what waits behind it.

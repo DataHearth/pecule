@@ -1901,9 +1901,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune catégorie pour l’instant. Créez-les dans les réglages.';
 
   @override
-  String get budgetNoMatch => 'Aucune catégorie ne correspond à ce filtre.';
-
-  @override
   String get budgetAddCategory => 'Ajouter une catégorie';
 
   @override
@@ -1914,12 +1911,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get budgetFilterUnder => 'À compléter';
-
-  @override
-  String get budgetFilterOver => 'Dépassées';
-
-  @override
-  String get budgetFilterBalance => 'Avec solde';
 
   @override
   String get budgetFilter => 'Filtrer les catégories';
@@ -2327,14 +2318,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String budgetUnderfunded(int count, String amount) {
+  String budgetAlertUnder(int count) {
+    return '$count à compléter';
+  }
+
+  @override
+  String budgetAlertOver(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count catégories',
-      one: '$count catégorie',
+      other: '$count dépassées',
+      one: '$count dépassée',
     );
-    return '$_temp0 à compléter : $amount';
+    return '$_temp0';
   }
 
   @override

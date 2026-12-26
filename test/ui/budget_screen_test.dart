@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecule/app/providers.dart';
 import 'package:pecule/budget/budget_math.dart';
 import 'package:pecule/budget/settings.dart';
 import 'package:pecule/core/money.dart';
@@ -27,6 +28,22 @@ Finder _assignTo(String category) =>
 Finder _padOn(String category) => find.byWidgetPredicate(
   (w) => w is AssignPad && w.line.category.name == category,
 );
+
+/// The alert over the list that narrows it to [filter].
+Finder _alert(BudgetFilter filter) => find.textContaining(
+  RegExp(
+    filter == BudgetFilter.under ? r'^\d+ à compléter$' : r'^\d+ dépassées?$',
+  ),
+);
+
+/// Covers every overspent category but [except].
+Future<void> _cover(BudgetRepository repo, {String? except}) async {
+  const month = Month(2026, 12);
+  for (final line in computeBudget(await repo.load(), month).overspent) {
+    if (line.category.name == except) continue;
+    await repo.moveMoney(month, to: line.category, amount: -line.available);
+  }
+}
 
 Finder _onPad(Finder what) =>
     find.descendant(of: find.byType(AssignPad), matching: what);
@@ -102,7 +119,7 @@ void main() {
   testApp('a filter leaves out the groups without a category', _phone, (
     tester,
   ) async {
-    await tapOn(tester, find.text(l10n.budgetFilterUnder));
+    await tapOn(tester, _alert(BudgetFilter.under));
     expect(find.text(l10n.budgetAddCategory), findsNothing);
   }, prepare: (repo) => repo.createGroup('Vacances', position: -1));
 
@@ -193,20 +210,23 @@ void main() {
   testApp('the total of a group lines up with the amounts under it', _phone, (
     tester,
   ) async {
-    final amounts = find.descendant(
-      of: find.byType(ListView),
-      matching: find.byType(Amount),
+    final total = tester.getRect(
+      find.descendant(
+        of: find
+            .ancestor(
+              of: find.text('CHARGES FIXES'),
+              matching: find.byType(Row),
+            )
+            .first,
+        matching: find.byType(Amount),
+      ),
     );
     final tag = find.byType(AvailableTag).first;
     final row = tester.getRect(
       find.descendant(of: tag, matching: find.byType(Amount)),
     );
-    // The first two are the banner's and the total of the first group.
-    expect(
-      tester.getRect(amounts.at(1)).right,
-      moreOrLessEquals(row.right, epsilon: 0.5),
-    );
-    expect(tester.getRect(amounts.at(1)).bottom, lessThan(row.top));
+    expect(total.right, moreOrLessEquals(row.right, epsilon: 0.5));
+    expect(total.bottom, lessThan(row.top));
   });
 
   testApp('the keypad goes down as the navigation comes back up', _phone, (
@@ -533,25 +553,61 @@ void main() {
     expect(find.text(formatCents(26400)), findsOneWidget);
   });
 
-  testApp('filters keep only the matching categories', _phone, (tester) async {
-    await tapOn(tester, find.text('Dépassées'));
+  testApp('an alert keeps only what it counts, until tapped again', _phone, (
+    tester,
+  ) async {
+    final alert = _alert(BudgetFilter.over);
+    final group = find.text('QUOTIDIEN');
+    await tapOn(tester, group);
+    final size = tester.getSize(alert);
 
-    expect(find.text('Restaurants'), findsOneWidget);
+    await tapOn(tester, alert);
+    // Its group was folded: the category would be out of sight.
+    expect(find.text('Restaurants').hitTestable(), findsOneWidget);
     expect(find.text('Loyer'), findsNothing);
     expect(find.text('CHARGES FIXES'), findsNothing);
+    expect(tester.getSize(alert), size);
+
+    await tapOn(tester, alert);
+    expect(find.text('Loyer'), findsOneWidget);
+    expect(find.text('Restaurants').hitTestable(), findsNothing);
   });
 
-  testApp('the filters of a phone hold on one line', _phone, (tester) async {
-    final lines = {
-      for (final label in [
-        l10n.budgetFilterAll,
-        l10n.budgetFilterUnder,
-        l10n.budgetFilterOver,
-        l10n.budgetFilterBalance,
-      ])
-        tester.getTopLeft(find.text(label)).dy,
-    };
-    expect(lines, hasLength(1));
+  testApp('an alert goes with what it told, and the list is whole', _phone, (
+    tester,
+  ) async {
+    await tapOn(tester, _alert(BudgetFilter.over));
+    await tapOn(tester, find.text('Restaurants'));
+    await tapOn(tester, _onPad(find.text(l10n.budgetCover)));
+    await tapOn(tester, find.text('Reste à attribuer'));
+
+    expect(_alert(BudgetFilter.over), findsNothing);
+    expect(_alert(BudgetFilter.under), findsOneWidget);
+    expect(find.text('Loyer'), findsOneWidget);
+  }, prepare: (repo) => _cover(repo, except: 'Restaurants'));
+
+  testApp(
+    'without a goal nor a category to fix, no alert shows',
+    _phone,
+    (tester) async {
+      expect(find.text('RESTE À ATTRIBUER'), findsOneWidget);
+      expect(_alert(BudgetFilter.under), findsNothing);
+      expect(_alert(BudgetFilter.over), findsNothing);
+    },
+    prepare: (repo) async {
+      for (final category in (await repo.load()).categories) {
+        if (category.goalKind != null) await repo.setGoal(category);
+      }
+      await _cover(repo);
+    },
+  );
+
+  testApp('the alerts of a computer narrow its table', _desktop, (
+    tester,
+  ) async {
+    await tapOn(tester, _alert(BudgetFilter.over));
+    expect(find.text('Restaurants'), findsOneWidget);
+    expect(find.text('Loyer'), findsNothing);
   });
 
   testApp(

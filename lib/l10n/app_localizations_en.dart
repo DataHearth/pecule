@@ -1895,9 +1895,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No categories yet. Create them in the settings.';
 
   @override
-  String get budgetNoMatch => 'No category matches this filter.';
-
-  @override
   String get budgetAddCategory => 'Add a category';
 
   @override
@@ -1908,12 +1905,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetFilterUnder => 'Underfunded';
-
-  @override
-  String get budgetFilterOver => 'Overspent';
-
-  @override
-  String get budgetFilterBalance => 'With money';
 
   @override
   String get budgetFilter => 'Filter categories';
@@ -2318,14 +2309,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String budgetUnderfunded(int count, String amount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count categories',
-      one: '$count category',
-    );
-    return '$_temp0 underfunded: $amount';
+  String budgetAlertUnder(int count) {
+    return '$count underfunded';
+  }
+
+  @override
+  String budgetAlertOver(int count) {
+    return '$count overspent';
   }
 
   @override

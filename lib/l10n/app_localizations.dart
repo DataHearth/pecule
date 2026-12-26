@@ -3015,12 +3015,6 @@ abstract class AppLocalizations {
   /// **'Aucune catégorie pour l’instant. Créez-les dans les réglages.'**
   String get budgetNoCategories;
 
-  /// No description provided for @budgetNoMatch.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune catégorie ne correspond à ce filtre.'**
-  String get budgetNoMatch;
-
   /// No description provided for @budgetAddCategory.
   ///
   /// In fr, this message translates to:
@@ -3033,7 +3027,7 @@ abstract class AppLocalizations {
   /// **'Corriger'**
   String get budgetFix;
 
-  /// Categories or transactions, in a filter
+  /// Transactions, in a filter
   ///
   /// In fr, this message translates to:
   /// **'Toutes'**
@@ -3044,18 +3038,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'À compléter'**
   String get budgetFilterUnder;
-
-  /// No description provided for @budgetFilterOver.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dépassées'**
-  String get budgetFilterOver;
-
-  /// No description provided for @budgetFilterBalance.
-  ///
-  /// In fr, this message translates to:
-  /// **'Avec solde'**
-  String get budgetFilterBalance;
 
   /// No description provided for @budgetFilter.
   ///
@@ -3687,11 +3669,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} objectif en pause, rien d’autre à compléter} other{{count} objectifs en pause, rien d’autre à compléter}}'**
   String budgetGoalsPaused(int count);
 
-  /// No description provided for @budgetUnderfunded.
+  /// No description provided for @budgetAlertUnder.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, one{{count} catégorie} other{{count} catégories}} à compléter : {amount}'**
-  String budgetUnderfunded(int count, String amount);
+  /// **'{count} à compléter'**
+  String budgetAlertUnder(int count);
+
+  /// No description provided for @budgetAlertOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} dépassée} other{{count} dépassées}}'**
+  String budgetAlertOver(int count);
 
   /// No description provided for @budgetUncategorizedShort.
   ///
