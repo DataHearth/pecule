@@ -23,6 +23,7 @@ import 'package:pecule/l10n/app_localizations_fr.dart';
 import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/main.dart';
 import 'package:pecule/sync/sync_store.dart';
+import 'package:pecule/ui/budget/keypad.dart';
 import 'package:pecule/ui/import/import_screen.dart';
 import 'package:pecule/ui/settings/lock.dart';
 import 'package:pecule/ui/transactions/form_parts.dart';
@@ -249,6 +250,17 @@ Future<void> typeKeys(WidgetTester tester, String keys) async {
     await tester.pump();
   }
   await settle(tester);
+}
+
+/// Presses [keys], digits only, on the keypad of a panel of the budget: `1250`
+/// types 12,50.
+Future<void> typeCentsOn(WidgetTester tester, String keys) async {
+  for (final key in keys.split('')) {
+    await tapOn(
+      tester,
+      find.descendant(of: find.byType(AmountKeypad), matching: find.text(key)),
+    );
+  }
 }
 
 /// Opens the payee of the transaction form on a touch screen and picks

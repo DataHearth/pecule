@@ -5,22 +5,12 @@ import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/import/classify.dart';
 import 'package:pecule/import/statement.dart';
 import 'package:pecule/theme/pecule_theme.dart';
-import 'package:pecule/ui/budget/keypad.dart';
 import 'package:pecule/ui/budget/move_sheet.dart';
 
 import 'harness.dart';
 
 const _phone = Size(390, 844);
 const _desktop = Size(1280, 824);
-
-Future<void> _type(WidgetTester tester, String keys) async {
-  for (final key in keys.split('')) {
-    await tapOn(
-      tester,
-      find.descendant(of: find.byType(AmountKeypad), matching: find.text(key)),
-    );
-  }
-}
 
 /// A budget without categories, where the bank took [lines].
 Future<void> Function(BudgetRepository) _bankOnly(List<int> lines) =>
@@ -280,7 +270,7 @@ void main() {
     // A card's payment category is filled by its spending, not by hand.
     expect(find.text('Visa Premier'), findsNothing);
     await tapOn(tester, find.text('Abonnements').last);
-    await _type(tester, '1200');
+    await typeCentsOn(tester, '1200');
     await tapOn(tester, find.text('Déplacer ${formatCents(1200)}'));
     expect(find.text('Déplacer de l’argent'), findsNothing);
   });

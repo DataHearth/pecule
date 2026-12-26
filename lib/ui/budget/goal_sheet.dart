@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../budget/budget_math.dart';
+import '../../core/calc.dart';
 import '../../core/money.dart';
 import '../../core/month.dart';
 import '../../data/database.dart';
@@ -14,7 +15,9 @@ import '../../theme/pecule_theme.dart';
 import '../icons.dart';
 import '../labels.dart';
 import '../panel.dart';
+import '../transactions/form_parts.dart';
 import '../widgets.dart';
+import 'keypad.dart';
 
 Future<void> showGoal(BuildContext context, {required String categoryId}) {
   return showPanel(context, (_) => GoalPanel(categoryId: categoryId));
@@ -113,7 +116,12 @@ class GoalPanel extends ConsumerStatefulWidget {
 }
 
 class _GoalPanelState extends ConsumerState<GoalPanel> {
+  /// The amount typed in a field, or on the keypad of a touch screen.
   final _amount = TextEditingController();
+  var _tape = const AmountTape(0);
+
+  /// The keypad is unfolded.
+  var _pad = false;
   String? _kind;
   int? _day;
   Month? _due;
@@ -151,14 +159,19 @@ class _GoalPanelState extends ConsumerState<GoalPanel> {
       _refill = category.goalRefill;
       _repeat = category.goalRepeat;
       _snooze = category.goalSnoozed == month.key;
-      if (category.goalAmount != null) {
-        _amount.text = entryCents(category.goalAmount!);
+      if (category.goalAmount case final amount?) {
+        _amount.text = entryCents(amount);
+        _tape = AmountTape(amount);
+      } else {
+        _pad = true;
       }
     }
     final kind = _kind!;
     final dated = kind == 'yearly' || kind == 'target';
     final due = dated ? _due ?? _defaultDue(kind, month) : null;
-    final amount = parseCents(_amount.text) ?? 0;
+    final touch = m.touch;
+    final amount = touch ? _tape.total : parseCents(_amount.text) ?? 0;
+    final amountLabel = _kinds.firstWhere((k) => k.$1 == kind).$4;
     final snoozed = _snooze
         ? month.key
         : category.goalSnoozed == month.key
@@ -268,13 +281,38 @@ class _GoalPanelState extends ConsumerState<GoalPanel> {
                     ],
                   ),
                 ),
-                LabeledField(
-                  label: _kinds.firstWhere((k) => k.$1 == kind).$4,
-                  controller: _amount,
-                  hint: '0,00',
-                  amount: true,
-                  onChanged: (_) => setState(() {}),
-                ),
+                if (touch)
+                  Column(
+                    children: [
+                      AmountBox(
+                        label: amountLabel,
+                        tape: _tape,
+                        sign: '',
+                        typing: _pad,
+                        income: false,
+                        shake: 0,
+                        onTap: () => setState(() => _pad = !_pad),
+                      ),
+                      Fold(
+                        open: _pad,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: AmountKeypad(
+                            onKey: (key) =>
+                                setState(() => _tape = _tape.press(key)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  LabeledField(
+                    label: amountLabel,
+                    controller: _amount,
+                    hint: '0,00',
+                    amount: true,
+                    onChanged: (_) => setState(() {}),
+                  ),
                 if (kind == 'monthly')
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

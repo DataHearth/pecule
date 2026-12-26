@@ -447,14 +447,19 @@ class AmountBox extends StatelessWidget {
               children: [
                 CapsLabel(label),
                 TapeLines(tape),
-                Amount.text(
-                  '$sign$figure\u00A0$symbol',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w600,
-                    height: 1.1,
-                    color: income ? c.ok : c.text,
-                  ).amount,
+                // Larger text on a narrow phone: it shrinks rather than lose digits.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Amount.text(
+                    '$sign$figure\u00A0$symbol',
+                    style: TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                      color: income ? c.ok : c.text,
+                    ).amount,
+                  ),
                 ),
                 if (error case final text?)
                   Text(text, style: TextStyle(fontSize: 12.5, color: c.bad)),

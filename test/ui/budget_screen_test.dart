@@ -12,6 +12,7 @@ import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/theme/pecule_theme.dart';
 import 'package:pecule/ui/budget/assign_pad.dart';
 import 'package:pecule/ui/budget/assigned_cell.dart';
+import 'package:pecule/ui/budget/keypad.dart';
 import 'package:pecule/ui/widgets.dart';
 
 import 'harness.dart';
@@ -981,8 +982,8 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.enterText(find.widgetWithText(TextField, '0,00'), '75');
-    await settle(tester);
+    expect(find.byType(TextField), findsNothing);
+    await typeCentsOn(tester, '7500');
     expect(
       find.text(
         'Attribuez ${formatCents(1500)} ce mois-ci pour tenir le rythme.',
@@ -1009,6 +1010,11 @@ void main() {
     expect(find.textContaining('Compléter ce mois'), findsNothing);
 
     await tapOn(tester, find.text('Modifier'));
+    // Folded until the amount is tapped; digits then write over it.
+    expect(find.byType(AmountKeypad).hitTestable(), findsNothing);
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonAmount));
+    await typeCentsOn(tester, '8000');
+    expect(find.text('${formatCents(8000)} chaque mois'), findsOneWidget);
     await tapOn(tester, find.text('Supprimer l’objectif'));
     expect(find.text('Sans objectif'), findsWidgets);
     expect(find.text('À compléter'), findsNothing);

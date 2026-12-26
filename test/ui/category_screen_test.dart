@@ -242,8 +242,7 @@ void main() {
     await tapOn(tester, find.text('Montant à une date'));
     expect(find.text('Recommencer une fois atteint'), findsOneWidget);
     await tapOn(tester, find.text('Chaque mois'));
-    await tester.enterText(find.widgetWithText(TextField, '0,00'), '75');
-    await settle(tester);
+    await typeCentsOn(tester, '7500');
     expect(
       find.text('Ne plus rien demander avant janvier 2027'),
       findsOneWidget,
@@ -279,8 +278,7 @@ void main() {
     );
     await openCategory(tester, 'Passe-temps');
     await tapOn(tester, find.text('Ajouter un objectif'));
-    await tester.enterText(find.widgetWithText(TextField, '0,00'), '240');
-    await settle(tester);
+    await typeCentsOn(tester, '24000');
     await tapOn(tester, find.text('Compter ce qui reste'));
     expect(
       find.text('Revenir à ${formatCents(24000)} chaque mois'),
