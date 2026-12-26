@@ -61,6 +61,16 @@ class CategoryBudget {
   /// Whether the goal is paused this month.
   final bool paused;
 
+  /// This category once [assigned] is what it is given this month.
+  CategoryBudget assigning(int assigned) => CategoryBudget(
+    category: category,
+    carry: carry,
+    assigned: assigned,
+    activity: activity,
+    need: need,
+    paused: paused,
+  );
+
   int get available => carry + assigned + activity;
 
   int get missing => math.max(0, need - assigned);

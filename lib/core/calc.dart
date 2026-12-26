@@ -5,6 +5,7 @@ abstract final class CalcKey {
   static const erase = 'erase';
   static const plus = '+';
   static const minus = '-';
+  static const equals = '=';
   static const doubleZero = '00';
 }
 
@@ -23,15 +24,19 @@ int typeCents(int cents, String key) {
 typedef TapeLine = ({bool minus, int cents});
 
 /// An amount to change, typed from its cents. Digits write a new one over
-/// [start]; plus and minus put a line of their own under what is there.
+/// [start]; plus and minus put a line of their own under what is there, and
+/// equals brings the lines down to what they come to.
 class AmountTape {
-  const AmountTape(this.start, [this.lines = const []]);
+  const AmountTape(this.start, [this.lines = const [], this._summed = false]);
 
   /// What the amount is as long as nothing is typed.
   final int start;
 
   /// Empty until something is typed.
   final List<TapeLine> lines;
+
+  /// Equals was pressed last: the next digit starts an amount of its own.
+  final bool _summed;
 
   bool get touched => lines.isNotEmpty;
 
@@ -48,10 +53,14 @@ class AmountTape {
 
   TapeLine get _first => (minus: start < 0, cents: start.abs());
 
-  /// The tape once [key] is pressed: digits, [CalcKey.erase], or an
-  /// operator, which replaces the one of a line still empty. Erasing an
-  /// empty line drops it, but for the first.
+  /// The tape once [key] is pressed: digits, [CalcKey.erase],
+  /// [CalcKey.equals], or an operator, which replaces the one of a line still
+  /// empty. Erasing an empty line drops it, but for the first.
   AmountTape press(String key) {
+    if (key == CalcKey.equals) {
+      if (!touched) return this;
+      return AmountTape(start, [(minus: total < 0, cents: total.abs())], true);
+    }
     if (key == CalcKey.plus || key == CalcKey.minus) {
       final empty = lines.length > 1 && lines.last.cents == 0;
       return AmountTape(start, [
@@ -68,7 +77,7 @@ class AmountTape {
           (minus: last.minus, cents: typeCents(last.cents, key)),
       ]);
     }
-    if (!touched) {
+    if (!touched || _summed) {
       return AmountTape(start, [(minus: false, cents: typeCents(0, key))]);
     }
     return AmountTape(start, [

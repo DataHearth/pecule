@@ -525,7 +525,9 @@ class FormKeypad extends StatelessWidget {
 
   final ValueChanged<String> onKey;
 
-  /// Whether a key leaves without keeping anything, in place of « 00 ».
+  /// Whether a key leaves without keeping anything, in place of « 00 », and
+  /// another sums up without leaving. The digits then stand on no key of their
+  /// own, to weigh less under the list.
   final bool cancels;
 
   /// The operator of the calculation under way, highlighted.
@@ -542,15 +544,24 @@ class FormKeypad extends StatelessWidget {
     final c = context.colors;
     final m = context.metrics;
     final gap = tall ? 10.0 : 6.0;
-    final keyHeight = tall ? 72.0 : 52.0;
-    Widget key(String k, {double? height}) {
+    final keyHeight = tall
+        ? 72.0
+        : cancels
+        ? 48.0
+        : 52.0;
+    Widget key(String k) {
       final isOperator = const {
         CalcKey.plus,
         CalcKey.minus,
+        CalcKey.equals,
         CalcKey.erase,
         cancel,
       }.contains(k);
       final isDone = k == done;
+      final bare =
+          cancels &&
+          (!isOperator || k == CalcKey.erase || k == cancel) &&
+          !isDone;
       final on = k == operator;
       final label = switch (k) {
         CalcKey.erase => l10n.commonEraseDigit,
@@ -558,6 +569,7 @@ class FormKeypad extends StatelessWidget {
         cancel => l10n.commonCancel,
         CalcKey.plus => l10n.commonAdd,
         CalcKey.minus => l10n.transactionKeypadMinus,
+        CalcKey.equals => l10n.commonEquals,
         _ => k,
       };
       final foreground = isDone ? c.onAccent : c.text;
@@ -570,6 +582,8 @@ class FormKeypad extends StatelessWidget {
           child: Material(
             color: isDone
                 ? c.accent
+                : bare
+                ? Colors.transparent
                 : isOperator
                 ? c.surfaceMuted
                 : tall
@@ -579,7 +593,7 @@ class FormKeypad extends StatelessWidget {
               borderRadius: BorderRadius.circular(m.radiusLarge),
               side: on
                   ? BorderSide(color: c.accent, width: 2)
-                  : isOperator || isDone
+                  : isOperator || isDone || bare
                   ? BorderSide.none
                   : BorderSide(color: c.line),
             ),
@@ -587,7 +601,7 @@ class FormKeypad extends StatelessWidget {
               onTap: () => onKey(k),
               borderRadius: BorderRadius.circular(m.radiusLarge),
               child: SizedBox(
-                height: height ?? keyHeight,
+                height: keyHeight,
                 child: Center(
                   child: switch (k) {
                     CalcKey.erase => PcIcon(
@@ -622,18 +636,13 @@ class FormKeypad extends StatelessWidget {
             ['1', '4', '7', cancel],
             ['2', '5', '8', '0'],
             ['3', '6', '9', CalcKey.erase],
-            [CalcKey.plus, CalcKey.minus, done],
+            [CalcKey.plus, CalcKey.minus, CalcKey.equals, done],
           ])
             Expanded(
               child: Column(
                 spacing: gap,
                 children: [
-                  for (final k in column)
-                    Row(
-                      children: [
-                        key(k, height: k == done ? 2 * keyHeight + gap : null),
-                      ],
-                    ),
+                  for (final k in column) Row(children: [key(k)]),
                 ],
               ),
             ),

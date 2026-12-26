@@ -6,6 +6,8 @@ import '../../app/providers.dart';
 import '../../budget/budget_math.dart';
 import '../../budget/schedule.dart';
 import '../../budget/stored_names.dart';
+import '../../core/calc.dart';
+import '../../core/money.dart';
 import '../../core/month.dart';
 import '../../data/database.dart';
 import '../../l10n/l10n.dart';
@@ -215,6 +217,31 @@ class _PhoneBudgetState extends ConsumerState<_PhoneBudget> {
   BuildContext? _row;
   double? _viewport;
 
+  /// What the keypad holds, shown by the row of its category. Once saved, an
+  /// amount stays until the budget has it: the row would otherwise go back to
+  /// the old one for a moment.
+  ({String category, AmountTape tape})? _typed;
+
+  @override
+  void didUpdateWidget(_PhoneBudget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final typed = _typed;
+    if (typed == null) return;
+    int? assigned(BudgetMonth budget) =>
+        lineOf(budget, typed.category)?.assigned;
+    if (oldWidget.budget.month != widget.budget.month) {
+      _typed = null;
+    } else if (typed.tape.touched) {
+      if (widget.assigning == typed.category) return;
+      // The keypad saves when it goes on to another row, not when it closes.
+      _typed = widget.assigning == null
+          ? null
+          : (category: typed.category, tape: AmountTape(typed.tape.total));
+    } else if (assigned(oldWidget.budget) != assigned(widget.budget)) {
+      _typed = null;
+    }
+  }
+
   void _showRow([Duration duration = const Duration(milliseconds: 220)]) {
     final row = _row;
     if (widget.assigning == null || row == null || !row.mounted) return;
@@ -267,6 +294,9 @@ class _PhoneBudgetState extends ConsumerState<_PhoneBudget> {
                       line: line,
                       onClose: () => onAssign(null),
                       onOpenDetails: () => onOpenCategory(line.category.id),
+                      onTyped: (tape) => setState(
+                        () => _typed = (category: line.category.id, tape: tape),
+                      ),
                     ),
             ),
           ],
@@ -381,8 +411,9 @@ class _PhoneBudgetState extends ConsumerState<_PhoneBudget> {
                   const SizedBox(height: 12),
                   _PhoneGroup(
                     group: group,
-                    month: budget.month,
+                    budget: budget,
                     assigning: assigning,
+                    typed: _typed,
                     onAssign: onAssign,
                     onSelected: (row) {
                       _row = row;
@@ -866,16 +897,20 @@ class _AddCategory extends StatelessWidget {
 class _PhoneGroup extends ConsumerWidget {
   const _PhoneGroup({
     required this.group,
-    required this.month,
+    required this.budget,
     required this.assigning,
+    required this.typed,
     required this.onAssign,
     required this.onSelected,
     required this.onAddCategory,
   });
 
   final GroupBudget group;
-  final Month month;
+  final BudgetMonth budget;
   final String? assigning;
+
+  /// What the keypad holds for a category, not assigned yet.
+  final ({String category, AmountTape tape})? typed;
   final ValueChanged<String?> onAssign;
   final ValueChanged<BuildContext> onSelected;
   final VoidCallback onAddCategory;
@@ -951,7 +986,10 @@ class _PhoneGroup extends ConsumerWidget {
                       ),
                       child: _PhoneRow(
                         line: line,
-                        month: month,
+                        budget: budget,
+                        tape: typed?.category == line.category.id
+                            ? typed!.tape
+                            : null,
                         selected: line.category.id == assigning,
                         onSelected: onSelected,
                         onTap: () => onAssign(line.category.id),
@@ -973,14 +1011,18 @@ const _rowEnd = 12.0;
 class _PhoneRow extends ConsumerStatefulWidget {
   const _PhoneRow({
     required this.line,
-    required this.month,
+    required this.budget,
+    required this.tape,
     required this.selected,
     required this.onSelected,
     required this.onTap,
   });
 
   final CategoryBudget line;
-  final Month month;
+  final BudgetMonth budget;
+
+  /// What is typed for it; null shows what it is assigned.
+  final AmountTape? tape;
 
   /// Its amount is being typed.
   final bool selected;
@@ -1008,27 +1050,29 @@ class _PhoneRowState extends ConsumerState<_PhoneRow> {
   Widget build(BuildContext context) {
     final bars = ref.watch(prefsProvider).bars;
     final c = context.colors;
-    final line = widget.line;
+    final _PhoneRow(:budget, :tape, :selected) = widget;
+    final assigned = tape?.total ?? widget.line.assigned;
+    final line = widget.line.assigning(assigned);
     final name = Text(
       line.category.name,
       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
     );
     final hint = Amount.text(
-      statusHint(line, widget.month),
+      statusHint(line, budget.month),
       wrap: true,
       style: TextStyle(fontSize: 12, color: hintColor(c, line.status)),
     );
     return ColoredBox(
-      color: widget.selected ? c.accentSoft : Colors.transparent,
+      color: selected ? c.accentSoft : Colors.transparent,
       child: Tappable(
         onTap: widget.onTap,
         radius: 0,
-        selected: widget.selected ? true : null,
+        selected: selected ? true : null,
         semanticLabel: l10n.budgetAssignMoneyTo(line.category.name),
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           padding: EdgeInsets.fromLTRB(14, bars ? 6 : 8, _rowEnd, bars ? 6 : 8),
-          child: bars
+          child: bars || selected
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
@@ -1037,16 +1081,46 @@ class _PhoneRowState extends ConsumerState<_PhoneRow> {
                       spacing: 8,
                       children: [
                         Expanded(child: name),
+                        if (selected)
+                          Semantics(
+                            liveRegion: true,
+                            child: Amount(
+                              assigned,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: assigned < 0 ? c.bad : c.accentText,
+                              ),
+                            ),
+                          ),
                         AvailableTag(line, height: 24),
                       ],
                     ),
                     // Below the amount rather than beside it: every bar has
                     // the same length, whatever the amount.
-                    Meter(
-                      percent: line.percent,
-                      color: meterColor(c, line.status),
-                    ),
-                    hint,
+                    if (bars)
+                      Meter(
+                        percent: line.percent,
+                        color: meterColor(c, line.status),
+                      ),
+                    if (selected)
+                      Row(
+                        spacing: 12,
+                        children: [
+                          Expanded(
+                            child: tape != null && tape.lines.length > 1
+                                ? _Calculation(tape)
+                                : hint,
+                          ),
+                          _LeftToAssign(
+                            budget.toAssignAfter(
+                              assigned - widget.line.assigned,
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      hint,
                   ],
                 )
               : Row(
@@ -1063,6 +1137,65 @@ class _PhoneRowState extends ConsumerState<_PhoneRow> {
                   ],
                 ),
         ),
+      ),
+    );
+  }
+}
+
+/// The calculation typed, on one line whose end stays in sight.
+class _Calculation extends StatelessWidget {
+  const _Calculation(this.tape);
+
+  final AmountTape tape;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = StringBuffer();
+    for (final (i, line) in tape.lines.indexed) {
+      if (i > 0) text.write(line.minus ? ' − ' : ' + ');
+      text.write(
+        formatCents(
+          i == 0 && line.minus ? -line.cents : line.cents,
+          bare: true,
+        ),
+      );
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      heightFactor: 1,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        reverse: true,
+        physics: const NeverScrollableScrollPhysics(),
+        child: Amount.text(
+          '$text',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: context.colors.accentText,
+          ).amount,
+        ),
+      ),
+    );
+  }
+}
+
+/// What the month still has to assign with what is typed: the banner that
+/// says it may be scrolled away.
+class _LeftToAssign extends StatelessWidget {
+  const _LeftToAssign(this.cents);
+
+  final int cents;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Amount.text(
+      l10n.commonLabelValue(l10n.commonToAssign, formatCents(cents)),
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: cents < 0 ? c.bad : c.text,
       ),
     );
   }

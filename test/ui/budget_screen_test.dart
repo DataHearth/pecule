@@ -11,7 +11,6 @@ import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/theme/pecule_theme.dart';
 import 'package:pecule/ui/budget/assign_pad.dart';
-import 'package:pecule/ui/budget/assign_sheet.dart';
 import 'package:pecule/ui/budget/assigned_cell.dart';
 import 'package:pecule/ui/widgets.dart';
 
@@ -22,6 +21,14 @@ const _desktop = Size(1280, 824);
 
 Finder _assignTo(String category) =>
     find.bySemanticsLabel(RegExp('Attribuer de l’argent à $category'));
+
+/// The keypad, typing on [category].
+Finder _padOn(String category) => find.byWidgetPredicate(
+  (w) => w is AssignPad && w.line.category.name == category,
+);
+
+Finder _onPad(Finder what) =>
+    find.descendant(of: find.byType(AssignPad), matching: what);
 
 /// The assigned amount being typed in the table.
 final _cell = find.descendant(
@@ -113,7 +120,7 @@ void main() {
     );
 
     await tapOn(tester, find.text(formatCents(17793)));
-    expect(find.text('Attribuer à Courses'), findsOneWidget);
+    expect(_padOn('Courses'), findsOneWidget);
     expect(find.text('Report de novembre'), findsNothing);
     // The list is still there, the navigation is not.
     expect(find.text('Courses').hitTestable(), findsOneWidget);
@@ -121,7 +128,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await settle(tester);
-    expect(find.text('Attribuer à Courses'), findsNothing);
+    expect(_padOn('Courses'), findsNothing);
     expect(find.text('Comptes'), findsOneWidget);
   });
 
@@ -146,7 +153,7 @@ void main() {
     await tapOn(tester, find.text('Courses'));
     await typeKeys(tester, '40000');
     await tapOn(tester, find.text('Restaurants'));
-    expect(find.text('Attribuer à Restaurants'), findsOneWidget);
+    expect(_padOn('Restaurants'), findsOneWidget);
     expect(
       find.text('Dépensé ${formatCents(20207)} sur ${formatCents(40000)}'),
       findsOneWidget,
@@ -240,12 +247,66 @@ void main() {
     await tester.tap(find.text('Restaurants'));
     await settle(tester);
 
-    expect(find.text('Attribuer à Restaurants'), findsOneWidget);
+    expect(_padOn('Restaurants'), findsOneWidget);
     expect(find.textContaining(formatCents(40000)), findsNothing);
   });
 
+  testApp('the row shows what is typed, and what it leaves', _phone, (
+    tester,
+  ) async {
+    await tapOn(tester, find.text('Courses'));
+    expect(find.text(formatCents(38000)), findsOneWidget);
+    expect(find.text('À attribuer : ${formatCents(18400)}'), findsOneWidget);
+
+    await typeKeys(tester, '40000');
+    expect(find.text(formatCents(40000)), findsOneWidget);
+    expect(find.text(formatCents(19793)), findsOneWidget);
+    expect(find.text('À attribuer : ${formatCents(16400)}'), findsOneWidget);
+
+    await tapOn(tester, find.bySemanticsLabel('Annuler'));
+    expect(find.text(formatCents(17793)), findsOneWidget);
+    expect(find.textContaining('À attribuer :'), findsNothing);
+  });
+
+  testApp('equals sums up and leaves the keypad open', _phone, (tester) async {
+    await tapOn(tester, find.text('Courses'));
+    await typeKeys(tester, '+2000');
+    expect(find.text('380,00 + 20,00'), findsOneWidget);
+
+    await tapOn(tester, _onPad(find.text('=')));
+    expect(find.byType(AssignPad), findsOneWidget);
+    expect(find.text('380,00 + 20,00'), findsNothing);
+    expect(find.text(formatCents(40000)), findsOneWidget);
+    // Nothing is assigned yet.
+    await tapOn(tester, find.bySemanticsLabel('Annuler'));
+    await scrollToTop(tester);
+    expect(find.text(formatCents(18400)), findsOneWidget);
+
+    await tapOn(tester, find.text('Courses'));
+    await typeKeys(tester, '+2000');
+    await tapOn(tester, _onPad(find.text('=')));
+    await typeKeys(tester, '=');
+    await scrollToTop(tester);
+    expect(find.text(formatCents(16400)), findsOneWidget);
+  });
+
+  testApp('a saved amount never goes back to the old one', _phone, (
+    tester,
+  ) async {
+    await tapOn(tester, find.text('Courses'));
+    await typeKeys(tester, '40000');
+    await tester.tap(find.bySemanticsLabel(l10n.commonDone));
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 2)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.text(formatCents(19793)), findsOneWidget);
+    }
+  });
+
   testApp(
-    'three shortcuts of the keypad hold without sliding',
+    'the goal is completed in one tap, or from the amounts to fill with',
     const Size(411, 918),
     (tester) async {
       await tester.scrollUntilVisible(
@@ -258,20 +319,40 @@ void main() {
             .first,
       );
       await tapOn(tester, find.text('Cadeaux'));
-      final pad = find.byType(AssignPad);
-      expect(
-        find.descendant(of: pad, matching: find.text(l10n.budgetDetails)),
-        findsOneWidget,
-      );
-      final goal = find.descendant(of: pad, matching: find.byType(QuickAmount));
-      expect(goal, findsOneWidget);
-      expect(tester.getRect(goal).right, lessThanOrEqualTo(411 - 16));
-      expect(
-        find.descendant(of: pad, matching: find.byType(Scrollable)),
-        findsNothing,
-      );
+      final missing = tester
+          .widget<AssignPad>(find.byType(AssignPad))
+          .line
+          .missing;
+      expect(missing, greaterThan(0));
+      final offer = find.text(l10n.budgetFillToGoal(formatCents(missing)));
+      expect(offer, findsOneWidget);
+      await tapOn(tester, offer);
+      expect(offer, findsNothing);
+      await tapOn(tester, find.bySemanticsLabel('Annuler'));
+
+      await tapOn(tester, find.text('Cadeaux'));
+      await tapOn(tester, _onPad(find.text(l10n.budgetFill)));
+      expect(_onPad(find.text(l10n.budgetMove)), findsNothing);
+      await tapOn(tester, _onPad(find.text(formatCents(missing, plus: true))));
+      expect(_onPad(find.text(l10n.budgetMove)), findsOneWidget);
+      expect(offer, findsNothing);
+      await typeKeys(tester, '=');
+      await tapOn(tester, find.text('Cadeaux'));
+      expect(tester.widget<AssignPad>(find.byType(AssignPad)).line.missing, 0);
+      // A first digit is short of the goal: no reason to offer it again.
+      await typeKeys(tester, '1');
+      expect(_onPad(find.textContaining('objectif')), findsNothing);
     },
   );
+
+  testApp('an overspent category is covered from the keypad', _phone, (
+    tester,
+  ) async {
+    await tapOn(tester, find.text('Restaurants'));
+    expect(_onPad(find.text(l10n.budgetMove)), findsNothing);
+    await tapOn(tester, _onPad(find.text(l10n.budgetCover)));
+    expect(find.text('Couvrir un dépassement'), findsOneWidget);
+  });
 
   testApp('a group is seen unfolding, not there at once', _phone, (
     tester,
@@ -395,14 +476,14 @@ void main() {
     tester,
   ) async {
     await tapOn(tester, _assignTo('Abonnements'));
-    expect(find.text('Attribuer à Abonnements'), findsOneWidget);
+    expect(_padOn('Abonnements'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
 
     await typeKeys(tester, '+1200');
-    expect(find.text('+ ${formatCents(1200)}'), findsOneWidget);
+    expect(find.text('20,00 + 12,00'), findsOneWidget);
     await typeKeys(tester, '=');
 
-    expect(find.text('Attribuer à Abonnements'), findsNothing);
+    expect(_padOn('Abonnements'), findsNothing);
     await scrollToTop(tester);
     expect(find.text(formatCents(17200)), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -446,7 +527,7 @@ void main() {
     expect(find.text(formatCents(1250)), findsNothing);
     await typeKeys(tester, '380000<-80005<=');
 
-    expect(find.text('Attribuer à Courses'), findsNothing);
+    expect(_padOn('Courses'), findsNothing);
     await scrollToTop(tester);
     expect(find.text(formatCents(26400)), findsOneWidget);
   });

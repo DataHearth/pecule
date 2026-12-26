@@ -113,6 +113,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonDone => 'Terminé';
 
   @override
+  String get commonEquals => 'Égal';
+
+  @override
   String get commonCancel => 'Annuler';
 
   @override
@@ -1963,6 +1966,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get budgetMove => 'Déplacer';
+
+  @override
+  String get budgetFill => 'Remplir';
+
+  @override
+  String get budgetFillLastMonth => 'Mois dernier';
+
+  @override
+  String get budgetFillAverage => 'Moyenne';
+
+  @override
+  String budgetFillToGoal(String amount) {
+    return 'Ajouter $amount pour atteindre l’objectif';
+  }
 
   @override
   String get budgetMissing => 'Catégorie introuvable';

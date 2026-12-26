@@ -36,6 +36,18 @@ void main() {
       expect(press('+ erase').total, 38000);
     });
 
+    test('equals sums up, and a digit then starts over', () {
+      final sum = press('+ 2 0 00 =');
+      expect(sum.lines, [(minus: false, cents: 40000)]);
+      expect(sum.touched, isTrue);
+      expect(press('+ 2 0 00 = 5').total, 5);
+      expect(press('+ 2 0 00 = 5 0').total, 50);
+      expect(press('+ 2 0 00 = + 1 00').total, 40100);
+      expect(press('+ 2 0 00 = erase').total, 4000);
+      expect(press('- 1 00', start: 0).press('=').total, -100);
+      expect(press('=').touched, isFalse);
+    });
+
     test('erase drops the last digit, and stops at zero', () {
       expect(press('1 2 5 0 erase').total, 125);
       expect(press('erase').total, 3800);

@@ -101,6 +101,7 @@
     }
   },
   "commonDone": "Terminé",
+  "commonEquals": "Égal",
   "commonCancel": "Annuler",
   "commonSave": "Enregistrer",
   "commonDelete": "Supprimer",
@@ -1331,6 +1332,23 @@
   "budgetAssignedThisMonth": "Attribué ce mois-ci",
   "budgetCover": "Couvrir",
   "budgetMove": "Déplacer",
+  "budgetFill": "Remplir",
+  "@budgetFill": {
+    "description": "Short label of a button that offers amounts to assign to a category"
+  },
+  "budgetFillLastMonth": "Mois dernier",
+  "budgetFillAverage": "Moyenne",
+  "@budgetFillAverage": {
+    "description": "What is spent on average, as an amount to assign"
+  },
+  "budgetFillToGoal": "Ajouter {amount} pour atteindre l’objectif",
+  "@budgetFillToGoal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "budgetMissing": "Catégorie introuvable",
   "budgetSummary": "Résumé de la catégorie",
   "budgetCategoryOps": "Opérations de la catégorie",

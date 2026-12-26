@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../budget/budget_math.dart';
 import '../../core/calc.dart';
+import '../../core/money.dart';
 import '../../core/month.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
@@ -17,6 +20,10 @@ import 'move_sheet.dart';
 /// Types what a category is assigned, on a keypad under the budget. Leaving
 /// for another category or another month keeps what was typed; the cross, the
 /// system back and leaving the budget drop it.
+///
+/// Under the list, the row of the category shows the amount: the pad only has
+/// the keys and what can be done with the category. On its own, it shows the
+/// amount too.
 class AssignPad extends ConsumerStatefulWidget {
   const AssignPad({
     super.key,
@@ -24,6 +31,7 @@ class AssignPad extends ConsumerStatefulWidget {
     required this.line,
     required this.onClose,
     this.onOpenDetails,
+    this.onTyped,
   });
 
   final BudgetMonth budget;
@@ -33,12 +41,18 @@ class AssignPad extends ConsumerStatefulWidget {
   /// Null where the category is already on screen, with its own actions.
   final VoidCallback? onOpenDetails;
 
+  /// Told what is typed at every key, and what it comes to once saved.
+  final ValueChanged<AmountTape>? onTyped;
+
   @override
   ConsumerState<AssignPad> createState() => AssignPadState();
 }
 
 class AssignPadState extends ConsumerState<AssignPad> {
   late var _tape = AmountTape(widget.line.assigned);
+
+  /// The amounts offered stand in for the actions.
+  bool _filling = false;
 
   @override
   void didUpdateWidget(AssignPad oldWidget) {
@@ -47,7 +61,20 @@ class AssignPadState extends ConsumerState<AssignPad> {
         oldWidget.line.category.id != widget.line.category.id ||
         oldWidget.budget.month != widget.budget.month;
     if (moved) _write(oldWidget.line, oldWidget.budget.month);
-    if (moved || !_tape.touched) _tape = AmountTape(widget.line.assigned);
+    if (moved) _filling = false;
+    // Once saved, the total stands until the budget has caught up with it.
+    final changed = oldWidget.line.assigned != widget.line.assigned;
+    if (moved || (changed && !_tape.touched)) {
+      _tape = AmountTape(widget.line.assigned);
+    }
+  }
+
+  void _type(AmountTape tape) {
+    setState(() {
+      _tape = tape;
+      _filling = false;
+    });
+    widget.onTyped?.call(tape);
   }
 
   Future<void> _write(CategoryBudget line, Month month) async {
@@ -60,7 +87,7 @@ class AssignPadState extends ConsumerState<AssignPad> {
   /// Keeps what was typed, and stays open on the result.
   Future<void> save() async {
     await _write(widget.line, widget.budget.month);
-    if (mounted) setState(() => _tape = AmountTape(_tape.total));
+    if (mounted) _type(AmountTape(_tape.total));
   }
 
   Future<void> _done() async {
@@ -74,7 +101,7 @@ class AssignPadState extends ConsumerState<AssignPad> {
     } else if (key == FormKeypad.cancel) {
       widget.onClose();
     } else {
-      setState(() => _tape = _tape.press(key));
+      _type(_tape.press(key));
     }
   }
 
@@ -87,6 +114,7 @@ class AssignPadState extends ConsumerState<AssignPad> {
       _ => switch (event.character) {
         '+' => CalcKey.plus,
         '-' || '−' => CalcKey.minus,
+        '=' => CalcKey.equals,
         final typed? when RegExp(r'^\d$').hasMatch(typed) => typed,
         _ => null,
       },
@@ -102,7 +130,6 @@ class AssignPadState extends ConsumerState<AssignPad> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final line = widget.line;
     final budget = widget.budget;
     final id = line.category.id;
@@ -113,48 +140,25 @@ class AssignPadState extends ConsumerState<AssignPad> {
         : pastBudgets(data, budget.month);
     final last = past.isEmpty ? null : lineOf(past.first, id)?.assigned ?? 0;
     final average = averageSpent(past, id);
-    final quick = [
-      (l10n.budgetFillGoal, line.missing),
-      if (last != null) (l10n.budgetLikeLastMonth, last - line.assigned),
-      if (average != null) (l10n.budgetAverageSpent, average - line.assigned),
-    ].where((q) => q.$2 > 0).toList();
+    final offers = [
+      (l10n.budgetFillGoal, l10n.commonGoal, line.missing),
+      if (last != null)
+        (
+          l10n.budgetLikeLastMonth,
+          l10n.budgetFillLastMonth,
+          last - line.assigned,
+        ),
+      if (average != null)
+        (
+          l10n.budgetAverageSpent,
+          l10n.budgetFillAverage,
+          average - line.assigned,
+        ),
+    ].where((o) => o.$3 > 0).toList();
+    void fill(int amount) => _type(AmountTape(line.assigned).add(amount));
     final details = widget.onOpenDetails;
-    final tiles = [
-      if (details != null) ...[
-        if (line.available < 0)
-          _Pill(
-            icon: PcIcons.shield,
-            label: l10n.budgetCover,
-            color: c.bad,
-            onTap: () async {
-              await save();
-              if (context.mounted) await showCover(context, categoryId: id);
-            },
-          ),
-        _Pill(
-          label: l10n.budgetDetails,
-          onTap: () async {
-            await save();
-            details();
-          },
-        ),
-        _Pill(
-          label: l10n.budgetMove,
-          onTap: () async {
-            await save();
-            if (context.mounted) await showMove(context, categoryId: id);
-          },
-        ),
-      ],
-      for (final (label, amount) in quick)
-        QuickAmount(
-          label: label,
-          amount: amount,
-          small: true,
-          onTap: () =>
-              setState(() => _tape = AmountTape(line.assigned).add(amount)),
-        ),
-    ];
+    // Not for a goal already reached: a first digit is always short of it.
+    final missing = line.missing == 0 ? 0 : math.max(0, line.missing - delta);
 
     return Focus(
       autofocus: true,
@@ -163,47 +167,114 @@ class AssignPadState extends ConsumerState<AssignPad> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Semantics(
-              header: true,
-              child: Text(
-                l10n.budgetAssignTo(line.category.name),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+          if (details == null) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.budgetAssignTo(line.category.name),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _Tape(_tape),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-            child: Row(
-              spacing: 12,
-              children: [
-                Expanded(
-                  child: _After(
-                    label: l10n.commonAvailable,
-                    cents: line.available + delta,
-                  ),
-                ),
-                Expanded(
-                  child: _After(
-                    label: l10n.commonLeftToAssign,
-                    cents: budget.toAssignAfter(delta),
-                    end: true,
-                  ),
-                ),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _Tape(_tape),
             ),
-          ),
-          if (tiles.isNotEmpty) _Tiles(tiles),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+              child: Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: _After(
+                      label: l10n.commonAvailable,
+                      cents: line.available + delta,
+                    ),
+                  ),
+                  Expanded(
+                    child: _After(
+                      label: l10n.commonLeftToAssign,
+                      cents: budget.toAssignAfter(delta),
+                      end: true,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (offers.isNotEmpty)
+              _Offers([
+                for (final (label, _, amount) in offers)
+                  QuickAmount(
+                    label: label,
+                    amount: amount,
+                    small: true,
+                    onTap: () => fill(amount),
+                  ),
+              ]),
+          ] else ...[
+            const SizedBox(height: 10),
+            if (_filling)
+              _FillRow(
+                offers: [
+                  for (final (_, label, cents) in offers) (label, cents),
+                ],
+                onPick: fill,
+                onBack: () => setState(() => _filling = false),
+              )
+            else
+              _ActionRow([
+                _PadAction(
+                  icon: PcIcons.bolt,
+                  label: l10n.budgetFill,
+                  onTap: offers.isEmpty
+                      ? null
+                      : () => setState(() => _filling = true),
+                ),
+                if (line.available < 0)
+                  _PadAction(
+                    icon: PcIcons.shield,
+                    label: l10n.budgetCover,
+                    alert: true,
+                    onTap: () async {
+                      await save();
+                      if (context.mounted) {
+                        await showCover(context, categoryId: id);
+                      }
+                    },
+                  )
+                else
+                  _PadAction(
+                    icon: PcIcons.swap,
+                    label: l10n.budgetMove,
+                    onTap: () async {
+                      await save();
+                      if (context.mounted) {
+                        await showMove(context, categoryId: id);
+                      }
+                    },
+                  ),
+                _PadAction(
+                  icon: PcIcons.more,
+                  label: l10n.budgetDetails,
+                  onTap: () async {
+                    await save();
+                    details();
+                  },
+                ),
+              ]),
+            if (missing > 0 && !_filling)
+              _GoalOffer(
+                amount: missing,
+                onTap: () => _type(_tape.add(missing)),
+              ),
+          ],
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             child: FormKeypad(
@@ -219,34 +290,213 @@ class AssignPadState extends ConsumerState<AssignPad> {
   }
 }
 
-/// The shortcuts over the keys. Up to three hold in the width of the screen,
-/// shrunk if they must: a row that slides by a few pixels looks broken.
-class _Tiles extends StatelessWidget {
-  const _Tiles(this.tiles);
+/// The shortcuts over the keys, on one line: they hold in the width of the
+/// screen, shrunk if they must, as a row that slides by a few pixels looks
+/// broken.
+class _Offers extends StatelessWidget {
+  const _Offers(this.children);
 
-  final List<Widget> tiles;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: children,
+      ),
+    ),
+  );
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow(this.actions);
+
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Row(
+      spacing: 8,
+      children: [for (final action in actions) Expanded(child: action)],
+    ),
+  );
+}
+
+/// Something to do with the category typed on: an icon over its name.
+class _PadAction extends StatelessWidget {
+  const _PadAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.alert = false,
+  });
+
+  final String icon;
+  final String label;
+
+  /// Null while there is nothing to do.
+  final VoidCallback? onTap;
+  final bool alert;
 
   @override
   Widget build(BuildContext context) {
-    const padding = EdgeInsets.symmetric(horizontal: 16);
-    final row = Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: tiles,
+    final c = context.colors;
+    return Opacity(
+      opacity: onTap == null ? 0.4 : 1,
+      child: Tappable(
+        onTap: onTap,
+        radius: _tileRadius,
+        child: Column(
+          spacing: 4,
+          children: [
+            Container(
+              height: 36,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: alert ? c.badBackground : c.surfaceMuted,
+                borderRadius: BorderRadius.circular(_tileRadius),
+              ),
+              child: Center(
+                child: PcIcon(
+                  icon,
+                  stroke: icon == PcIcons.more ? 2.6 : 1.8,
+                  color: alert ? c.bad : c.textSecondary,
+                ),
+              ),
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: alert ? c.bad : c.text,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
-    if (tiles.length > 3) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: padding,
-        child: row,
-      );
-    }
+  }
+}
+
+const _tileRadius = 18.0;
+
+/// The amounts to fill a category with, in place of the actions.
+class _FillRow extends StatelessWidget {
+  const _FillRow({
+    required this.offers,
+    required this.onPick,
+    required this.onBack,
+  });
+
+  final List<(String, int)> offers;
+  final ValueChanged<int> onPick;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
     return Padding(
-      padding: padding,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: row,
+      padding: const EdgeInsets.only(left: 8, right: 16),
+      child: Row(
+        spacing: 8,
+        children: [
+          IconAction(
+            icon: const PcIcon(PcIcons.chevL, size: 22),
+            label: l10n.commonBack,
+            onTap: onBack,
+          ),
+          for (final (label, amount) in offers)
+            Expanded(
+              child: Tappable(
+                onTap: () => onPick(amount),
+                radius: _tileRadius,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: c.accentSoft,
+                    borderRadius: BorderRadius.circular(_tileRadius),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: c.accentText,
+                        ),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Amount(
+                          amount,
+                          plus: true,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Assigns in one tap what the goal still lacks.
+class _GoalOffer extends StatelessWidget {
+  const _GoalOffer({required this.amount, required this.onTap});
+
+  final int amount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Tappable(
+        onTap: onTap,
+        radius: 999,
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: c.accentSoft,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Amount.text(
+                l10n.budgetFillToGoal(formatCents(amount)),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: c.accentText,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -335,54 +585,6 @@ class _After extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.label,
-    required this.onTap,
-    this.icon,
-    this.color,
-  });
-
-  final String label;
-  final String? icon;
-  final Color? color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final foreground = color ?? c.accentText;
-    return Tappable(
-      onTap: onTap,
-      radius: 999,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: QuickAmount.smallHeight),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          border: Border.all(color: c.line),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            if (icon case final icon?)
-              PcIcon(icon, size: 14, color: foreground),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: foreground,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -207,6 +207,12 @@ abstract class AppLocalizations {
   /// **'Terminé'**
   String get commonDone;
 
+  /// No description provided for @commonEquals.
+  ///
+  /// In fr, this message translates to:
+  /// **'Égal'**
+  String get commonEquals;
+
   /// No description provided for @commonCancel.
   ///
   /// In fr, this message translates to:
@@ -3128,6 +3134,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Déplacer'**
   String get budgetMove;
+
+  /// Short label of a button that offers amounts to assign to a category
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplir'**
+  String get budgetFill;
+
+  /// No description provided for @budgetFillLastMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois dernier'**
+  String get budgetFillLastMonth;
+
+  /// What is spent on average, as an amount to assign
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne'**
+  String get budgetFillAverage;
+
+  /// No description provided for @budgetFillToGoal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter {amount} pour atteindre l’objectif'**
+  String budgetFillToGoal(String amount);
 
   /// No description provided for @budgetMissing.
   ///
