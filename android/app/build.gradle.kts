@@ -38,6 +38,13 @@ android {
         }
     }
 
+    // Kept compressed in the APK, which is downloaded whole at each update.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // Without the key (any local build), fall back to the debug keys
