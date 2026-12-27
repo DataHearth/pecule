@@ -1748,7 +1748,6 @@
   "transactionFromRule": "Set by your rule",
   "transactionToAssignHint": "Income to share out between your categories",
   "transactionSplitOption": "Split…",
-  "transactionSplitAcross": "Split across several categories",
   "transactionSplitHint": "Share this amount out between several categories",
   "transactionSplitValue": "Split across {count} categories",
   "transactionSplitMark": "Split transaction",

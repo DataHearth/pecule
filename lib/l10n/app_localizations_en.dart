@@ -6913,9 +6913,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionSplitOption => 'Split…';
 
   @override
-  String get transactionSplitAcross => 'Split across several categories';
-
-  @override
   String get transactionSplitHint =>
       'Share this amount out between several categories';
 

@@ -284,6 +284,26 @@ class Journal {
   /// Which of the transactions [a] and [b] was created first.
   Future<String> older(String a, String b) => _pick([a, b], '1 ORDER BY id');
 
+  /// Those of the transactions [rows] created last: several when a single
+  /// action created them, as a takeover from YNAB does.
+  Future<Set<String>> newest(Iterable<String> rows) async {
+    // SQLite takes the batch from the operation min(id) finds.
+    final found = await _db
+        .customSelect(
+          'SELECT "row" AS r, min(id) AS born, batch FROM ops '
+          "WHERE entity = 'transactions' "
+          'AND "row" IN (${List.filled(rows.length, '?').join(', ')}) '
+          'GROUP BY "row" ORDER BY born DESC',
+          variables: [for (final r in rows) Variable.withString(r)],
+        )
+        .get();
+    return {
+      for (final r in found)
+        if (r.read<String>('batch') == found.first.read<String>('batch'))
+          r.read<String>('r'),
+    };
+  }
+
   Future<String> _pick(List<String> rows, String how) async {
     final found = await _db
         .customSelect(

@@ -297,15 +297,87 @@ void main() {
     expect(find.text(l10n.transactionFromRule), findsNothing);
   }, prepare: _keep);
 
-  testApp('only an expense offers to be split', _phone, (tester) async {
-    final offer = find.text(l10n.transactionSplitAcross);
+  testApp(
+    'a payee brings the category of its last expense entered by hand',
+    _phone,
+    (tester) async {
+      await _openForm(tester);
+      await pickPayee(tester, 'Leroy Merlin');
+      expect(_row('Maison'), findsOneWidget);
+      expect(find.text(l10n.transactionFromRule), findsNothing);
+
+      await pickPayee(tester, 'Netflix');
+      expect(_row('Abonnements'), findsOneWidget);
+      await pickPayee(tester, 'Jamais vu');
+      expect(_row('Choisir une catégorie'), findsOneWidget);
+
+      await _pickCategory(tester, 'Courses');
+      await pickPayee(tester, 'Netflix');
+      expect(_row('Courses'), findsOneWidget);
+    },
+  );
+
+  testApp(
+    'a payee last split comes split alike, its amounts left to type',
+    _tallPhone,
+    (tester) async {
+      await _openForm(tester);
+      await typeAmount(tester, '30');
+      await pickPayee(tester, 'Carrefour');
+      expect(_row(l10n.transactionSplitValue(2)), findsOneWidget);
+      final courses = _label(l10n.transactionLineAmountOf('Courses'));
+      expect(courses, findsOneWidget);
+      expect(_label(l10n.transactionLineAmountOf('Maison')), findsOneWidget);
+      expect(
+        tester.getSemantics(_label(l10n.transactionFillRest)),
+        isSemantics(value: 'Reste ${formatCents(3000)}'),
+      );
+
+      // Untouched, it goes with the payee; once typed in, it stays.
+      await pickPayee(tester, 'Netflix');
+      expect(find.text('VENTILATION'), findsNothing);
+      expect(_row('Abonnements'), findsOneWidget);
+      await pickPayee(tester, 'Carrefour');
+      await tapOn(tester, courses);
+      await typeKeys(tester, '2000');
+      await pickPayee(tester, 'Netflix');
+      expect(_row(l10n.transactionSplitValue(2)), findsOneWidget);
+
+      await tapOn(tester, _label(l10n.transactionFillRest));
+      await tapOn(tester, find.text('Enregistrer'));
+      final data = await _data(tester);
+      expect(_saved(data, 'Netflix').splitShares, [
+        (categoryId: _categoryId(data, 'Courses'), amount: -2000),
+        (categoryId: _categoryId(data, 'Maison'), amount: -1000),
+      ]);
+    },
+    prepare: _keep,
+  );
+
+  testApp('editing the payee leaves the category alone', _tallPhone, (
+    tester,
+  ) async {
+    await tapOn(tester, find.text('Comptes'));
+    await tapOn(tester, find.text('Compte courant'));
+    await tapOn(tester, find.text('Biocoop'));
+    expect(find.text('Modifier l’opération'), findsOneWidget);
+    await pickPayee(tester, 'Netflix');
+    expect(_row('Netflix'), findsOneWidget);
+    expect(_row('Courses'), findsOneWidget);
+  });
+
+  testApp('only the categories of an expense offer to split it', _phone, (
+    tester,
+  ) async {
+    final offer = find.text('Ventiler…');
     await _openForm(tester);
-    expect(offer, findsOneWidget);
-    await tapOn(tester, find.text('Entrée'));
     expect(offer, findsNothing);
+    await tapOn(tester, find.text('Entrée'));
+    await openField(tester, 'Catégorie');
+    expect(offer, findsNothing);
+    await tapOn(tester, _label('Fermer'));
     await tapOn(tester, find.text('Sortie'));
     await _pickCategory(tester, 'Ventiler…');
-    expect(offer, findsNothing);
     expect(find.text('VENTILATION'), findsOneWidget);
   });
 
@@ -317,8 +389,7 @@ void main() {
       await typeAmount(tester, '62,50');
       await pickPayee(tester, 'Hypermarché');
       await _pickCategory(tester, 'Courses');
-      await tapOn(tester, find.text(l10n.transactionSplitAcross));
-      expect(find.text(l10n.transactionSplitAcross), findsNothing);
+      await _pickCategory(tester, 'Ventiler…');
       expect(_row(l10n.transactionSplitValue(2)), findsOneWidget);
       expect(find.text('VENTILATION'), findsOneWidget);
       expect(_label(l10n.transactionLineAmountOf('Courses')), findsOneWidget);
@@ -691,7 +762,8 @@ void main() {
     (tester) async {
       await tapOn(tester, find.text('Nouvelle opération').first);
       await tester.enterText(find.widgetWithText(TextField, '0,00'), '30');
-      await tapOn(tester, find.text(l10n.transactionSplitAcross));
+      await tapOn(tester, _label('Catégorie'));
+      await tapOn(tester, _special('Ventiler…'));
       final lines = find.byWidgetPredicate(
         (w) =>
             w is Semantics && w.properties.label == l10n.transactionLineAmount,

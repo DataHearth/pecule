@@ -252,6 +252,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// The category came from the rule of the payee.
   var _fromRule = false;
+
+  /// The category, or the split, came with the payee, from its rule or its
+  /// last expense.
+  var _deduced = false;
   String? _flag;
   late DateTime _date;
   var _cleared = false;
@@ -279,6 +283,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   bool get _transfer => _other != null;
   bool get _splittable => _kind == _Kind.out && !_transfer;
   bool get _isSplit => _splittable && _split;
+
+  /// Another payee replaces what this one brought, but neither a category the
+  /// user picked nor a split they typed amounts in.
+  bool get _replaceable =>
+      _deduced && (!_split || _lines.every((l) => l.cents == 0));
 
   /// Money that comes into the budget, rather than from another account.
   bool get _earned => _kind == _Kind.income && !_transfer;
@@ -377,11 +386,20 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   void _setSplit(List<SplitShare> shares) {
     if (shares.isEmpty) return;
+    _splitInto([
+      for (final s in shares) _Line(s.categoryId, _typed(s.amount.abs())),
+    ]);
+  }
+
+  void _splitInto(List<_Line> lines) {
+    for (final l in _lines) {
+      l.amount.dispose();
+    }
+    _lines
+      ..clear()
+      ..addAll(lines);
     _split = true;
     _category = null;
-    for (final s in shares) {
-      _lines.add(_Line(s.categoryId, _typed(s.amount.abs())));
-    }
   }
 
   @override
@@ -429,6 +447,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         _split = false;
       }
       _fromRule = false;
+      _deduced = false;
       _kind = kind;
       if (_transfer) {
         _payee.text = _transferLabel(ref.read(budgetDataProvider).value!);
@@ -547,16 +566,19 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             ? () => then(() {
                 _category = null;
                 _fromRule = false;
+                _deduced = false;
               })
             : null,
         onSplit: line < 0 && _splittable ? () => then(_startSplit) : null,
         onPick: (id) => then(() {
           if (line >= 0) {
             _lines[line].category = id;
+            _deduced = false;
           } else {
             _category = id;
             _split = false;
             _fromRule = false;
+            _deduced = false;
           }
         }),
       ),
@@ -586,20 +608,42 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     if (_futureAllowed || !date.isAfter(_today)) _date = date;
   }
 
-  /// Takes [name] as the payee. Its rule, if it has one, files an expense.
-  void _pickPayee(String name) {
+  /// Takes [name] as the payee. Its rule files an expense; without one, a new
+  /// expense is filed as the last one entered for this payee.
+  Future<void> _pickPayee(String name) async {
     final data = ref.read(budgetDataProvider).value!;
-    final rule = _kind == _Kind.out && !_isSplit
-        ? payeeCategory(data, storedPayee(name))
-        : null;
+    final payee = storedPayee(name);
+    final label = payeeLabel(name);
+    final files = _kind == _Kind.out && (!_isSplit || _replaceable);
+    final rule = files ? payeeCategory(data, payee) : null;
     setState(() {
       _other = null;
-      _payee.text = payeeLabel(name);
+      _payee.text = label;
       _fromRule = rule != null;
-      if (rule != null) _category = rule;
+      if (rule != null || _replaceable) {
+        _category = rule;
+        _split = false;
+        _deduced = rule != null;
+      }
     });
     _showPayees(false);
     if (!_touch && rule == null) _categoryFocus.requestFocus();
+
+    bool unfiled() => _splittable && !_split && _category == null;
+    if (_editing != null || _planned != null || !unfiled()) return;
+    final repo = await ref.read(repositoryProvider.future);
+    final shares = await repo.lastShares(data, payee);
+    if (!mounted || shares.isEmpty || !unfiled() || _payee.text != label) {
+      return;
+    }
+    setState(() {
+      if (shares.length == 1) {
+        _category = shares.single.categoryId;
+      } else {
+        _splitInto([for (final s in shares) _Line(s.categoryId, '')]);
+      }
+      _deduced = true;
+    });
   }
 
   /// Makes this a transfer with [account].
@@ -608,8 +652,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     setState(() {
       _other = account;
       _payee.text = _transferLabel(data);
-      if (_fromRule) _category = null;
+      if (_replaceable) {
+        _category = null;
+        _split = false;
+      }
       _fromRule = false;
+      _deduced = false;
     });
     _showPayees(false);
     if (!_touch && _categorised(data)) _categoryFocus.requestFocus();
@@ -629,26 +677,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   // Split.
 
   void _startSplit() {
-    final first = _category;
-    final total = _total;
-    for (final l in _lines) {
-      l.amount.dispose();
-    }
-    _lines
-      ..clear()
-      ..add(_Line(first, total == 0 ? '' : _typed(total)))
-      ..add(_Line(null, ''));
-    _split = true;
-    _category = null;
+    _splitInto([_Line(_category, _typed(_total)), _Line(null, '')]);
     _fromRule = false;
+    _deduced = false;
   }
-
-  void _splitFromForm() => setState(() {
-    _pad = false;
-    _target = -1;
-    _sheet = null;
-    _startSplit();
-  });
 
   void _addLine() => setState(() => _lines.add(_Line(null, '')));
 
@@ -752,6 +784,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _category = null;
       _split = false;
       _fromRule = false;
+      _deduced = false;
       _flag = null;
       _cleared = false;
       _date = widget.planned ? _today.add(const Duration(days: 1)) : _today;
@@ -1020,8 +1053,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                 active: active(_Sheet.category) && _sheetLine < 0,
                 onTap: () => _open(_Sheet.category),
               ),
-            if (categorised && _splittable && !_split)
-              SplitButton(onTap: _splitFromForm),
             FieldRow(
               icon: PcIcons.accounts,
               label: l10n.commonAccount,
@@ -1561,21 +1592,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       ),
     );
 
-    final offersSplit = _splittable && !_split;
     final category = _DeskField(
       label: l10n.commonCategory,
       tag: _fromRule && !_isSplit ? l10n.transactionFromRule : null,
-      below: impact == null && !offersSplit
+      below: impact == null
           ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (impact != null)
-                  ImpactLine(before: impact.before, after: impact.after),
-                if (offersSplit)
-                  SplitButton(onTap: _splitFromForm, dense: true),
-              ],
-            ),
+          : ImpactLine(before: impact.before, after: impact.after),
       child: _SelectBox(
         label: l10n.commonCategory,
         value: _categoryValue(data),
