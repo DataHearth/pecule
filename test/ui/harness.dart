@@ -252,15 +252,29 @@ Future<void> typeKeys(WidgetTester tester, String keys) async {
   await settle(tester);
 }
 
-/// Presses [keys], digits only, on the keypad of a panel of the budget: `1250`
-/// types 12,50.
+/// Presses [keys] on the keypad that shows, one character each: `1250` types
+/// 12,50, `-` changes the sign and `<` erases.
 Future<void> typeCentsOn(WidgetTester tester, String keys) async {
   for (final key in keys.split('')) {
     await tapOn(
       tester,
-      find.descendant(of: find.byType(AmountKeypad), matching: find.text(key)),
+      find.descendant(
+        of: find.byType(AmountKeypad),
+        matching: switch (key) {
+          '-' => find.bySemanticsLabel(l10n.commonChangeSign),
+          '<' => find.bySemanticsLabel(l10n.commonEraseDigit),
+          _ => find.text(key),
+        },
+      ),
     );
   }
+}
+
+/// Taps the amount [field] of a touch screen, then presses [keys] as
+/// [typeCentsOn] does.
+Future<void> typeCentsIn(WidgetTester tester, Finder field, String keys) async {
+  await tapOn(tester, field);
+  await typeCentsOn(tester, keys);
 }
 
 /// Opens the payee of the transaction form on a touch screen and picks

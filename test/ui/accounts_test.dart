@@ -302,12 +302,12 @@ void main() {
     expect(field(l10n.accountsLoanRate), findsNothing);
     await tester.enterText(field(l10n.commonName), 'Moto');
     await tapOn(tester, find.text('Prêt'));
-    await tester.enterText(field(l10n.accountsBalanceToday), '10000');
+    await typeCentsIn(tester, field(l10n.accountsBalanceToday), '1000000');
     await tester.enterText(field(l10n.accountsLoanRate), 'beaucoup');
     await tapOn(tester, find.text('Créer le compte'));
     expect(find.text(l10n.accountsLoanRateInvalid), findsOneWidget);
     await tester.enterText(field(l10n.accountsLoanRate), '5,9');
-    await tester.enterText(field(l10n.accountsLoanInsurance), '17,40');
+    await typeCentsIn(tester, field(l10n.accountsLoanInsurance), '1740');
     await tapOn(tester, find.text('Créer le compte'));
 
     await tester.scrollUntilVisible(
@@ -341,7 +341,7 @@ void main() {
     await tapOn(tester, find.text(l10n.accountsLoanTerms));
     expect(find.text('5,9'), findsOneWidget);
     expect(find.text('17,40'), findsOneWidget);
-    await tester.enterText(field(l10n.accountsLoanOther), '-2');
+    await typeCentsIn(tester, field(l10n.accountsLoanOther), '200-');
     await tapOn(tester, find.text('Enregistrer'));
     await tapOn(tester, find.bySemanticsLabel('Gérer le compte'));
     await tapOn(tester, find.text(l10n.accountsLoanTerms));

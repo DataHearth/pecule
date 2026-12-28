@@ -455,7 +455,7 @@ void main() {
     expect(find.text('Donnez un nom au compte.'), findsOneWidget);
 
     await tester.enterText(_field('Compte joint'), 'Compte joint');
-    await tester.enterText(_field('0,00'), '1500');
+    await typeCentsIn(tester, _field('0,00'), '150000');
     await settle(tester);
     await tapOn(tester, find.text('Créer le compte'));
 
@@ -478,7 +478,7 @@ void main() {
       await tapOn(tester, find.text('Compte manuel'));
       await tester.enterText(_field('Compte joint'), 'Visa');
       await tapOn(tester, find.text('Carte de crédit'));
-      await tester.enterText(_field('0,00'), '200');
+      await typeCentsIn(tester, _field('0,00'), '20000');
       await settle(tester);
       await tapOn(tester, find.text('Créer le compte'));
 
@@ -560,7 +560,7 @@ void main() {
     await tapOn(tester, find.text('Ajouter un compte'));
     await tapOn(tester, find.text('Compte manuel'));
     await tester.enterText(_field('Compte joint'), 'Livret');
-    await tester.enterText(_field('0,00'), '300');
+    await typeCentsIn(tester, _field('0,00'), '30000');
     await settle(tester);
     await tapOn(tester, find.text('Créer le compte'));
 

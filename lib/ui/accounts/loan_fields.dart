@@ -7,6 +7,7 @@ import '../../core/money.dart';
 import '../../data/database.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
+import '../amount_field.dart';
 import '../panel.dart';
 
 /// What is typed of the charges of a loan. An empty field is no charge.
@@ -95,23 +96,22 @@ class LoanFields extends StatelessWidget {
               : null,
           onChanged: (_) => onChanged(),
         ),
-        LabeledField(
+        AmountField(
           label: l10n.accountsLoanInsurance,
           controller: fields.insurance,
           hint: entryCents(0),
-          amount: true,
           error: checked && !fields.insuranceValid
               ? l10n.commonNotAnAmount
               : null,
-          onChanged: (_) => onChanged(),
+          onChanged: onChanged,
         ),
-        LabeledField(
+        AmountField(
           label: l10n.accountsLoanOther,
           controller: fields.other,
           hint: entryCents(0),
-          amount: true,
+          signed: true,
           error: checked && !fields.otherValid ? l10n.commonNotAnAmount : null,
-          onChanged: (_) => onChanged(),
+          onChanged: onChanged,
         ),
         Text(
           l10n.accountsLoanHint,

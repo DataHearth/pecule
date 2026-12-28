@@ -188,7 +188,7 @@ void main() {
       await tapOn(tester, find.text(l10n.commonManualAccount));
       await tester.enterText(find.byType(TextField).first, 'Rainy day');
       await tapOn(tester, find.text('Savings'));
-      await tester.enterText(find.byType(TextField).last, '100');
+      await typeCentsIn(tester, find.byType(TextField).last, '10000');
       await tapOn(tester, find.text(l10n.accountsCreate));
       final data = await _stored(tester);
       final account = data.accounts.singleWhere((a) => a.name == 'Rainy day');

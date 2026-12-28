@@ -8,6 +8,7 @@ import '../../core/money.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../icons.dart';
+import '../amount_field.dart';
 import '../panel.dart';
 import '../widgets.dart';
 import 'loan_fields.dart';
@@ -266,18 +267,18 @@ class _AddAccountPanelState extends ConsumerState<_AddAccountPanel> {
                     ),
                   ],
                 ),
-                LabeledField(
+                AmountField(
                   label: l10n.accountsBalanceToday,
                   controller: _balance,
                   hint: '0,00',
-                  amount: true,
+                  signed: true,
                   error: _balanceInvalid ? l10n.commonNotAnAmount : null,
-                  onChanged: (_) {
+                  onChanged: () {
                     if (_balanceInvalid) {
                       setState(() => _balanceInvalid = false);
                     }
                   },
-                  onSubmitted: (_) => _create(),
+                  onSubmitted: _create,
                 ),
                 if (_type.$1 == loanType)
                   LoanFields(

@@ -195,14 +195,14 @@ void main() {
 
     await pick(1, 'Transport et carburant');
     await pick(2, 'Restaurants');
-    await tester.enterText(
+    await typeCentsIn(
+      tester,
       find.descendant(
         of: find.bySemanticsLabel(l10n.reviewLineAmount(1)),
         matching: find.byType(TextField),
       ),
-      '50',
+      '5000',
     );
-    await settle(tester);
     expect(find.text(l10n.reviewRestToShare), findsOneWidget);
     expect(find.text(formatCents(1400)), findsOneWidget);
     await tapOn(tester, find.text(l10n.reviewComplete));

@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../icons.dart';
 import '../labels.dart';
+import '../amount_field.dart';
 import '../panel.dart';
 import '../transactions/split_view.dart';
 import '../widgets.dart';
@@ -726,16 +727,16 @@ class _ReconcileState extends ConsumerState<_Reconcile> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
           children: [
-            LabeledField(
+            AmountField(
               label: l10n.registerBankBalance,
               controller: _typed,
               hint: entryCents(cleared),
-              amount: true,
+              signed: true,
               autofocus: true,
               error: text.isNotEmpty && typed == null
                   ? l10n.commonNotAnAmount
                   : null,
-              onChanged: (_) => setState(() {}),
+              onChanged: () => setState(() {}),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

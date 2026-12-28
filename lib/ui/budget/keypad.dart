@@ -9,16 +9,12 @@ import '../widgets.dart';
 /// The keys a touch screen types an amount with, from its cents: digits,
 /// two zeros at once and erase. See [typeCents].
 class AmountKeypad extends StatelessWidget {
-  const AmountKeypad({super.key, required this.onKey});
+  const AmountKeypad({super.key, required this.onKey, this.signed = false});
 
   final ValueChanged<String> onKey;
 
-  static const _rows = [
-    ['1', '2', '3'],
-    ['4', '5', '6'],
-    ['7', '8', '9'],
-    [CalcKey.doubleZero, '0', CalcKey.erase],
-  ];
+  /// Has [CalcKey.sign] in place of the two zeros.
+  final bool signed;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +23,11 @@ class AmountKeypad extends StatelessWidget {
     Widget key(String k) => Expanded(
       child: Semantics(
         button: true,
-        label: k == CalcKey.erase ? l10n.commonEraseDigit : k,
+        label: switch (k) {
+          CalcKey.erase => l10n.commonEraseDigit,
+          CalcKey.sign => l10n.commonChangeSign,
+          _ => k,
+        },
         excludeSemantics: true,
         child: Material(
           color: c.background,
@@ -58,7 +58,12 @@ class AmountKeypad extends StatelessWidget {
     return Column(
       spacing: 8,
       children: [
-        for (final row in _rows)
+        for (final row in [
+          const ['1', '2', '3'],
+          const ['4', '5', '6'],
+          const ['7', '8', '9'],
+          [signed ? CalcKey.sign : CalcKey.doubleZero, '0', CalcKey.erase],
+        ])
           Row(spacing: 8, children: [for (final k in row) key(k)]),
       ],
     );

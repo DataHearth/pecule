@@ -167,6 +167,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonToReview => 'À valider';
 
   @override
+  String get commonChangeSign => 'Changer le signe';
+
+  @override
   String get commonEraseDigit => 'Effacer le dernier chiffre';
 
   @override

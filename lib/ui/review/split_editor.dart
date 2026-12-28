@@ -10,6 +10,7 @@ import '../../core/money.dart';
 import '../../data/database.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
+import '../amount_field.dart';
 import '../flow.dart';
 import '../icons.dart';
 import '../panel.dart';
@@ -39,8 +40,14 @@ class _Line {
 
   String? category;
   final TextEditingController amount;
+  final focus = FocusNode();
 
   int get cents => (parseCents(amount.text) ?? 0).abs();
+
+  void dispose() {
+    amount.dispose();
+    focus.dispose();
+  }
 }
 
 class _SplitEditor extends ConsumerStatefulWidget {
@@ -83,7 +90,7 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
   @override
   void dispose() {
     for (final l in _lines) {
-      l.amount.dispose();
+      l.dispose();
     }
     super.dispose();
   }
@@ -256,6 +263,9 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
                 label: l10n.reviewLineAmount(i + 1),
                 child: TextField(
                   controller: line.amount,
+                  focusNode: line.focus,
+                  readOnly: m.touch,
+                  showCursor: true,
                   textAlign: TextAlign.right,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -294,7 +304,7 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
                 label: l10n.reviewRemoveLine(i + 1),
                 size: m.controlHeight,
                 onTap: _lines.length > 2
-                    ? () => setState(() => _lines.removeAt(i).amount.dispose())
+                    ? () => setState(() => _lines.removeAt(i).dispose())
                     : null,
               ),
             ),
@@ -472,6 +482,11 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
                 ],
               ),
             ),
+          ),
+          FieldKeypad(
+            fields: {for (final l in _lines) l.focus: l.amount},
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+            onChanged: () => setState(() {}),
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),

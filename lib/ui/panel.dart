@@ -295,6 +295,7 @@ class LabeledField extends StatelessWidget {
     required this.controller,
     this.hint,
     this.amount = false,
+    this.keypad = false,
     this.keyboard,
     this.autofocus = false,
     this.focusNode,
@@ -309,6 +310,9 @@ class LabeledField extends StatelessWidget {
 
   /// Right-aligned, in the amount face, with a numeric keyboard.
   final bool amount;
+
+  /// Typed on a keypad of the app's own: the keyboard of the system stays down.
+  final bool keypad;
 
   /// For what is copied character by character, an address or a code: in the
   /// amount face, and left as typed.
@@ -340,6 +344,8 @@ class LabeledField extends StatelessWidget {
           label: label,
           child: TextField(
             controller: controller,
+            readOnly: keypad,
+            showCursor: true,
             autofocus: autofocus,
             focusNode: focusNode,
             onChanged: onChanged,

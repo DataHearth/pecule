@@ -12,6 +12,7 @@ import '../../data/database.dart';
 import '../../import/rules.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
+import '../amount_field.dart';
 import '../icons.dart';
 import '../labels.dart';
 import '../panel.dart';
@@ -721,12 +722,16 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
         ? ''
         : entryCents(widget.held!.amountMax!),
   );
+  final _minFocus = FocusNode();
+  final _maxFocus = FocusNode();
 
   @override
   void dispose() {
     _pattern.dispose();
     _min.dispose();
     _max.dispose();
+    _minFocus.dispose();
+    _maxFocus.dispose();
     super.dispose();
   }
 
@@ -774,9 +779,10 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
     TextEditingController controller, {
     String? hint,
     String? error,
-    bool amount = false,
+    FocusNode? amount,
   }) {
     final c = context.colors;
+    final keypad = amount != null && context.metrics.touch;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
@@ -795,10 +801,13 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
           label: label,
           child: TextField(
             controller: controller,
+            focusNode: amount,
+            readOnly: keypad,
+            showCursor: true,
             onChanged: (_) => setState(() {}),
             autocorrect: false,
             enableSuggestions: false,
-            keyboardType: amount
+            keyboardType: amount != null
                 ? const TextInputType.numberWithOptions(decimal: true)
                 : TextInputType.text,
             inputFormatters: [LengthLimitingTextInputFormatter(120)],
@@ -910,7 +919,7 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                         l10n.settingsRuleMin,
                         _min,
                         hint: l10n.settingsOptional,
-                        amount: true,
+                        amount: _minFocus,
                         error: _unread(_min)
                             ? l10n.settingsBadAmount
                             : _badBounds
@@ -923,11 +932,16 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                         l10n.settingsRuleMax,
                         _max,
                         hint: l10n.settingsOptional,
-                        amount: true,
+                        amount: _maxFocus,
                         error: _unread(_max) ? l10n.settingsBadAmount : null,
                       ),
                     ),
                   ],
+                ),
+                FieldKeypad(
+                  fields: {_minFocus: _min, _maxFocus: _max},
+                  padding: EdgeInsets.zero,
+                  onChanged: () => setState(() {}),
                 ),
                 Text(
                   l10n.settingsAmountNote,

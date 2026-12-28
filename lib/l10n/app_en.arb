@@ -36,6 +36,7 @@
   "commonAccount": "Account",
   "commonAmount": "Amount",
   "commonToReview": "To review",
+  "commonChangeSign": "Change the sign",
   "commonEraseDigit": "Delete the last digit",
   "commonLeftToAssign": "Left to assign",
   "commonChooseCategory": "Choose a category",

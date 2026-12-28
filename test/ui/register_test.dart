@@ -167,8 +167,9 @@ void main() {
     await tapOn(tester, find.text('Vérifier'));
     await tapOn(tester, find.text('Non, il diffère'));
     expect(find.text('Écart\u00A0: à calculer'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, '-12,50');
-    await settle(tester);
+    // The field has the focus as it opens.
+    await typeCentsOn(tester, '1250-');
+    expect(find.text('-12,50'), findsOneWidget);
     expect(
       find.text('Écart\u00A0: ${formatCents(-1250, plus: true)}'),
       findsOne,

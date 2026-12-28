@@ -362,20 +362,14 @@ void main() {
 
       // 64 € is under the minimum, then between the bounds.
       // Both bounds are hinted as optional, the minimum first.
-      await tester.enterText(_field(l10n.settingsOptional).first, '100');
-      await settle(tester);
+      await typeCentsIn(tester, _field(l10n.settingsOptional).first, '10000');
       expect(find.text(l10n.settingsRuleCatches(0)), findsOneWidget);
-      await tester.enterText(_field(l10n.settingsOptional).last, '50');
-      await settle(tester);
+      await typeCentsIn(tester, _field(l10n.settingsOptional).last, '5000');
       expect(find.text(l10n.settingsBadBounds), findsOneWidget);
       expect(save().onTap, isNull);
-      await tester.enterText(_field(l10n.settingsOptional).last, 'abc');
-      await settle(tester);
-      expect(find.text(l10n.settingsBadAmount), findsOneWidget);
-      expect(save().onTap, isNull);
-      await tester.enterText(_field(l10n.settingsOptional).last, '100');
-      await tester.enterText(_field(l10n.settingsOptional).first, '50');
-      await settle(tester);
+      // Back in a field, the keys write over the amount it holds.
+      await typeCentsIn(tester, _field(l10n.settingsOptional).first, '5000');
+      await typeCentsIn(tester, _field(l10n.settingsOptional).last, '10000');
       expect(find.text(l10n.settingsRuleCatches(2)), findsOneWidget);
 
       await tapOn(tester, find.text(l10n.commonSave));
