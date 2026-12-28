@@ -6,6 +6,7 @@ import 'package:pecule/core/money.dart';
 import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/main.dart';
+import 'package:pecule/ui/accounts/account_widgets.dart';
 import 'package:pecule/ui/accounts/register_rows.dart';
 import 'package:pecule/ui/widgets.dart';
 
@@ -83,6 +84,78 @@ void main() {
       }
     },
   );
+
+  testApp(
+    'a long press ticks a line, then acts on all those ticked',
+    _tallPhone,
+    (tester) async {
+      await _openAccount(tester, 'Compte courant');
+      Finder row(String payee) =>
+          find.ancestor(of: find.text(payee), matching: find.byType(PhoneRow));
+      // The highlight covers the row from edge to edge.
+      expect(
+        tester.getSize(
+          find.descendant(of: row('EDF'), matching: find.byType(InkWell)).first,
+        ),
+        tester.getSize(row('EDF')),
+      );
+      final before = await _balance(tester, 'Compte courant');
+
+      await tester.longPress(find.text('EDF'));
+      await settle(tester);
+      expect(find.text(l10n.commonSelected(1)), findsOneWidget);
+      // A tap ticks too, rather than open the line.
+      await tapOn(tester, find.text('Biocoop'));
+      expect(find.text(l10n.commonSelected(2)), findsOneWidget);
+      expect(find.text(l10n.transactionEditTitle), findsNothing);
+      await tapOn(tester, find.text('Biocoop'));
+      expect(find.text(l10n.commonSelected(1)), findsOneWidget);
+
+      // Going back leaves the selection, not the account.
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.text(l10n.commonSelected(1)), findsNothing);
+      expect(row('EDF'), findsOneWidget);
+
+      await tester.longPress(find.text('EDF'));
+      await settle(tester);
+      await tapOn(tester, find.text('Biocoop'));
+      await tapOn(tester, find.text(l10n.registerFlag));
+      expect(find.text(l10n.commonSelected(2)), findsNothing);
+      expect(
+        find.descendant(of: row('EDF'), matching: find.byType(FlagDot)),
+        findsOneWidget,
+      );
+
+      await tester.longPress(find.text('EDF'));
+      await settle(tester);
+      await tapOn(tester, find.text('Biocoop'));
+      await tapOn(tester, find.text(l10n.commonDelete));
+      expect(row('EDF'), findsNothing);
+      expect(row('Biocoop'), findsNothing);
+      expect(await _balance(tester, 'Compte courant'), isNot(before));
+      // One action, taken back at once.
+      await tapOn(
+        tester,
+        find.bySemanticsLabel(l10n.commonUndo(l10n.journalDeleteMany(2))),
+      );
+      expect(await _balance(tester, 'Compte courant'), before);
+    },
+  );
+
+  testApp('a tablet ticks the lines of its table by a long press', _tablet, (
+    tester,
+  ) async {
+    await _openAccount(tester, 'Compte courant');
+    await tapOn(tester, find.text('Ouvrir les opérations'));
+    await reveal(tester, find.text('EDF'));
+    await tester.longPress(find.text('EDF'));
+    await settle(tester);
+    expect(find.text(l10n.commonSelected(1)), findsOneWidget);
+    expect(find.text(l10n.registerDetail), findsNothing);
+    await tapOn(tester, find.bySemanticsLabel(l10n.registerUnselectAll));
+    expect(find.text(l10n.commonSelected(1)), findsNothing);
+  });
 
   testApp(
     'the menu of a row duplicates, marks, points and deletes',

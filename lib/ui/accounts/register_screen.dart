@@ -104,7 +104,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   /// The transaction opened beside the table, or edited in place.
   String? _selected;
 
-  /// The transactions ticked on a desktop.
+  /// The transactions ticked, to act on them together.
   final _checked = <String>{};
 
   @override
@@ -407,14 +407,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           )
         : null;
 
+    final checked = [
+      for (final l in shown)
+        if (_checked.contains(l.t.id)) l.t,
+    ];
+    final selecting = checked.isNotEmpty;
+    void unselect() => setState(_checked.clear);
+    void check(String id) => setState(
+      () => _checked.contains(id) ? _checked.remove(id) : _checked.add(id),
+    );
+    void checkAll() =>
+        setState(() => _checked.addAll(shown.map((l) => l.t.id)));
     final Widget body;
     if (wide) {
       final selected = shown.where((l) => l.t.id == _selected).firstOrNull;
       final columns = tableColumns(desktop: desktop, running: _running);
-      final checked = [
-        for (final l in shown)
-          if (_checked.contains(l.t.id)) l.t,
-      ];
       final figure = TextStyle(fontSize: 14, color: c.textSecondary);
       Widget sumOf(String label, Widget amount) => MergeSemantics(
         child: Column(
@@ -626,12 +633,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ],
             ),
           ),
-          if (desktop && checked.isNotEmpty)
+          if (selecting)
             _BulkBar(
               checked: checked,
               actions: actions,
               month: Month.of(today),
-              onClear: () => setState(_checked.clear),
+              onClear: unselect,
             ),
           Expanded(
             child: Row(
@@ -649,7 +656,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             shown.isNotEmpty && checked.length == shown.length,
                         onCheckAll: (on) => setState(() {
                           _checked.clear();
-                          if (on) _checked.addAll(shown.map((l) => l.t.id));
+                          if (on) checkAll();
                         }),
                       ),
                       for (final line in shown)
@@ -669,13 +676,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             actions: actions,
                             selected: line.t.id == _selected,
                             checked: _checked.contains(line.t.id),
-                            onSelect: () =>
-                                setState(() => _selected = line.t.id),
-                            onCheck: (on) => setState(
-                              () => on
-                                  ? _checked.add(line.t.id)
-                                  : _checked.remove(line.t.id),
-                            ),
+                            onSelect: () => !desktop && selecting
+                                ? check(line.t.id)
+                                : setState(() => _selected = line.t.id),
+                            onCheck: (_) => check(line.t.id),
+                            onLongPress: desktop
+                                ? null
+                                : () => check(line.t.id),
                           ),
                       ?empty,
                     ],
@@ -714,43 +721,57 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             Container(
               height: context.metrics.barHeight,
               margin: const EdgeInsets.only(top: 12),
-              padding: EdgeInsets.only(left: back == null ? 16 : 4, right: 8),
-              child: Row(
-                spacing: 2,
-                children: [
-                  ?back,
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 1,
+              padding: EdgeInsets.only(
+                left: back == null && !selecting ? 16 : 4,
+                right: 8,
+              ),
+              child: selecting
+                  ? _SelectionHead(
+                      checked: checked,
+                      onClear: unselect,
+                      onCheckAll: checked.length == shown.length
+                          ? null
+                          : checkAll,
+                    )
+                  : Row(
+                      spacing: 2,
                       children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            account?.name ?? l10n.commonAllAccounts,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.2,
-                            ),
+                        ?back,
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 1,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  account?.name ?? l10n.commonAllAccounts,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                identity,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: c.textTertiary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          identity,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: c.textTertiary),
-                        ),
+                        ?undo,
+                        ?manage,
                       ],
                     ),
-                  ),
-                  ?undo,
-                  ?manage,
-                ],
-              ),
             ),
             // Out of the list: the balances stay in sight as it scrolls.
             Padding(
@@ -928,8 +949,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               line: line,
                               actions: actions,
                               first: index == 0,
-                              onMenu: () =>
-                                  showLineMenu(context, line, actions),
+                              onMenu: () => showLineMenu(
+                                context,
+                                line,
+                                actions,
+                                onSelect: () => check(line.t.id),
+                              ),
+                              selecting: selecting,
+                              checked: _checked.contains(line.t.id),
+                              onCheck: () => check(line.t.id),
                             ),
                         ],
                       ),
@@ -938,6 +966,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ],
               ),
             ),
+            if (selecting)
+              _SelectionActions(
+                checked: checked,
+                actions: actions,
+                month: Month.of(today),
+                budgeted: account?.kind != 'tracking',
+                onDone: unselect,
+              ),
           ],
         ),
       );
@@ -945,14 +981,207 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     // The shell holds every back while this screen shows, and passes it on.
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) widget.onBack?.call();
+        if (didPop) return;
+        if (selecting) {
+          unselect();
+        } else {
+          widget.onBack?.call();
+        }
       },
       child: body,
     );
   }
 }
 
-/// What a desktop does with the transactions ticked in its table.
+/// The head of a phone's list while transactions are ticked: how many they
+/// are, and what they add up to.
+class _SelectionHead extends StatelessWidget {
+  const _SelectionHead({
+    required this.checked,
+    required this.onClear,
+    required this.onCheckAll,
+  });
+
+  final List<TransactionRow> checked;
+  final VoidCallback onClear;
+
+  /// Null once everything is ticked.
+  final VoidCallback? onCheckAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      spacing: 2,
+      children: [
+        IconAction(
+          icon: const PcIcon(PcIcons.x, size: 24),
+          label: l10n.registerUnselectAll,
+          onTap: onClear,
+        ),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 1,
+            children: [
+              Semantics(
+                header: true,
+                liveRegion: true,
+                child: Text(
+                  l10n.commonSelected(checked.length),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+              ),
+              Amount(
+                checked.fold(0, (sum, t) => sum + t.amount),
+                plus: true,
+                style: TextStyle(fontSize: 12, color: c.textTertiary),
+              ),
+            ],
+          ),
+        ),
+        if (onCheckAll != null)
+          Tappable(
+            onTap: onCheckAll,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              alignment: Alignment.center,
+              child: Text(
+                l10n.commonSelectAll,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: c.accentText,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// What a phone does with the transactions ticked in its list. Each action
+/// ends the selection.
+class _SelectionActions extends StatelessWidget {
+  const _SelectionActions({
+    required this.checked,
+    required this.actions,
+    required this.month,
+    required this.budgeted,
+    required this.onDone,
+  });
+
+  final List<TransactionRow> checked;
+  final RegisterActions actions;
+  final Month month;
+
+  /// Whether the transactions can take a category.
+  final bool budgeted;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget button(
+      String icon,
+      String label,
+      VoidCallback? onTap, {
+      Color? color,
+    }) {
+      final ink = onTap == null ? c.textTertiary : color ?? c.text;
+      return Expanded(
+        child: Tappable(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 4,
+              children: [
+                PcIcon(icon, size: 20, color: ink),
+                Text(
+                  label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    VoidCallback then(Future<void> Function() action) => () {
+      onDone();
+      action();
+    };
+
+    final open = checked.where((t) => !t.reconciled);
+    final clears = open.isEmpty || open.any((t) => !t.cleared);
+    final flags = checked.any((t) => t.flag == null);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        spacing: 4,
+        children: [
+          if (budgeted)
+            button(
+              PcIcons.budget,
+              l10n.commonCategorize,
+              checked.every((t) => t.transferId != null)
+                  ? null
+                  : () =>
+                        actions.categorizeMany(checked, month, onDone: onDone),
+            ),
+          button(
+            PcIcons.check,
+            clears ? l10n.registerClear : l10n.registerUnclear,
+            open.isEmpty
+                ? null
+                : then(() => actions.clearMany(checked, cleared: clears)),
+          ),
+          button(
+            PcIcons.flag,
+            flags ? l10n.registerFlag : l10n.registerUnflag,
+            then(
+              () => flags
+                  ? actions.flagMany(checked)
+                  : actions.unflagMany(checked),
+            ),
+          ),
+          button(
+            PcIcons.trash,
+            l10n.commonDelete,
+            then(() => actions.delete(checked)),
+            color: c.bad,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a table does with the transactions ticked in it.
 class _BulkBar extends StatelessWidget {
   const _BulkBar({
     required this.checked,

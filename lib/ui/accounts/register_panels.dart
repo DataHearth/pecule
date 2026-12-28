@@ -25,8 +25,9 @@ import 'register_rows.dart';
 Future<void> showLineMenu(
   BuildContext context,
   RegisterLine line,
-  RegisterActions actions,
-) {
+  RegisterActions actions, {
+  required VoidCallback onSelect,
+}) {
   return showPanel(context, (sheet) {
     final c = sheet.colors;
     final t = line.t;
@@ -124,6 +125,7 @@ Future<void> showLineMenu(
               ),
             ),
             item(PcIcons.edit, l10n.commonEdit, () => actions.open(t)),
+            item(PcIcons.circle, l10n.registerSelect, onSelect),
             item(
               PcIcons.plus,
               l10n.registerDuplicate,

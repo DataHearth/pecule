@@ -911,6 +911,8 @@
   "registerUnflag": "Unflag",
   "registerClear": "Mark cleared",
   "registerUnclear": "Mark uncleared",
+  "registerUnflag": "Unflag",
+  "registerSelect": "Select",
   "registerDuplicate": "Duplicate",
   "registerAddFlag": "Add a flag",
   "registerRemoveFlag": "Remove the flag",

@@ -290,6 +290,7 @@ class Tappable extends StatelessWidget {
     super.key,
     required this.onTap,
     required this.child,
+    this.onLongPress,
     this.radius,
     this.semanticLabel,
     this.selected,
@@ -297,6 +298,7 @@ class Tappable extends StatelessWidget {
   });
 
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final Widget child;
   final double? radius;
   final String? semanticLabel;
@@ -316,6 +318,7 @@ class Tappable extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(radius ?? context.metrics.radius),
           hoverColor: hover
               ? c.surfaceMuted.withValues(alpha: 0.6)

@@ -2817,6 +2817,8 @@
   "registerUnflag": "Démarquer",
   "registerClear": "Pointer",
   "registerUnclear": "Dépointer",
+  "registerUnflag": "Démarquer",
+  "registerSelect": "Sélectionner",
   "registerDuplicate": "Dupliquer",
   "registerAddFlag": "Ajouter un marqueur",
   "registerRemoveFlag": "Retirer le marqueur",

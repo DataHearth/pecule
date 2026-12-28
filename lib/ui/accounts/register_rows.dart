@@ -76,8 +76,8 @@ class RegisterActions {
   Future<void> toggle(TransactionRow t) =>
       _run((repo) => repo.setCleared(t, !t.cleared));
 
-  Future<void> clearMany(List<TransactionRow> list) =>
-      _run((repo) => repo.setClearedMany(list, true));
+  Future<void> clearMany(List<TransactionRow> list, {bool cleared = true}) =>
+      _run((repo) => repo.setClearedMany(list, cleared));
 
   Future<void> approve(List<TransactionRow> list) =>
       _run((repo) => repo.approve(list));
@@ -100,6 +100,9 @@ class RegisterActions {
 
   Future<void> flagMany(List<TransactionRow> list) =>
       _run((repo) => repo.setFlag(list, 'blue', keep: true));
+
+  Future<void> unflagMany(List<TransactionRow> list) =>
+      _run((repo) => repo.setFlag(list, null));
 
   /// Where a transaction can be filed: « à attribuer » for money coming in,
   /// then every category with what it holds in [month].
@@ -174,18 +177,25 @@ class RegisterActions {
     ),
   );
 
-  void categorizeMany(List<TransactionRow> list, Month month) => pickCategory(
+  void categorizeMany(
+    List<TransactionRow> list,
+    Month month, {
+    VoidCallback? onDone,
+  }) => pickCategory(
     title: l10n.registerCategorizeTitle,
     month: month,
     income: list.any((t) => t.amount > 0),
     selected: '',
-    onPick: (category) => _run(
-      (repo) => repo.categorizeMany(
-        list,
-        category: category,
-        inflow: category == null,
-      ),
-    ),
+    onPick: (category) {
+      onDone?.call();
+      _run(
+        (repo) => repo.categorizeMany(
+          list,
+          category: category,
+          inflow: category == null,
+        ),
+      );
+    },
   );
 }
 
@@ -339,7 +349,8 @@ class MarkButton extends StatelessWidget {
   }
 }
 
-/// A day of the phone's list: its transactions in one card.
+/// A transaction of the phone's list. While some are [checked], a tap ticks it
+/// instead of opening it.
 class PhoneRow extends StatelessWidget {
   const PhoneRow({
     super.key,
@@ -347,12 +358,20 @@ class PhoneRow extends StatelessWidget {
     required this.actions,
     required this.first,
     required this.onMenu,
+    required this.selecting,
+    required this.checked,
+    required this.onCheck,
   });
 
   final RegisterLine line;
   final RegisterActions actions;
   final bool first;
   final VoidCallback onMenu;
+
+  /// Whether some transactions of the list are ticked.
+  final bool selecting;
+  final bool checked;
+  final VoidCallback onCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -377,22 +396,41 @@ class PhoneRow extends StatelessWidget {
     );
     return Container(
       decoration: BoxDecoration(
+        color: checked ? c.accentSoft : null,
         border: first ? null : Border(top: BorderSide(color: c.line)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              MarkButton(
-                line: line,
-                height: 64,
-                onTap: () => actions.toggle(t),
-              ),
-              Expanded(
-                child: Tappable(
-                  onTap: () => actions.open(t),
-                  radius: 0,
+      child: Tappable(
+        onTap: selecting ? onCheck : () => actions.open(t),
+        onLongPress: onCheck,
+        selected: selecting ? checked : null,
+        radius: 0,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                if (selecting)
+                  SizedBox(
+                    width: 44,
+                    child: Center(child: SelectMark(checked: checked)),
+                  )
+                else
+                  // A locked mark takes no tap: without these, it would melt
+                  // into the row, and a tap on it would open the line.
+                  Semantics(
+                    container: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: t.reconciled ? () {} : null,
+                      child: MarkButton(
+                        line: line,
+                        height: 64,
+                        onTap: () => actions.toggle(t),
+                      ),
+                    ),
+                  ),
+                Expanded(
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 64),
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -456,21 +494,53 @@ class PhoneRow extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-              IconAction(
-                icon: PcIcon(PcIcons.more, stroke: 2.6, color: c.textTertiary),
-                label: l10n.registerActions(line.payee),
-                onTap: onMenu,
-              ),
-            ],
-          ),
-          if (line.asks)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(40, 0, 8, 6),
-              child: ReviewActions(line: line, actions: actions),
+                if (selecting)
+                  const SizedBox(width: 14)
+                else
+                  IconAction(
+                    icon: PcIcon(
+                      PcIcons.more,
+                      stroke: 2.6,
+                      color: c.textTertiary,
+                    ),
+                    label: l10n.registerActions(line.payee),
+                    onTap: onMenu,
+                  ),
+              ],
             ),
-        ],
+            if (line.asks && !selecting)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(40, 0, 8, 6),
+                child: ReviewActions(line: line, actions: actions),
+              ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Whether a transaction is ticked, among those of a touch screen.
+class SelectMark extends StatelessWidget {
+  const SelectMark({super.key, required this.checked});
+
+  final bool checked;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: checked ? c.accent : null,
+        shape: BoxShape.circle,
+        border: checked ? null : Border.all(color: c.textTertiary, width: 1.5),
+      ),
+      child: checked
+          ? Center(child: PcIcon(PcIcons.check, size: 14, color: c.onAccent))
+          : null,
     );
   }
 }
@@ -710,6 +780,7 @@ class RegisterTableRow extends StatelessWidget {
     required this.checked,
     required this.onSelect,
     required this.onCheck,
+    this.onLongPress,
   });
 
   final RegisterLine line;
@@ -719,6 +790,9 @@ class RegisterTableRow extends StatelessWidget {
   final bool checked;
   final VoidCallback onSelect;
   final ValueChanged<bool> onCheck;
+
+  /// Ticks the line on a touch screen, whose table has no boxes.
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -792,11 +866,12 @@ class RegisterTableRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
-          selected: selected,
+          selected: selected || checked,
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
               onTap: onSelect,
+              onLongPress: onLongPress,
               hoverColor: c.surfaceMuted.withValues(alpha: 0.6),
               child: row,
             ),

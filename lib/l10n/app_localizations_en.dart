@@ -3647,6 +3647,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerUnclear => 'Mark uncleared';
 
   @override
+  String get registerSelect => 'Select';
+
+  @override
   String get registerDuplicate => 'Duplicate';
 
   @override

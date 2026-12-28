@@ -5565,6 +5565,12 @@ abstract class AppLocalizations {
   /// **'Dépointer'**
   String get registerUnclear;
 
+  /// No description provided for @registerSelect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélectionner'**
+  String get registerSelect;
+
   /// No description provided for @registerDuplicate.
   ///
   /// In fr, this message translates to:

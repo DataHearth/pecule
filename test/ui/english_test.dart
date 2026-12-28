@@ -66,6 +66,8 @@ const _phoneScreens = [
   ['Accounts', 'Compte courant', 'Reconcile', 'Yes, it is the same'],
   ['Accounts', 'Compte courant', 'Reconcile', 'No, it differs'],
   ['Accounts', 'Compte courant', 'Upcoming'],
+  ['Accounts', 'Compte courant', 'Upcoming', 'Propriétaire'],
+  ['Accounts', 'Compte courant', 'Actions for Carrefour City', 'Select'],
   ['Accounts', 'Import a file', 'Browse', 'Continue', 'Point (23.60)'],
   [
     'Accounts',
@@ -255,8 +257,21 @@ List<String> _names(BudgetData data) =>
       }.map((name) => name.toLowerCase()).where((name) => name != '').toList()
       ..sort((a, b) => b.length.compareTo(a.length));
 
-Future<void> _tapLabel(WidgetTester tester, String label) {
+Future<void> _tapLabel(WidgetTester tester, String label) async {
   final text = find.text(label);
+  final named = find.bySemanticsLabel(label);
+  if (text.evaluate().isEmpty && named.evaluate().isEmpty) {
+    // A list only builds what is close to the screen.
+    await tester.scrollUntilVisible(
+      named,
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .last,
+    );
+  }
   final inSight = text.hitTestable();
   return tapOn(
     tester,
@@ -264,7 +279,7 @@ Future<void> _tapLabel(WidgetTester tester, String label) {
         ? inSight.last
         : text.evaluate().isNotEmpty
         ? text.last
-        : find.bySemanticsLabel(label).first,
+        : named.first,
   );
 }
 

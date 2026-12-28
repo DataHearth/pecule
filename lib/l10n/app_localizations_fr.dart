@@ -3666,6 +3666,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get registerUnclear => 'Dépointer';
 
   @override
+  String get registerSelect => 'Sélectionner';
+
+  @override
   String get registerDuplicate => 'Dupliquer';
 
   @override
