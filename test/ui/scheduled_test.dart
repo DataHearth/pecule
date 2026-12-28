@@ -7,6 +7,7 @@ import 'package:pecule/core/money.dart';
 import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/ui/labels.dart';
+import 'package:pecule/ui/transactions/form_parts.dart';
 import 'package:pecule/ui/widgets.dart';
 
 import 'harness.dart';
@@ -400,6 +401,13 @@ void main() {
     expect(find.text('ACME SAS'), findsOneWidget);
     expect(find.text('Propriétaire'), findsOneWidget);
     expect(find.text('Salle de sport'), findsNothing);
+
+    await tapOn(tester, find.text('Propriétaire'));
+    expect(find.text(l10n.scheduledFormTitle), findsOneWidget);
+    await tapOn(tester, find.byType(AmountBox));
+    await typeKeys(tester, '73000=');
+    await tapOn(tester, find.text(l10n.commonSave));
+    expect(find.text(formatCents(-73000)), findsOneWidget);
   });
 
   testApp(
@@ -408,7 +416,9 @@ void main() {
     platform: TargetPlatform.linux,
     (tester) async {
       expect(find.text('À VENIR'), findsOneWidget);
-      expect(find.text('ACME SAS'), findsOneWidget);
+      await tapOn(tester, find.text('ACME SAS'));
+      expect(find.text(l10n.scheduledFormTitle), findsOneWidget);
+      await tapOn(tester, find.text(l10n.commonCancel).last);
       await tapOn(tester, find.text('Tout voir'));
       expect(find.text('Opérations planifiées'), findsOneWidget);
     },

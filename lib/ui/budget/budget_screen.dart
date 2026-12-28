@@ -15,6 +15,7 @@ import '../../theme/pecule_theme.dart';
 import '../icons.dart';
 import '../labels.dart';
 import '../transactions/split_view.dart';
+import '../transactions/transaction_form.dart';
 import '../widgets.dart';
 import 'assign_pad.dart';
 import 'assign_sheet.dart';
@@ -1920,40 +1921,43 @@ class _MonthSummary extends ConsumerWidget {
                 ),
               ),
             for (final s in soon)
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.line)),
-                ),
-                child: Row(
-                  spacing: 10,
-                  children: [
-                    SizedBox(
-                      width: 48,
-                      child: Text(
-                        shortDate(s.date!),
-                        style: TextStyle(fontSize: 13, color: c.textTertiary),
+              Tappable(
+                onTap: () => showTransactionForm(context, ref, scheduled: s),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: c.line)),
+                  ),
+                  child: Row(
+                    spacing: 10,
+                    children: [
+                      SizedBox(
+                        width: 48,
+                        child: Text(
+                          shortDate(s.date!),
+                          style: TextStyle(fontSize: 13, color: c.textTertiary),
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        s.payee.isEmpty
-                            ? l10n.commonNoPayee
-                            : payeeLabel(s.payee),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13),
+                      Expanded(
+                        child: Text(
+                          s.payee.isEmpty
+                              ? l10n.commonNoPayee
+                              : payeeLabel(s.payee),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13),
+                        ),
                       ),
-                    ),
-                    Amount(
-                      s.amount,
-                      plus: true,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: s.amount > 0 ? c.ok : c.text,
+                      Amount(
+                        s.amount,
+                        plus: true,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: s.amount > 0 ? c.ok : c.text,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],

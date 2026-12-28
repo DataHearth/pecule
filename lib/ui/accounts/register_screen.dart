@@ -375,6 +375,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         wide: wide,
         open: _upcomingOpen,
         onToggle: () => setState(() => _upcomingOpen = !_upcomingOpen),
+        onOpen: (s) => showTransactionForm(context, ref, scheduled: s),
       ),
       _ => null,
     };
@@ -1108,12 +1109,14 @@ class _Upcoming extends StatelessWidget {
     required this.wide,
     required this.open,
     required this.onToggle,
+    required this.onOpen,
   });
 
   final List<ScheduledRow> scheduled;
   final bool wide;
   final bool open;
   final VoidCallback onToggle;
+  final ValueChanged<ScheduledRow> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -1192,63 +1195,67 @@ class _Upcoming extends StatelessWidget {
         repeatLabel(repeatOf(s.every)),
         style: TextStyle(fontSize: wide ? 12.5 : 12, color: c.textTertiary),
       );
-      return Container(
-        constraints: BoxConstraints(minHeight: wide ? m.controlHeight : 48),
-        padding: EdgeInsets.fromLTRB(wide ? 36 : 14, 6, wide ? 12 : 14, 6),
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: c.line)),
-        ),
-        child: Row(
-          spacing: wide ? 12 : 10,
-          children: [
-            SizedBox(
-              width: wide ? 64 : 56,
-              child: Text(
-                shortDate(s.date!),
-                style: TextStyle(
-                  fontSize: wide ? 13 : 12.5,
-                  color: c.textTertiary,
-                ),
-              ),
-            ),
-            Expanded(
-              child: wide
-                  ? Text(
-                      payee(s),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          payee(s),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13.5),
-                        ),
-                        every,
-                      ],
-                    ),
-            ),
-            if (wide) every,
-            SizedBox(
-              width: wide ? 110 : null,
-              child: Align(
-                alignment: Alignment.centerRight,
-                widthFactor: wide ? null : 1,
-                child: Amount(
-                  s.amount,
-                  plus: true,
+      return Tappable(
+        radius: 0,
+        onTap: () => onOpen(s),
+        child: Container(
+          constraints: BoxConstraints(minHeight: wide ? m.controlHeight : 48),
+          padding: EdgeInsets.fromLTRB(wide ? 36 : 14, 6, wide ? 12 : 14, 6),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.line)),
+          ),
+          child: Row(
+            spacing: wide ? 12 : 10,
+            children: [
+              SizedBox(
+                width: wide ? 64 : 56,
+                child: Text(
+                  shortDate(s.date!),
                   style: TextStyle(
-                    fontSize: wide ? 13 : 13.5,
-                    color: s.amount > 0 ? c.ok : c.text,
+                    fontSize: wide ? 13 : 12.5,
+                    color: c.textTertiary,
                   ),
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: wide
+                    ? Text(
+                        payee(s),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            payee(s),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13.5),
+                          ),
+                          every,
+                        ],
+                      ),
+              ),
+              if (wide) every,
+              SizedBox(
+                width: wide ? 110 : null,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  widthFactor: wide ? null : 1,
+                  child: Amount(
+                    s.amount,
+                    plus: true,
+                    style: TextStyle(
+                      fontSize: wide ? 13 : 13.5,
+                      color: s.amount > 0 ? c.ok : c.text,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
