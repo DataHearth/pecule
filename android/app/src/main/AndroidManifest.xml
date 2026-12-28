@@ -4,6 +4,11 @@
          exchanging the budget with the user's other devices, and looking for
          a newer APK. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Answering those devices while the app is in the background. The last one
+         is what the type of the service asks for. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <!-- Installing that APK, once the user confirmed it to the system. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <!-- Reading the pairing QR code of another device. -->
@@ -63,6 +68,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <service
+            android:name=".BackgroundService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice"/>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

@@ -58,6 +58,9 @@ lib/ui        screens, one folder per area
   UI watches. What the app writes on its own (scheduled occurrences, bank
   lines) waits for `DeviceSync.catchUp`, or it would win over edits made
   elsewhere. Only `DeviceSync.erase` may erase the budget.
+- **In the background, a device only answers the others**, and only on Android,
+  where `BackgroundService.kt` keeps the process running
+  (`lib/app/background.dart`). It dies with the activity, as the Dart side does.
 - **Two devices only sync on the same `schemaVersion`**, and never change the
   wire format without changing its version: other devices may run an older app.
 - **One database per budget, one budget open at a time.** `Budgets`

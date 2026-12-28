@@ -57,6 +57,10 @@ Paired devices exchange their changes directly, encrypted, while the app is
 open on the same local network. There is no server and no account. Pairing
 concerns one budget, which has to be open on both devices.
 
+On Android, the app still answers the other devices in the background, until it
+is swiped away from the recent apps. iOS suspends it as soon as it leaves the
+front: an iPhone only syncs with Pécule on screen.
+
 | Port      | Purpose                                                          |
 | --------- | ---------------------------------------------------------------- |
 | TCP 47800 | Pairing and exchanges; any free port when it is already taken    |

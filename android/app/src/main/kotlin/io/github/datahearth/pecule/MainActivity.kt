@@ -32,6 +32,14 @@ class MainActivity : FlutterFragmentActivity() {
             }
         MethodChannel(messenger, "io.github.datahearth.pecule/updates")
             .setMethodCallHandler(AppUpdates(this))
+        MethodChannel(messenger, "io.github.datahearth.pecule/background")
+            .setMethodCallHandler(BackgroundService.Handler(applicationContext))
+    }
+
+    // The Flutter engine goes with the activity: nothing is left to answer the other devices.
+    override fun onDestroy() {
+        BackgroundService.stop(this)
+        super.onDestroy()
     }
 
     /** The name its user gave the device, or its model. */

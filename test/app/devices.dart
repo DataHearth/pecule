@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pecule/app/background.dart';
 import 'package:pecule/app/budgets.dart';
 import 'package:pecule/app/device_name.dart';
 import 'package:pecule/app/device_sync.dart';
@@ -92,7 +93,7 @@ const testPace = SyncPace(
 
 /// The whole app of one device, its screens left out.
 class TestApp {
-  TestApp._(this.device, this.files, this.network, this.budgets)
+  TestApp._(this.device, this.files, this.network, this.budgets, this.kept)
     : container = budgets.open!.container {
     container.listen(deviceSyncProvider.select((s) => s.running), (_, now) {
       if (now) exchanges++;
@@ -109,13 +110,15 @@ class TestApp {
   }
 
   /// Behind a [firewall], it can call the others but they cannot call it: it
-  /// listens elsewhere than where they know it from.
+  /// listens elsewhere than where they know it from. Its system may let it run
+  /// [inBackground].
   static Future<TestApp> open(
     LocalNetwork network,
     String name, {
     SyncPace pace = testPace,
     TestApp? again,
     bool firewall = false,
+    bool inBackground = false,
   }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -125,12 +128,17 @@ class TestApp {
     final probe = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     final port = probe.port;
     await probe.close();
+    final kept = <bool>[];
     final budgets = TestBudgets(
       device,
       files,
       () => [
         discoveryProvider.overrideWithValue(FakeDiscovery(network)),
         syncPaceProvider.overrideWithValue(pace),
+        keepRunningProvider.overrideWithValue((on) async {
+          kept.add(on);
+          return on && inBackground;
+        }),
         systemDeviceProvider.overrideWithValue(
           () async => (name: name, kind: DeviceKind.phone),
         ),
@@ -145,7 +153,7 @@ class TestApp {
       ],
     );
     await budgets.load();
-    final app = TestApp._(device, files, network, budgets);
+    final app = TestApp._(device, files, network, budgets, kept);
     addTearDown(app.close);
     await app.until((s) => s.self != null);
     return app;
@@ -155,6 +163,9 @@ class TestApp {
   final MemoryBudgetFiles files;
   final LocalNetwork network;
   final Budgets budgets;
+
+  /// What the system was asked: to keep the app running, or no longer.
+  final List<bool> kept;
   ProviderContainer container;
   var _closed = false;
 

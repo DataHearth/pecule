@@ -17,6 +17,7 @@ import '../sync/pairing.dart';
 import '../sync/platform_discovery.dart';
 import '../sync/problem.dart';
 import '../sync/sync_store.dart';
+import 'background.dart';
 import 'budgets.dart';
 import 'device_name.dart';
 import 'preferences.dart';
@@ -254,10 +255,10 @@ class DeviceSyncState {
   }
 }
 
-/// Exchanges the budget with the paired devices while the app is in the
-/// foreground, and pairs new ones. Nothing touches the network until there is
-/// a device to sync with, or the user pairs one: on some systems that asks
-/// for a permission.
+/// Exchanges the budget with the paired devices, and pairs new ones. In the
+/// background it only answers them, where the system allows it. Nothing
+/// touches the network until there is a device to sync with, or the user pairs
+/// one: on some systems that asks for a permission.
 class DeviceSync extends Notifier<DeviceSyncState> with WidgetsBindingObserver {
   final _ready = Completer<void>();
   late BudgetSyncStore _store;
@@ -269,8 +270,11 @@ class DeviceSync extends Notifier<DeviceSyncState> with WidgetsBindingObserver {
 
   var _foreground = true;
 
-  /// Whether this device was closed to the others since the last [catchUp]:
-  /// they may have written anything meanwhile.
+  /// Whether the system keeps the app running in the background.
+  var _kept = false;
+
+  /// Whether the app left the front since the last [catchUp]: the others may
+  /// have written anything meanwhile, without reaching this device.
   var _away = true;
   var _halted = false;
   var _looking = false;
@@ -376,6 +380,7 @@ class DeviceSync extends Notifier<DeviceSyncState> with WidgetsBindingObserver {
 
   bool get _auto => ref.read(prefsProvider).syncAuto;
 
+  /// Whether this device calls the others on its own.
   bool get _online => ref.mounted && _foreground && _sockets != null;
 
   bool _within(DateTime? at, Duration age) {
@@ -400,8 +405,9 @@ class DeviceSync extends Notifier<DeviceSyncState> with WidgetsBindingObserver {
     return _settle();
   }
 
-  /// The app leaves the front: this device closes to the others. What it was
-  /// about to send still goes, for as long as the system lets the app run.
+  /// The app leaves the front: this device closes to the others, unless the
+  /// system keeps it running. What it was about to send still goes, for as
+  /// long as the system lets the app run.
   Future<void> pause() async {
     final pending = _writeTimer?.isActive ?? false;
     _foreground = false;
@@ -443,10 +449,13 @@ class DeviceSync extends Notifier<DeviceSyncState> with WidgetsBindingObserver {
     }
     final paired = _devices.isNotEmpty;
     final wanted =
-        _foreground &&
         !_halted &&
-        (paired || _offer != null || _looking || _join != null);
-    if (!wanted) {
+        (paired ||
+            _foreground && (_offer != null || _looking || _join != null));
+    final keep = wanted && !_foreground;
+    if (keep != _kept) _kept = await ref.read(keepRunningProvider)(keep);
+    if (!ref.mounted) return;
+    if (!wanted || !_foreground && !_kept) {
       _stopTimers();
       await _discovery?.stop();
       await listener.stop();

@@ -6290,6 +6290,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your other devices cannot reach this one: no network port could be opened. Check that the system lets Pécule access the network, then restart it.';
 
   @override
+  String get syncBackgroundChannel => 'Background sync';
+
+  @override
+  String get syncBackgroundTitle => 'Your other devices can sync with this one';
+
+  @override
   String get syncEncrypted => 'Sync between devices';
 
   @override

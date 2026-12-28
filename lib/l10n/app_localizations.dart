@@ -9624,6 +9624,18 @@ abstract class AppLocalizations {
   /// **'Vos autres appareils ne peuvent pas joindre celui-ci : aucun port réseau n’a pu être ouvert. Vérifiez que le système laisse Pécule accéder au réseau, puis relancez-le.'**
   String get syncCannotListen;
 
+  /// No description provided for @syncBackgroundChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchro en arrière-plan'**
+  String get syncBackgroundChannel;
+
+  /// No description provided for @syncBackgroundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos autres appareils peuvent se synchroniser avec celui-ci'**
+  String get syncBackgroundTitle;
+
   /// No description provided for @syncEncrypted.
   ///
   /// In fr, this message translates to:

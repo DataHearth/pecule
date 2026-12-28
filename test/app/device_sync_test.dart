@@ -400,6 +400,52 @@ void main() {
     await host.until((s) => s.standing == SyncStanding.away);
   });
 
+  group('in the background', () {
+    late TestApp phone;
+
+    setUp(() async {
+      phone = await TestApp.open(network, 'Mobile', inBackground: true);
+    });
+
+    test('a phone still answers the others, but calls none', () async {
+      await pairDevices(a, phone);
+      await phone.sync.pause();
+      expect(phone.kept, [true]);
+      expect(phone.discovery.shown, isNotNull);
+
+      await a.spend('Marché');
+      await phone.receives('Marché');
+      await settled([a, phone]);
+
+      await phone.spend('Boulanger');
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(await a.transactions(), hasLength(2));
+      await a.sync.syncNow();
+      expect(await a.transactions(), hasLength(3));
+
+      await phone.sync.resume();
+      expect(phone.kept, [true, false]);
+      await a.spend('Fleuriste');
+      await phone.receives('Fleuriste');
+    });
+
+    test('one that is paired with none is not kept running', () async {
+      await phone.sync.look();
+      await phone.sync.pause();
+      expect(phone.kept, isEmpty);
+      expect(phone.discovery.isLooking, isFalse);
+    });
+
+    test('one that the system does not keep running closes', () async {
+      await pairDevices(a, b);
+      await b.sync.pause();
+      expect(b.kept, [true]);
+      expect(b.discovery.isLooking, isFalse);
+      await a.sync.syncNow();
+      expect(a.state.problem, SyncProblem.unreachable);
+    });
+  });
+
   test('devices need only one of them to be reachable', () async {
     final c = await TestApp.open(network, 'Tablette', firewall: true);
     await pairDevices(a, c);

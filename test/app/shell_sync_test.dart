@@ -93,4 +93,35 @@ void main() {
       expect(await _entered(tester), 1);
     },
   );
+
+  testApp(
+    'one that ends in the background lets it in once the app comes back',
+    const Size(400, 800),
+    overrides: overrides,
+    (tester) async {
+      sync.caughtUp.complete();
+      expect(await _entered(tester), 0);
+      [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
+      await settle(tester);
+      sync.show(syncing: true);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AppShell)),
+      );
+      await tester.runAsync(
+        () async => _planRent(await container.read(repositoryProvider.future)),
+      );
+      sync.show(syncing: false);
+      expect(await _entered(tester), 0);
+      [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
+      expect(await _entered(tester), 1);
+    },
+  );
 }

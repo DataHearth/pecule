@@ -6337,6 +6337,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos autres appareils ne peuvent pas joindre celui-ci : aucun port réseau n’a pu être ouvert. Vérifiez que le système laisse Pécule accéder au réseau, puis relancez-le.';
 
   @override
+  String get syncBackgroundChannel => 'Synchro en arrière-plan';
+
+  @override
+  String get syncBackgroundTitle =>
+      'Vos autres appareils peuvent se synchroniser avec celui-ci';
+
+  @override
   String get syncEncrypted => 'Synchro entre appareils';
 
   @override

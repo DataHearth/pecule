@@ -194,12 +194,17 @@ class _AppShellState extends ConsumerState<AppShell>
     _bankTimer = Timer.periodic(bankCheckEvery, (_) => _syncBanks());
     // What the end of an exchange lets through, see [_catchUp].
     ref.listenManual(deviceSyncProvider.select((s) => s.running), (was, now) {
-      if ((was ?? false) && !now && !_catchingUp) _writeOwn();
+      if ((was ?? false) && !now && !_catchingUp && !_inBackground) {
+        _writeOwn();
+      }
     });
     // A payment just entered is charged at once, not at the next launch.
     ref.listenManual(budgetDataProvider, (_, now) {
       final data = now.value;
-      if (data == null || _catchingUp || ref.read(deviceSyncProvider).running) {
+      if (data == null ||
+          _catchingUp ||
+          _inBackground ||
+          ref.read(deviceSyncProvider).running) {
         return;
       }
       final today = ref.read(todayProvider);
@@ -237,6 +242,11 @@ class _AppShellState extends ConsumerState<AppShell>
     _catchUp();
     _offerUpdate();
   }
+
+  /// Only phones go through paused. Another device may sync with this one
+  /// meanwhile, but what the app writes on its own waits for [_catchUp].
+  bool get _inBackground =>
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused;
 
   /// Syncs with the paired devices before the app writes anything on its own:
   /// an occurrence entered here, or a bank line imported, would win over what
@@ -288,10 +298,8 @@ class _AppShellState extends ConsumerState<AppShell>
   Future<void> _syncBanks() async {
     // Android wakes a phone's app in the background now and then, but keeps it
     // off the network: the timer would log a failure, which then holds off the
-    // sync due when the app comes back. Only phones go through paused.
-    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused) {
-      return;
-    }
+    // sync due when the app comes back.
+    if (_inBackground) return;
     try {
       final repo = await ref.read(repositoryProvider.future);
       if (await repo.halfMerged() || !mounted) return;
