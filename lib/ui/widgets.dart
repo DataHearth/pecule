@@ -1,5 +1,7 @@
+import 'dart:ui' as ui show Image, PictureRecorder;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/rendering.dart' show PaintingContextCallback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,17 +57,170 @@ class Amount extends ConsumerWidget {
       maxLines: wrap ? null : 1,
       softWrap: wrap,
     );
-    return TweenAnimationBuilder<double>(
-      tween: Tween(end: hidden ? 7 : 0),
-      duration: const Duration(milliseconds: 320),
-      curve: peculeCurve,
-      builder: (context, sigma, child) => ImageFiltered(
-        enabled: sigma > 0.01,
-        imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: child,
-      ),
+    return _Blur(
+      on: hidden,
       child: ExcludeSemantics(excluding: hidden, child: label),
     );
+  }
+}
+
+/// Its child, blurred while [on]. Between both it fades from one picture to the
+/// other, each drawn once: a screen holds dozens of amounts, and a phone drops
+/// frames when it blurs them all again for each one.
+class _Blur extends StatefulWidget {
+  const _Blur({required this.on, required this.child});
+
+  static const sigma = 7.0;
+
+  final bool on;
+  final Widget child;
+
+  @override
+  State<_Blur> createState() => _BlurState();
+}
+
+class _BlurState extends State<_Blur> with SingleTickerProviderStateMixin {
+  final _snapshot = SnapshotController();
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: widget.on ? 1 : 0,
+  )..addStatusListener(_onStatus);
+  late final _painter = _BlurPainter(_fade);
+
+  void _onStatus(AnimationStatus status) {
+    if (status.isAnimating) return;
+    setState(() => _snapshot.allowSnapshotting = false);
+  }
+
+  @override
+  void didUpdateWidget(_Blur old) {
+    super.didUpdateWidget(old);
+    if (widget.on != old.on) {
+      _snapshot.allowSnapshotting = true;
+      widget.on ? _fade.forward() : _fade.reverse();
+    } else if (_snapshot.allowSnapshotting) {
+      _snapshot.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _painter.dispose();
+    _fade.dispose();
+    _snapshot.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SnapshotWidget(
+    controller: _snapshot,
+    painter: _painter,
+    child: ImageFiltered(
+      enabled: widget.on && !_snapshot.allowSnapshotting,
+      imageFilter: ImageFilter.blur(sigmaX: _Blur.sigma, sigmaY: _Blur.sigma),
+      child: widget.child,
+    ),
+  );
+}
+
+class _BlurPainter extends SnapshotPainter {
+  _BlurPainter(this.fade) {
+    fade.addListener(notifyListeners);
+  }
+
+  final Animation<double> fade;
+
+  /// How far the blur reaches out of what it covers.
+  static const _reach = _Blur.sigma * 3;
+
+  ui.Image? _sharp;
+  ui.Image? _blurred;
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    PaintingContextCallback painter,
+  ) => painter(context, offset);
+
+  @override
+  void paintSnapshot(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    ui.Image image,
+    Size sourceSize,
+    double pixelRatio,
+  ) {
+    if (!identical(image, _sharp)) {
+      _blurred?.dispose();
+      _blurred = _blur(image, size);
+      _sharp = image;
+    }
+    final blur = foldCurve.transform(fade.value);
+    final area = offset & size;
+    final spread = area.inflate(_reach);
+    _draw(context.canvas, image, _whole(image), area, 1 - blur);
+    _draw(context.canvas, _blurred!, Offset.zero & spread.size, spread, blur);
+  }
+
+  /// One pixel a point is enough for what is blurred.
+  static ui.Image _blur(ui.Image image, Size size) {
+    final recorder = ui.PictureRecorder();
+    // Blurred as a layer: on its own, the image would smear its edge pixels.
+    Canvas(recorder)
+      ..saveLayer(
+        null,
+        Paint()
+          ..imageFilter = ImageFilter.blur(
+            sigmaX: _Blur.sigma,
+            sigmaY: _Blur.sigma,
+          ),
+      )
+      ..drawImageRect(
+        image,
+        _whole(image),
+        const Offset(_reach, _reach) & size,
+        Paint()..filterQuality = FilterQuality.medium,
+      )
+      ..restore();
+    final picture = recorder.endRecording();
+    final blurred = picture.toImageSync(
+      (size.width + 2 * _reach).ceil(),
+      (size.height + 2 * _reach).ceil(),
+    );
+    picture.dispose();
+    return blurred;
+  }
+
+  static Rect _whole(ui.Image image) =>
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble());
+
+  static void _draw(
+    Canvas canvas,
+    ui.Image image,
+    Rect from,
+    Rect to,
+    double opacity,
+  ) => canvas.drawImageRect(
+    image,
+    from,
+    to,
+    Paint()
+      ..filterQuality = FilterQuality.medium
+      ..color = Color.fromRGBO(0, 0, 0, opacity),
+  );
+
+  @override
+  bool shouldRepaint(_BlurPainter old) => old.fade != fade;
+
+  @override
+  void dispose() {
+    fade.removeListener(notifyListeners);
+    _blurred?.dispose();
+    super.dispose();
   }
 }
 
