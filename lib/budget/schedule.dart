@@ -57,7 +57,8 @@ List<DateTime> laterOccurrences(ScheduledRow s, int count) {
   return days;
 }
 
-/// The scheduled transactions still to come, soonest first.
+/// The scheduled transactions still to come, soonest first. Those of an
+/// account count the transfers it receives.
 List<ScheduledRow> upcoming(BudgetData data, {String? accountId}) {
   final live = {
     for (final a in data.accounts)
@@ -68,7 +69,9 @@ List<ScheduledRow> upcoming(BudgetData data, {String? accountId}) {
       if (!s.deleted &&
           s.date != null &&
           live.contains(s.accountId) &&
-          (accountId == null || s.accountId == accountId))
+          (accountId == null ||
+              s.accountId == accountId ||
+              s.transferAccountId == accountId))
         s,
   ]..sort((a, b) {
     final byDate = a.date!.compareTo(b.date!);

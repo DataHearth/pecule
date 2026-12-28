@@ -371,7 +371,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
     final upcomingFold = switch (upcoming(data, accountId: account?.id)) {
       final soon when soon.isNotEmpty => _Upcoming(
-        scheduled: soon.take(5).toList(),
+        scheduled: soon,
+        accountId: account?.id,
         wide: wide,
         open: _upcomingOpen,
         onToggle: () => setState(() => _upcomingOpen = !_upcomingOpen),
@@ -1332,10 +1333,11 @@ class _Empty extends StatelessWidget {
   }
 }
 
-/// The next scheduled transactions of the account, folded at first.
+/// The scheduled transactions of the account, folded at first.
 class _Upcoming extends StatelessWidget {
   const _Upcoming({
     required this.scheduled,
+    required this.accountId,
     required this.wide,
     required this.open,
     required this.onToggle,
@@ -1343,6 +1345,9 @@ class _Upcoming extends StatelessWidget {
   });
 
   final List<ScheduledRow> scheduled;
+
+  /// The account of the register, null for the one of all of them.
+  final String? accountId;
   final bool wide;
   final bool open;
   final VoidCallback onToggle;
@@ -1421,6 +1426,10 @@ class _Upcoming extends StatelessWidget {
       ),
     );
     Widget row(ScheduledRow s) {
+      // Seen from the account that receives it, a transfer brings money in.
+      final amount = accountId != null && s.accountId != accountId
+          ? -s.amount
+          : s.amount;
       final every = Text(
         repeatLabel(repeatOf(s.every)),
         style: TextStyle(fontSize: wide ? 12.5 : 12, color: c.textTertiary),
@@ -1475,11 +1484,11 @@ class _Upcoming extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   widthFactor: wide ? null : 1,
                   child: Amount(
-                    s.amount,
+                    amount,
                     plus: true,
                     style: TextStyle(
                       fontSize: wide ? 13 : 13.5,
-                      color: s.amount > 0 ? c.ok : c.text,
+                      color: amount > 0 ? c.ok : c.text,
                     ),
                   ),
                 ),

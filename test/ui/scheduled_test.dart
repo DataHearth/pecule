@@ -400,7 +400,9 @@ void main() {
     await tapOn(tester, find.text('À venir'));
     expect(find.text('ACME SAS'), findsOneWidget);
     expect(find.text('Propriétaire'), findsOneWidget);
-    expect(find.text('Salle de sport'), findsNothing);
+    // All of them, however many.
+    expect(find.text('Assurance moto'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget);
 
     await tapOn(tester, find.text('Propriétaire'));
     expect(find.text(l10n.scheduledFormTitle), findsOneWidget);
@@ -408,6 +410,16 @@ void main() {
     await typeKeys(tester, '73000=');
     await tapOn(tester, find.text(l10n.commonSave));
     expect(find.text(formatCents(-73000)), findsOneWidget);
+  });
+
+  testApp('an account expects the transfers it receives', _phone, (
+    tester,
+  ) async {
+    await tapOn(tester, find.text('Comptes'));
+    await tapOn(tester, find.text('Livret A'));
+    await tapOn(tester, find.text('À venir'));
+    expect(find.textContaining('Livret A'), findsWidgets);
+    expect(find.text(formatCents(20000, plus: true)), findsOneWidget);
   });
 
   testApp(
