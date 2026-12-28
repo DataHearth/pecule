@@ -1516,19 +1516,20 @@ class BudgetRepository {
     int adjustment = 0,
     required DateTime today,
   }) async {
-    final cleared =
+    final held =
         await (_db.select(_db.transactions)..where(
-              (t) =>
-                  t.accountId.equals(account.id) &
-                  t.deleted.equals(false) &
-                  t.cleared.equals(true) &
-                  t.reconciled.equals(false),
+              (t) => t.accountId.equals(account.id) & t.deleted.equals(false),
             ))
             .get();
     // A bank line set aside as a duplicate counts nowhere: it is not locked.
-    final (counted, _) = splitDuplicates(cleared);
+    // What it repeats may be uncleared, so the pairs come before the filter.
+    final (counted, _) = splitDuplicates(held);
     final adjustmentId = adjustment == 0 ? null : _uuid.v4();
-    final locked = [for (final t in counted) t.id, ?adjustmentId];
+    final locked = [
+      for (final t in counted)
+        if (t.cleared && !t.reconciled) t.id,
+      ?adjustmentId,
+    ];
     final batch = await _journal.commit(l10n.journalReconcile(account.name), [
       if (adjustmentId != null) ...[
         Change('transactions', adjustmentId, 'deleted', false),
@@ -1621,9 +1622,16 @@ class BudgetRepository {
       waiting.length == 1
           ? l10n.journalApprove(_named(waiting.first))
           : l10n.journalApproveMany(waiting.length),
-      [for (final t in waiting) Change('transactions', t.id, 'pending', false)],
+      [for (final t in waiting) ..._accepted(t)],
     );
   }
+
+  /// Lines that came in before imports cleared them, or from a device that
+  /// still runs such a version, are cleared here.
+  static List<Change> _accepted(TransactionRow line) => [
+    Change('transactions', line.id, 'pending', false),
+    if (!line.cleared) Change('transactions', line.id, 'cleared', true),
+  ];
 
   /// Accepts the bank line [transaction] and makes its category the one of
   /// its payee, the payee whose rule caught it when it still carries its
@@ -1673,7 +1681,7 @@ class BudgetRepository {
         ? (null, const <Change>[])
         : _newRule(id, _contains(text), rules);
     await _journal.commit(l10n.journalApprove(_named(transaction)), [
-      Change('transactions', transaction.id, 'pending', false),
+      ..._accepted(transaction),
       ...born,
       if (row?.categoryId != category)
         Change('payees', id, 'category_id', category),
@@ -1765,9 +1773,9 @@ class BudgetRepository {
   }
 
   /// Brings the [rows] of a bank file into [account], as a single action:
-  /// new lines become transactions, [pending] a review or not, and the lines
-  /// the user had already entered by hand confirm those transactions. Returns
-  /// how many were added and how many confirmed.
+  /// new lines become cleared transactions, [pending] a review or not, and the
+  /// lines the user had already entered by hand confirm those transactions.
+  /// Returns how many were added and how many confirmed.
   ///
   /// A new line gets its id from what the bank says of it, so that two
   /// devices reading it before they sync add it once. Its reference alone
@@ -1829,6 +1837,7 @@ class BudgetRepository {
         'amount': line.amount,
         'payee': row.payee,
         if (line.memo.isNotEmpty) 'memo': line.memo,
+        'cleared': true,
         if (pending) 'pending': true,
         'bank_label': line.label,
         'bank_reference': ?line.reference,

@@ -65,6 +65,25 @@ void main() {
       expect(await repo.undoable(), 'Vérification du solde de Courant');
     });
 
+    test('leaves out a cleared bank line that repeats an entry', () async {
+      final typed = await add(-500);
+      final sent = await repo.saveTransaction(
+        TransactionInput(
+          accountId: bank,
+          date: '2026-12-13',
+          amount: -500,
+          payee: 'PRLV EDF',
+          cleared: true,
+          pending: true,
+          bankLabel: 'PRLV EDF',
+        ),
+      );
+      final done = await repo.reconcile(await account(bank), today: today);
+      expect(done.locked, isEmpty);
+      expect((await row(typed)).reconciled, isFalse);
+      expect((await row(sent)).reconciled, isFalse);
+    });
+
     test('adds a cleared adjustment that closes the gap', () async {
       await add(-500, cleared: true);
       final done = await repo.reconcile(

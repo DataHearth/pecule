@@ -409,8 +409,29 @@ void main() {
       row = (await repo.watch().first).transactions.singleWhere(
         (t) => t.id == sent.id,
       );
-      expect(row.pending, isFalse);
+      expect((row.pending, row.cleared), (false, true));
       expect(awaitingReview(await repo.watch().first), isEmpty);
+    });
+
+    test('approving one with its rule clears it', () async {
+      final group = await repo.createGroup('Quotidien', position: 0);
+      final food = await repo.createCategory(
+        'Courses',
+        groupId: group,
+        position: 0,
+      );
+      final sent = await line(-900, label: 'CB AUTRE');
+      final data = await repo.watch().first;
+      await repo.categorize(
+        sent,
+        category: data.categories.singleWhere((c) => c.id == food),
+      );
+      Future<TransactionRow> now() async => (await repo.watch().first)
+          .transactions
+          .singleWhere((t) => t.id == sent.id);
+      await repo.approveWithRule(await now());
+      final row = await now();
+      expect((row.pending, row.cleared, row.categoryId), (false, true, food));
     });
   });
 
@@ -737,6 +758,7 @@ void main() {
       (added.payee, added.memo, added.pending, added.bankLabel, added.amount),
       ('CB MONOPRIX 18/12', 'Courses', true, 'CB MONOPRIX 18/12', -1845),
     );
+    expect(added.cleared, isTrue);
     final edf = after.singleWhere((t) => t.id == typed);
     expect(
       (edf.cleared, edf.bankLabel, edf.pending),
