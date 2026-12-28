@@ -46,6 +46,7 @@ const _ynab = 'YNAB Export - Household as of 2026-12-20 0915.zip';
 const _phoneScreens = [
   ['December 2026', 'November 2026', 'Fix'],
   ['December 2026', 'January 2027'],
+  ['December 2026', 'January 2027', 'Loyer', 'Details'],
   ['Transactions to review', 'Approve 3 ready', 'Categorize', 'Split…'],
   ['Transactions to review', 'Approve 3 ready', 'Merge'],
   ['Auto-assign', 'Fill the goals', 'Apply to 6 categories'],

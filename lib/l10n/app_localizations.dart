@@ -3099,6 +3099,24 @@ abstract class AppLocalizations {
   /// **'Report de {month}'**
   String budgetCarryFrom(String month);
 
+  /// No description provided for @budgetUpcomingIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir en {month}'**
+  String budgetUpcomingIn(String month);
+
+  /// No description provided for @budgetUpcomingBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir avant {month}'**
+  String budgetUpcomingBefore(String month);
+
+  /// No description provided for @budgetAvailableAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible après'**
+  String get budgetAvailableAfter;
+
   /// No description provided for @budgetMonthIncome.
   ///
   /// In fr, this message translates to:

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../core/month.dart';
 import '../data/database.dart';
 import 'budget_math.dart';
+import 'split.dart';
 
 /// How often a scheduled transaction comes back. Stored by [name].
 enum Repeat { week, twoWeeks, month, quarter, year }
@@ -79,6 +80,83 @@ List<ScheduledRow> upcoming(BudgetData data, {String? accountId}) {
     final byPayee = a.payee.compareTo(b.payee);
     return byPayee != 0 ? byPayee : a.id.compareTo(b.id);
   });
+}
+
+/// One occurrence to come of a scheduled transaction, with what it puts in
+/// the category looked at.
+typedef ComingShare = ({DateTime date, ScheduledRow row, int amount});
+
+/// What the scheduled transactions will do to a category in a month.
+class CategoryForecast {
+  const CategoryForecast({
+    this.coming = const [],
+    this.earlier = 0,
+    required this.available,
+  });
+
+  /// The occurrences of the month, soonest first.
+  final List<ComingShare> coming;
+
+  /// What the occurrences of the months before it change to what the month
+  /// carries over.
+  final int earlier;
+
+  /// What is left once all of them are entered.
+  final int available;
+
+  int get total => coming.fold(0, (sum, o) => sum + o.amount);
+
+  bool get isEmpty => coming.isEmpty && earlier == 0;
+}
+
+/// What is to come in the category of [line], a line of [budget].
+CategoryForecast categoryForecast(
+  BudgetData data,
+  BudgetMonth budget,
+  CategoryBudget line,
+) {
+  // What a card owes moves with every purchase made with it, not with what
+  // is filed under its category.
+  if (line.isCard) return CategoryForecast(available: line.available);
+  final id = line.category.id;
+  final counted = {
+    for (final a in data.accounts)
+      if (!a.deleted && a.kind != 'tracking') a.id,
+  };
+  final end = monthPeriod(budget.month, budget.startDay).last;
+  final coming = <ComingShare>[];
+  final before = <Month, int>{};
+  for (final s in upcoming(data)) {
+    final amount = s.partFor(id);
+    if (amount == null || !counted.contains(s.accountId)) continue;
+    for (final date in occurrences(s, end)) {
+      final month = budgetMonthOf(date, budget.startDay);
+      if (month == budget.month) {
+        coming.add((date: date, row: s, amount: amount));
+      } else {
+        before[month] = (before[month] ?? 0) + amount;
+      }
+    }
+  }
+  coming.sort((a, b) => a.date.compareTo(b.date));
+
+  // A month only hands over what is left: one that ends below zero hands
+  // over nothing, so these amounts cannot just be added up.
+  var earlier = 0;
+  if (before.isNotEmpty) {
+    var month = before.keys.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+    for (; month != budget.month; month = month.next) {
+      final left = lineOf(computeBudget(data, month), id)?.available ?? 0;
+      final then = left + earlier + (before[month] ?? 0);
+      earlier = math.max(0, then) - math.max(0, left);
+    }
+  }
+  return CategoryForecast(
+    coming: coming,
+    earlier: earlier,
+    available:
+        line.available + earlier + coming.fold(0, (sum, o) => sum + o.amount),
+  );
 }
 
 /// What the scheduled transactions bring in and take out from [today]

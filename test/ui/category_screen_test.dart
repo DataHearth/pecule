@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecule/core/money.dart';
 import 'package:pecule/data/budget_repository.dart';
+import 'package:pecule/l10n/l10n.dart';
 
 import 'harness.dart';
 
@@ -75,6 +76,27 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testApp(
+    'a month expects its own scheduled transactions, not the next ones',
+    _phone,
+    (tester) async {
+      await openCategory(tester, 'Loyer');
+      expect(find.text(l10n.budgetAvailableAfter), findsNothing);
+      expect(find.text('À VENIR'), findsNothing);
+      await tapOn(tester, find.bySemanticsLabel(l10n.commonBackToBudget));
+
+      await tapOn(tester, find.text('Décembre 2026'));
+      await tapOn(tester, find.text('Janvier 2027'));
+      await openCategory(tester, 'Loyer');
+      expect(find.text('À venir en janvier'), findsOneWidget);
+      expect(find.text(l10n.budgetAvailableAfter), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Propriétaire'), 200);
+      expect(find.text('5 janv.'), findsOneWidget);
+      await tapOn(tester, find.text('Propriétaire'));
+      expect(find.text(l10n.scheduledFormTitle), findsOneWidget);
+    },
+  );
 
   testApp('a note is kept with its category', _phone, (tester) async {
     await openCategory(tester, 'Courses');

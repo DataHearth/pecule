@@ -1516,7 +1516,7 @@ class _WideBudget extends ConsumerWidget {
                         )
                       : _CategoryInspector(
                           line: selected,
-                          month: month,
+                          budget: budget,
                           onOpenCategory: onOpenCategory,
                         ),
                 ),
@@ -2046,20 +2046,23 @@ class _AutoBlock extends ConsumerWidget {
 class _CategoryInspector extends ConsumerWidget {
   const _CategoryInspector({
     required this.line,
-    required this.month,
+    required this.budget,
     required this.onOpenCategory,
   });
 
   final CategoryBudget line;
-  final Month month;
+  final BudgetMonth budget;
   final ValueChanged<String> onOpenCategory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final m = context.metrics;
+    final month = budget.month;
+    final data = ref.watch(budgetDataProvider).value;
+    final forecast = data == null ? null : categoryForecast(data, budget, line);
     final transactions = [
-      for (final t in ref.watch(budgetDataProvider).value?.transactions ?? [])
+      for (final t in data?.transactions ?? const <TransactionRow>[])
         if (!t.deleted && (t.date ?? '').startsWith(month.key))
           ?categoryPart(t, line.category.id),
     ]..sort((a, b) => b.date!.compareTo(a.date!));
@@ -2126,6 +2129,23 @@ class _CategoryInspector extends ConsumerWidget {
                   ),
                   _KeyValue(l10n.budgetAssignedThisMonth, line.assigned),
                   _KeyValue(l10n.budgetActivity, line.activity),
+                  if (forecast != null && !forecast.isEmpty) ...[
+                    if (forecast.earlier != 0)
+                      _KeyValue(
+                        l10n.budgetUpcomingBefore(monthName(month)),
+                        forecast.earlier,
+                      ),
+                    if (forecast.coming.isNotEmpty)
+                      _KeyValue(
+                        l10n.budgetUpcomingIn(monthName(month)),
+                        forecast.total,
+                      ),
+                    _KeyValue(
+                      l10n.budgetAvailableAfter,
+                      forecast.available,
+                      strong: true,
+                    ),
+                  ],
                 ],
               ),
               CategoryActions(line),

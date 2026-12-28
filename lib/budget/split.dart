@@ -79,4 +79,17 @@ extension TransactionShares on TransactionRow {
 extension ScheduledShares on ScheduledRow {
   /// The categories each occurrence is split between; empty when it is not.
   List<SplitShare> get splitShares => decodeSplit(split);
+
+  /// What each occurrence puts in [category], or null when it puts nothing
+  /// there.
+  int? partFor(String category) {
+    final split = splitShares;
+    if (split.isEmpty) {
+      return categoryId == category && !inflow ? amount : null;
+    }
+    final parts = split.where((s) => s.categoryId == category);
+    return parts.isEmpty
+        ? null
+        : parts.fold<int>(0, (sum, s) => sum + s.amount);
+  }
 }

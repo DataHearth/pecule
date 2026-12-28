@@ -1326,6 +1326,23 @@
       }
     }
   },
+  "budgetUpcomingIn": "À venir en {month}",
+  "@budgetUpcomingIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetUpcomingBefore": "À venir avant {month}",
+  "@budgetUpcomingBefore": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetAvailableAfter": "Disponible après",
   "budgetMonthIncome": "Revenus du mois",
   "budgetAvailableInCategories": "Disponible dans les catégories",
   "budgetCloseDetail": "Fermer le détail de la catégorie",

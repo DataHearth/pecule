@@ -1943,6 +1943,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String budgetUpcomingIn(String month) {
+    return 'Upcoming in $month';
+  }
+
+  @override
+  String budgetUpcomingBefore(String month) {
+    return 'Upcoming before $month';
+  }
+
+  @override
+  String get budgetAvailableAfter => 'Available after';
+
+  @override
   String get budgetMonthIncome => 'Income this month';
 
   @override

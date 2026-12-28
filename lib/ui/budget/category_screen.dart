@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../budget/budget_math.dart';
+import '../../budget/schedule.dart';
+import '../../budget/split.dart';
 import '../../budget/stored_names.dart';
 import '../../core/money.dart';
 import '../../core/month.dart';
@@ -87,6 +89,7 @@ class _View {
     required this.line,
     required this.group,
     required this.history,
+    required this.forecast,
   });
 
   factory _View.of(BudgetData data, BudgetMonth budget, CategoryBudget line) {
@@ -108,6 +111,7 @@ class _View {
           .firstWhere((g) => g.categories.any((l) => l.category.id == id))
           .group,
       history: history,
+      forecast: categoryForecast(data, budget, line),
     );
   }
 
@@ -118,6 +122,9 @@ class _View {
 
   /// The six months up to the one shown, oldest first.
   final List<_Month> history;
+
+  /// What is still to come this month.
+  final CategoryForecast forecast;
 
   CategoryRow get category => line.category;
   Month get month => budget.month;
@@ -147,6 +154,13 @@ typedef _Month = ({Month month, int assigned, int spent});
 
 String _payee(TransactionRow t) =>
     t.payee.isEmpty ? t.bankLabel : payeeLabel(t.payee);
+
+String _comingPayee(ScheduledRow s) =>
+    s.payee.isEmpty ? l10n.commonNoPayee : payeeLabel(s.payee);
+
+/// The note of [s], which says it is split when it is.
+String _comingMemo(ScheduledRow s) =>
+    s.splitShares.isEmpty ? s.memo : TxnLabels.partOf(s.memo, s.amount);
 
 class _PhoneLayout extends StatelessWidget {
   const _PhoneLayout({required this.view, required this.onBack});
@@ -270,6 +284,10 @@ class _Column extends StatelessWidget {
             const SizedBox(height: 16),
             _Card(child: _History(history: view.history)),
             const SizedBox(height: 16),
+            if (view.forecast.coming.isNotEmpty) ...[
+              _Coming(view: view),
+              const SizedBox(height: 16),
+            ],
             _Activity(view: view),
             const SizedBox(height: 16),
             _CategoryNote(view: view),
@@ -303,7 +321,7 @@ class _Card extends StatelessWidget {
 }
 
 /// Where the available amount comes from, ending on the amount itself
-/// unless [total] is false.
+/// unless [total] is false, then what the transactions to come leave of it.
 class _Detail extends StatelessWidget {
   const _Detail({required this.view, this.total = true, this.fontSize = 14});
 
@@ -315,6 +333,8 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final line = view.line;
+    final forecast = view.forecast;
+    final month = monthName(view.month);
     final vertical = fontSize < 14 ? 8.0 : 12.0;
     Widget row(
       String label,
@@ -343,6 +363,31 @@ class _Detail extends StatelessWidget {
         ],
       ),
     );
+    Widget sum(String label, int cents, {required bool last}) => Container(
+      padding: EdgeInsets.symmetric(vertical: vertical),
+      decoration: BoxDecoration(
+        border: last ? null : Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600),
+            ),
+          ),
+          Amount(
+            cents,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w600,
+              color: cents < 0 ? c.bad : c.text,
+            ),
+          ),
+        ],
+      ),
+    );
     return Semantics(
       container: true,
       label: l10n.budgetDetail,
@@ -350,33 +395,20 @@ class _Detail extends StatelessWidget {
         children: [
           row(l10n.budgetCarryFrom(monthName(view.month.previous)), line.carry),
           row(l10n.budgetAssignedThisMonth, line.assigned, plus: true),
-          row(l10n.budgetActivity, line.activity, last: !total),
+          row(
+            l10n.budgetActivity,
+            line.activity,
+            last: !total && forecast.isEmpty,
+          ),
           if (total)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: vertical),
-              child: Row(
-                spacing: 12,
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.commonAvailable,
-                      style: TextStyle(
-                        fontSize: fontSize,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Amount(
-                    line.available,
-                    style: TextStyle(
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w600,
-                      color: line.available < 0 ? c.bad : c.text,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            sum(l10n.commonAvailable, line.available, last: forecast.isEmpty),
+          if (!forecast.isEmpty) ...[
+            if (forecast.earlier != 0)
+              row(l10n.budgetUpcomingBefore(month), forecast.earlier),
+            if (forecast.coming.isNotEmpty)
+              row(l10n.budgetUpcomingIn(month), forecast.total),
+            sum(l10n.budgetAvailableAfter, forecast.available, last: true),
+          ],
         ],
       ),
     );
@@ -550,7 +582,6 @@ class _Activity extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final m = context.metrics;
     final transactions = view.transactions();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -608,83 +639,154 @@ class _Activity extends ConsumerWidget {
               : Column(
                   children: [
                     for (final (i, t) in transactions.indexed)
-                      Tappable(
-                        radius: 0,
+                      _ActivityRow(
+                        date: t.date!,
+                        payee: _payee(t),
+                        detail: t.pending
+                            ? l10n.budgetPending(view.accountName(t.accountId))
+                            : t.memo.isNotEmpty
+                            ? t.memo
+                            : view.accountName(t.accountId),
+                        pending: t.pending,
+                        amount: t.amount,
+                        last: i == transactions.length - 1,
                         onTap: () =>
                             showTransactionForm(context, ref, transaction: t),
-                        child: Container(
-                          constraints: BoxConstraints(minHeight: m.rowHeight),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            border: i == transactions.length - 1
-                                ? null
-                                : Border(bottom: BorderSide(color: c.line)),
-                          ),
-                          child: Row(
-                            spacing: 12,
-                            children: [
-                              SizedBox(
-                                width: 46,
-                                child: Text(
-                                  shortDate(t.date!),
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: c.textTertiary,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  spacing: 2,
-                                  children: [
-                                    Text(
-                                      _payee(t),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    Text(
-                                      t.pending
-                                          ? l10n.budgetPending(
-                                              view.accountName(t.accountId),
-                                            )
-                                          : t.memo.isNotEmpty
-                                          ? t.memo
-                                          : view.accountName(t.accountId),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        color: t.pending
-                                            ? c.warn
-                                            : c.textTertiary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Amount(
-                                t.amount,
-                                plus: true,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  color: t.amount > 0 ? c.ok : c.text,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
                   ],
                 ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A transaction of the category, entered or to come, on a phone.
+class _ActivityRow extends StatelessWidget {
+  const _ActivityRow({
+    required this.date,
+    required this.payee,
+    required this.detail,
+    required this.amount,
+    required this.last,
+    required this.onTap,
+    this.pending = false,
+  });
+
+  /// `YYYY-MM-DD`.
+  final String date;
+  final String payee;
+  final String detail;
+
+  /// Waits for its review: [detail] says so.
+  final bool pending;
+  final int amount;
+  final bool last;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Tappable(
+      radius: 0,
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(minHeight: context.metrics.rowHeight),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          border: last ? null : Border(bottom: BorderSide(color: c.line)),
+        ),
+        child: Row(
+          spacing: 12,
+          children: [
+            SizedBox(
+              width: 46,
+              child: Text(
+                shortDate(date),
+                style: TextStyle(fontSize: 12.5, color: c.textTertiary),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(
+                    payee,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    detail,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: pending ? c.warn : c.textTertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Amount(
+              amount,
+              plus: true,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: amount > 0 ? c.ok : c.text,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The scheduled transactions the month still expects in the category.
+class _Coming extends ConsumerWidget {
+  const _Coming({required this.view});
+
+  final _View view;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final coming = view.forecast.coming;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: CapsLabel(
+            l10n.scheduledUpcoming,
+            color: context.colors.textSecondary,
+          ),
+        ),
+        _Card(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final (i, o) in coming.indexed)
+                _ActivityRow(
+                  date: dayKey(o.date),
+                  payee: _comingPayee(o.row),
+                  detail: switch (_comingMemo(o.row)) {
+                    '' => view.accountName(o.row.accountId),
+                    final memo => memo,
+                  },
+                  amount: o.amount,
+                  last: i == coming.length - 1,
+                  onTap: () =>
+                      showTransactionForm(context, ref, scheduled: o.row),
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -1037,6 +1139,102 @@ class _TableState extends ConsumerState<_Table> {
       color: c.textTertiary,
     );
 
+    Widget line({
+      required String date,
+      required String payee,
+      required (String, Color, Color)? tag,
+      required String? accountId,
+      required String memo,
+      required int amount,
+      required VoidCallback onTap,
+    }) => Tappable(
+      radius: 0,
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(minHeight: m.rowHeight - 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.line)),
+        ),
+        child: Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              flex: flex[0],
+              child: Text(
+                shortDate(date),
+                style: TextStyle(fontSize: 13.5, color: c.textSecondary),
+              ),
+            ),
+            Expanded(
+              flex: flex[1],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(
+                    payee,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (tag case (final label, final color, final background)?)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: background,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            for (final (i, text) in [
+              view.accountName(accountId),
+              memo.isEmpty ? '—' : memo,
+            ].indexed)
+              Expanded(
+                flex: flex[i + 2],
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13.5, color: c.textSecondary),
+                ),
+              ),
+            Expanded(
+              flex: flex[4],
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Amount(
+                  amount,
+                  plus: true,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: amount > 0 ? c.ok : c.text,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
     return Semantics(
       container: true,
       label: l10n.budgetCategoryOps,
@@ -1133,7 +1331,7 @@ class _TableState extends ConsumerState<_Table> {
             ),
           ),
           Expanded(
-            child: transactions.isEmpty
+            child: transactions.isEmpty && view.forecast.coming.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.only(top: 48),
                     child: Column(
@@ -1191,108 +1389,37 @@ class _TableState extends ConsumerState<_Table> {
                           ],
                         ),
                       ),
+                      // Latest first, as the entered ones under them.
+                      for (final o in view.forecast.coming.reversed)
+                        line(
+                          date: dayKey(o.date),
+                          payee: _comingPayee(o.row),
+                          tag: (
+                            l10n.scheduledUpcoming,
+                            c.info,
+                            c.infoBackground,
+                          ),
+                          accountId: o.row.accountId,
+                          memo: _comingMemo(o.row),
+                          amount: o.amount,
+                          onTap: () => showTransactionForm(
+                            context,
+                            ref,
+                            scheduled: o.row,
+                          ),
+                        ),
                       for (final t in transactions)
-                        Tappable(
-                          radius: 0,
+                        line(
+                          date: t.date!,
+                          payee: _payee(t),
+                          tag: t.pending
+                              ? (l10n.commonToReview, c.warn, c.warnBackground)
+                              : null,
+                          accountId: t.accountId,
+                          memo: t.memo,
+                          amount: t.amount,
                           onTap: () =>
                               showTransactionForm(context, ref, transaction: t),
-                          child: Container(
-                            constraints: BoxConstraints(
-                              minHeight: m.rowHeight - 8,
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              border: Border(bottom: BorderSide(color: c.line)),
-                            ),
-                            child: Row(
-                              spacing: 12,
-                              children: [
-                                Expanded(
-                                  flex: flex[0],
-                                  child: Text(
-                                    shortDate(t.date!),
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      color: c.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: flex[1],
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: 2,
-                                    children: [
-                                      Text(
-                                        _payee(t),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      if (t.pending)
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 6,
-                                            vertical: 1,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: c.warnBackground,
-                                            borderRadius: BorderRadius.circular(
-                                              5,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            l10n.commonToReview,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: c.warn,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                                for (final (i, text) in [
-                                  view.accountName(t.accountId),
-                                  t.memo.isEmpty ? '—' : t.memo,
-                                ].indexed)
-                                  Expanded(
-                                    flex: flex[i + 2],
-                                    child: Text(
-                                      text,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13.5,
-                                        color: c.textSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                Expanded(
-                                  flex: flex[4],
-                                  child: Align(
-                                    alignment: Alignment.centerRight,
-                                    child: Amount(
-                                      t.amount,
-                                      plus: true,
-                                      style: TextStyle(
-                                        fontSize: 13.5,
-                                        color: t.amount > 0 ? c.ok : c.text,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                     ],
                   ),
