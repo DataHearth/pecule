@@ -1770,6 +1770,7 @@
   "transactionChosen": "Chosen",
   "transactionNoteHint": "Add a note",
   "transactionClearedOn": "On the bank statement",
+  "transactionClearedCash": "Always: no bank lists cash",
   "transactionClearedOff": "Not on the bank statement yet",
   "transactionKeep": "Keep it",
   "transactionKeypadMinus": "Subtract",

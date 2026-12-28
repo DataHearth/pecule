@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecule/budget/account_types.dart';
 import 'package:pecule/budget/budget_math.dart';
 import 'package:pecule/budget/payees.dart';
 import 'package:pecule/budget/settings.dart';
@@ -609,6 +610,21 @@ void main() {
     expect(find.text(l10n.transactionClearedOn), findsOneWidget);
     expect(tester.widget<TrackSwitch>(find.byType(TrackSwitch)).on, isTrue);
   });
+
+  testApp(
+    'in cash it is always on',
+    _phone,
+    prepare: (repo) =>
+        repo.createAccount('Porte-monnaie', kind: 'cash', type: cashType),
+    (tester) async {
+      await _openForm(tester);
+      await openField(tester, 'Compte');
+      await tapOn(tester, _option('Porte-monnaie'));
+      expect(find.text(l10n.transactionClearedCash), findsOneWidget);
+      await tapOn(tester, find.text(l10n.commonCleared));
+      expect(tester.widget<TrackSwitch>(find.byType(TrackSwitch)).on, isTrue);
+    },
+  );
 
   testApp(
     'on an iPhone the header has text buttons around a centred title',

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../budget/account_types.dart';
 import '../budget/budget_math.dart';
 import '../budget/loans.dart';
 import '../budget/payees.dart';
@@ -975,7 +976,11 @@ class BudgetRepository {
       'split': encodeSplit(split),
       if (input.flag case final flag?) 'flag': flag.color,
       // A reconciled transaction was checked cleared against the bank.
-      'cleared': (existing?.reconciled ?? false) || input.cleared,
+      'cleared':
+          (existing?.reconciled ?? false) ||
+          input.cleared ||
+          (existing?.deleted ?? true) &&
+              clearsAtOnce(account(input.accountId)?.type),
       'transfer_id': otherId,
       if (existing == null && input.pending) 'pending': true,
       if (existing == null && input.bankLabel.isNotEmpty)
@@ -1004,7 +1009,7 @@ class BudgetRepository {
           // Coming from an account the budget does not see, it is money to
           // assign.
           'inflow': tracked && otherAccount.kind != 'tracking' && amount < 0,
-          'cleared': linked?.cleared ?? false,
+          'cleared': linked?.cleared ?? clearsAtOnce(otherAccount.type),
           'transfer_id': id,
         }),
       );
@@ -1231,7 +1236,7 @@ class BudgetRepository {
   }
 
   /// Enters every occurrence that fell due by [today], each dated the day
-  /// it fell due and not pointed, as a single action. Returns how many: none
+  /// it fell due and not pointed but in cash, as a single action. Returns how many: none
   /// while [halfMerged].
   Future<int> enterDue(DateTime today) async {
     if (await halfMerged()) return 0;
@@ -1477,7 +1482,8 @@ class BudgetRepository {
     );
   }
 
-  /// Records a copy of [transaction], not cleared and without a marker, as
+  /// Records a copy of [transaction], not cleared but in cash, and without a
+  /// marker, as
   /// a new transaction: the other half of a transfer is copied with it.
   Future<String> duplicateTransaction(TransactionRow transaction) async {
     final mirror = await _transaction(transaction.transferId);

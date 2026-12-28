@@ -16,6 +16,10 @@ const accountTypes = <(String type, String kind)>[
   (loanType, 'tracking'),
 ];
 
+/// Whether the transactions of an account of [type] clear as they are entered:
+/// no bank will ever list them.
+bool clearsAtOnce(String? type) => type == cashType;
+
 /// The family of [type]; an unknown type is a plain account of the budget.
 String kindOfType(String type) =>
     accountTypes.where((t) => t.$1 == type).firstOrNull?.$2 ?? 'cash';

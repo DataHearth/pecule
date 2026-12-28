@@ -10734,6 +10734,12 @@ abstract class AppLocalizations {
   /// **'Figure sur le relevé de la banque'**
   String get transactionClearedOn;
 
+  /// No description provided for @transactionClearedCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'D’office : aucune banque ne relève les espèces'**
+  String get transactionClearedCash;
+
   /// No description provided for @transactionClearedOff.
   ///
   /// In fr, this message translates to:

@@ -7038,6 +7038,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get transactionClearedOn => 'Figure sur le relevé de la banque';
 
   @override
+  String get transactionClearedCash =>
+      'D’office : aucune banque ne relève les espèces';
+
+  @override
   String get transactionClearedOff => 'Pas encore sur le relevé de la banque';
 
   @override

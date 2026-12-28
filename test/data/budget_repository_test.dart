@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show OrderingTerm, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pecule/budget/account_types.dart';
 import 'package:pecule/budget/budget_math.dart';
 import 'package:pecule/budget/payees.dart';
 import 'package:pecule/budget/schedule.dart';
@@ -654,6 +655,42 @@ void main() {
       expect((await rows()).single.cleared, isTrue);
       await repo.undo();
       expect((await rows()).single.cleared, isFalse);
+    });
+
+    test('what is entered in cash is pointed at once', () async {
+      final wallet = await repo.createAccount(
+        'Porte-monnaie',
+        kind: 'cash',
+        type: cashType,
+      );
+      Future<Map<String?, bool>> pointed() async => {
+        for (final t in await rows()) t.accountId: t.cleared,
+      };
+
+      await repo.saveTransaction(
+        TransactionInput(accountId: wallet, date: '2026-12-20', amount: -500),
+      );
+      expect(await pointed(), {wallet: true});
+      // Unpointed by hand, an edit leaves it so.
+      final bread = (await rows()).single;
+      await repo.setCleared(bread, false);
+      await repo.saveTransaction(
+        TransactionInput(accountId: wallet, date: '2026-12-20', amount: -600),
+        existing: (await rows()).single,
+      );
+      expect(await pointed(), {wallet: false});
+      await repo.deleteTransactions(await rows());
+
+      // A withdrawal still has to show on the statement of the bank.
+      await repo.saveTransaction(
+        TransactionInput(
+          accountId: bank,
+          date: '2026-12-20',
+          amount: -4000,
+          transferAccountId: wallet,
+        ),
+      );
+      expect(await pointed(), {bank: false, wallet: true});
     });
   });
 

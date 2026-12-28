@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../budget/account_types.dart';
 import '../../budget/budget_math.dart';
 import '../../budget/payees.dart';
 import '../../budget/schedule.dart';
@@ -288,6 +289,20 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// user picked nor a split they typed amounts in.
   bool get _replaceable =>
       _deduced && (!_split || _lines.every((l) => l.cents == 0));
+
+  /// Whether this clears as it is entered, whatever the user says.
+  bool get _clearsAtOnce =>
+      _editing == null &&
+      clearsAtOnce(
+        ref
+            .read(budgetDataProvider)
+            .value!
+            .accounts
+            .where((a) => a.id == _from)
+            .firstOrNull
+            ?.type,
+      );
+  bool get _shownCleared => _cleared || _clearsAtOnce;
 
   /// Money that comes into the budget, rather than from another account.
   bool get _earned => _kind == _Kind.income && !_transfer;
@@ -1137,10 +1152,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             ),
             if (!_schedules)
               Semantics(
-                toggled: _cleared,
+                toggled: _shownCleared,
                 child: Tappable(
                   radius: 0,
-                  onTap: () => setState(() => _cleared = !_cleared),
+                  onTap: _clearsAtOnce
+                      ? null
+                      : () => setState(() => _cleared = !_cleared),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 56),
                     padding: const EdgeInsets.symmetric(
@@ -1164,7 +1181,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                                 ),
                               ),
                               Text(
-                                _cleared
+                                _clearsAtOnce
+                                    ? l10n.transactionClearedCash
+                                    : _cleared
                                     ? l10n.transactionClearedOn
                                     : l10n.transactionClearedOff,
                                 style: TextStyle(
@@ -1175,7 +1194,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                             ],
                           ),
                         ),
-                        TrackSwitch(on: _cleared),
+                        TrackSwitch(on: _shownCleared),
                       ],
                     ),
                   ),
@@ -1789,11 +1808,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     final cleared = _schedules
         ? null
         : Semantics(
-            checked: _cleared,
+            checked: _shownCleared,
             label: l10n.commonCleared,
             excludeSemantics: true,
             child: Tappable(
-              onTap: () => setState(() => _cleared = !_cleared),
+              onTap: _clearsAtOnce
+                  ? null
+                  : () => setState(() => _cleared = !_cleared),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
@@ -1802,8 +1823,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                     SizedBox.square(
                       dimension: 16,
                       child: Checkbox(
-                        value: _cleared,
-                        onChanged: (v) => setState(() => _cleared = v!),
+                        value: _shownCleared,
+                        onChanged: _clearsAtOnce
+                            ? null
+                            : (v) => setState(() => _cleared = v!),
                         activeColor: c.accent,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
@@ -1815,7 +1838,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                     ),
                     Flexible(
                       child: Text(
-                        _cleared
+                        _clearsAtOnce
+                            ? l10n.transactionClearedCash
+                            : _cleared
                             ? l10n.transactionClearedOn
                             : l10n.transactionClearedOff,
                         maxLines: 1,

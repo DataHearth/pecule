@@ -6986,6 +6986,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionClearedOn => 'On the bank statement';
 
   @override
+  String get transactionClearedCash => 'Always: no bank lists cash';
+
+  @override
   String get transactionClearedOff => 'Not on the bank statement yet';
 
   @override
