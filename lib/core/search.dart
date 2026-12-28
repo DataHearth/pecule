@@ -21,3 +21,6 @@ String _fold(String text) => text
 /// accents. An empty [query] is in every text.
 bool matchesSearch(String text, String query) =>
     _fold(text).contains(_fold(query.trim()));
+
+/// Whether [a] and [b] are the same words, whatever the case and accents.
+bool sameText(String a, String b) => _fold(a.trim()) == _fold(b.trim());

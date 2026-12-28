@@ -6993,6 +6993,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Revenu à répartir entre vos catégories';
 
   @override
+  String get transactionUsedCategories => 'Déjà utilisées pour ce tiers';
+
+  @override
   String get transactionSplitOption => 'Ventiler…';
 
   @override

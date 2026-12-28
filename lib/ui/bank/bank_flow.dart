@@ -10,6 +10,7 @@ import '../../app/bank_sync.dart';
 import '../../app/providers.dart';
 import '../../budget/budget_math.dart';
 import '../../core/month.dart';
+import '../../core/search.dart';
 import '../../data/database.dart';
 import '../../import/bank_api.dart';
 import '../../import/bank_sync.dart';
@@ -715,9 +716,8 @@ class _BankFlowState extends ConsumerState<BankFlow> {
   }
 
   Widget _pickStep(PeculeColors c) {
-    final q = _query.trim().toLowerCase();
     final banks = (_banks ?? const <BankInfo>[])
-        .where((b) => q.isEmpty || b.name.toLowerCase().contains(q))
+        .where((b) => matchesSearch(b.name, _query))
         .toList();
     final countryName = BankLabels.countries
         .firstWhere((e) => e.$1 == _country)

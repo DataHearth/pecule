@@ -367,6 +367,84 @@ void main() {
     expect(_row('Courses'), findsOneWidget);
   });
 
+  testApp(
+    'a bank line takes the last category of the payee it is given',
+    _tallPhone,
+    (tester) async {
+      await tapOn(tester, find.text('Comptes'));
+      await tapOn(tester, find.text('Compte courant'));
+      await tapOn(tester, find.text('CB APRR 7741'));
+      expect(find.text('Modifier l’opération'), findsOneWidget);
+      expect(_row('Choisir une catégorie'), findsOneWidget);
+
+      await openField(tester, 'Tiers');
+      final search = find.widgetWithText(
+        TextField,
+        'Rechercher ou saisir un nouveau tiers',
+      );
+      await tester.enterText(search, 'PEAGE');
+      await settle(tester);
+      expect(find.text('Créer « PEAGE »'), findsNothing);
+      expect(_option('Péage'), findsOneWidget);
+      // The key that ends the typing takes the payee found, not a new one.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(tester);
+      expect(_row('Péage'), findsOneWidget);
+      expect(_row('Maison'), findsOneWidget);
+
+      await openField(tester, 'Catégorie');
+      final used = find.text(l10n.transactionUsedCategories.toUpperCase());
+      expect(used, findsOneWidget);
+      expect(
+        tester.getTopLeft(_option('Maison').first).dy,
+        greaterThan(tester.getTopLeft(used).dy),
+      );
+      expect(_option('Maison'), findsNWidgets(2));
+      final categories = find.widgetWithText(
+        TextField,
+        l10n.commonSearchCategory,
+      );
+      await tester.enterText(categories, 'MAIS');
+      await settle(tester);
+      expect(used, findsNothing);
+      expect(_option('Maison'), findsOneWidget);
+      await tester.enterText(categories, '');
+      await settle(tester);
+      expect(used, findsOneWidget);
+      await tapOn(tester, _option('Maison').first);
+      await tapOn(tester, find.text('Enregistrer'));
+      final data = await _data(tester);
+      final line = data.transactions.singleWhere(
+        (t) => t.bankLabel == 'CB APRR 7741',
+      );
+      expect(
+        (line.payee, line.categoryId),
+        ('Péage', _categoryId(data, 'Maison')),
+      );
+    },
+    prepare: (repo) async {
+      _repo = repo;
+      final data = await repo.load();
+      final account = data.accounts.singleWhere(
+        (a) => a.name == 'Compte courant',
+      );
+      Future<void> add(String payee, int amount, {String? category}) =>
+          repo.saveTransaction(
+            TransactionInput(
+              accountId: account.id,
+              date: '2026-12-19',
+              amount: amount,
+              payee: payee,
+              categoryId: category,
+              pending: category == null,
+              bankLabel: category == null ? payee : '',
+            ),
+          );
+      await add('Péage', -730, category: _categoryId(data, 'Maison'));
+      await add('CB APRR 7741', -1240);
+    },
+  );
+
   testApp('only the categories of an expense offer to split it', _phone, (
     tester,
   ) async {

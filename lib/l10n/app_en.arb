@@ -1757,6 +1757,7 @@
   "transactionLineCategory": "Category of this line",
   "transactionFromRule": "Set by your rule",
   "transactionToAssignHint": "Income to share out between your categories",
+  "transactionUsedCategories": "Already used for this payee",
   "transactionSplitOption": "Split…",
   "transactionSplitHint": "Share this amount out between several categories",
   "transactionSplitValue": "Split across {count} categories",

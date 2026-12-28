@@ -15,6 +15,7 @@ import '../../budget/stored_names.dart';
 import '../../core/calc.dart';
 import '../../core/money.dart';
 import '../../core/month.dart';
+import '../../core/search.dart';
 import '../../data/budget_repository.dart';
 import '../../data/database.dart';
 import '../../l10n/l10n.dart';
@@ -587,6 +588,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
               })
             : null,
         onSplit: line < 0 && _splittable ? () => then(_startSplit) : null,
+        used: _splittable
+            ? usedCategories(
+                ref.read(budgetDataProvider).value!,
+                storedPayee(_payee.text.trim()),
+              )
+            : const [],
         onPick: (id) => then(() {
           if (line >= 0) {
             _lines[line].category = id;
@@ -625,8 +632,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     if (_futureAllowed || !date.isAfter(_today)) _date = date;
   }
 
-  /// Takes [name] as the payee. Its rule files an expense; without one, a new
-  /// expense is filed as the last one entered for this payee.
+  /// Takes [name] as the payee. Its rule files an expense; without one, an
+  /// expense that has no category yet is filed as the last one of this payee.
   Future<void> _pickPayee(String name) async {
     final data = ref.read(budgetDataProvider).value!;
     final payee = storedPayee(name);
@@ -647,7 +654,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     if (!_touch && rule == null) _categoryFocus.requestFocus();
 
     bool unfiled() => _splittable && !_split && _category == null;
-    if (_editing != null || _planned != null || !unfiled()) return;
+    if (!unfiled()) return;
     final repo = await ref.read(repositoryProvider.future);
     final shares = await repo.lastShares(data, payee);
     if (!mounted || shares.isEmpty || !unfiled() || _payee.text != label) {
@@ -742,12 +749,15 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         for (final l in _lines)
           if (l.cents != 0) (categoryId: l.category!, amount: sign * l.cents),
     ];
+    final typed = _payee.text.trim();
+    final was = _editing?.payee ?? _planned?.payee ?? '';
+    // The payee of this transaction typed anew corrects its case or accents.
+    final known = sameText(typed, payeeLabel(was))
+        ? null
+        : knownPayee(knownPayees(data), typed);
     final payee = _transfer
         ? transferPayee(name(_from), name(_into))
-        : storedPayee(
-            _payee.text.trim(),
-            was: _editing?.payee ?? _planned?.payee ?? '',
-          );
+        : known?.name ?? storedPayee(typed, was: was);
     final amount = sign * cents;
     final repo = await ref.read(repositoryProvider.future);
     final schedules = _schedules;
@@ -1565,7 +1575,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       keep: _other,
     );
     final canCreate =
-        typed.isNotEmpty && !_transfer && !isKnownPayee(payees, typed);
+        typed.isNotEmpty && !_transfer && knownPayee(payees, typed) == null;
     final payee = _DeskField(
       label: l10n.commonPayee,
       child: LayoutBuilder(

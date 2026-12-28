@@ -1,3 +1,4 @@
+import '../core/search.dart';
 import '../data/database.dart';
 import 'budget_math.dart';
 import 'split.dart';
@@ -96,26 +97,31 @@ String? payeeCategory(BudgetData data, String name) {
   return _liveCategories(data).contains(id) ? id : null;
 }
 
-/// Whether the user typed [t] in the form, rather than the bank or a schedule
-/// bringing it. The bank label cannot tell: merging a typed transaction with
-/// its bank line writes the label on it. The id can: `importStatement` draws
-/// it from the line, as a version 5 UUID, and a scheduled occurrence joins its
-/// day to the id of the schedule with a `|`.
-bool _enteredByHand(TransactionRow t) =>
-    !t.pending && !t.id.contains('|') && !t.id.startsWith('5', 14);
+/// Whether a schedule entered [t] on its own: the id of an occurrence joins
+/// its day to the id of the schedule with a `|`.
+bool _scheduled(TransactionRow t) => t.id.contains('|');
 
-/// The expenses entered by hand for the payee called [name] and filed under
-/// categories that all still exist, in the order of [newestFirst].
-List<TransactionRow> enteredExpenses(BudgetData data, String name) {
+/// The expenses of the payee called [name], whatever the case and accents,
+/// filed under categories that all still exist, in the order of
+/// [newestFirst]. What a schedule entered says nothing of the user's last
+/// choice, and is left out.
+List<TransactionRow> filedExpenses(BudgetData data, String name) {
   final live = _liveCategories(data);
   return [
     for (final t in data.transactions)
-      if (t.payee == name &&
-          namesPayee(t) &&
+      if (namesPayee(t) &&
           t.amount < 0 &&
           t.shares.isNotEmpty &&
           t.shares.every((s) => live.contains(s.categoryId)) &&
-          _enteredByHand(t))
+          !_scheduled(t) &&
+          sameText(t.payee, name))
         t,
   ]..sort(newestFirst);
 }
+
+/// The categories the expenses of the payee called [name] were filed under,
+/// the latest first, [max] at most.
+List<String> usedCategories(BudgetData data, String name, {int max = 3}) => {
+  for (final t in filedExpenses(data, name))
+    for (final s in t.shares) s.categoryId,
+}.take(max).toList();

@@ -160,23 +160,21 @@ String? payeeHint(BudgetData data, PayeeEntry payee) {
   return payee.count == 0 ? null : l10n.settingsOps(payee.count);
 }
 
-/// Whether [name] is one of [payees], whatever the case.
-bool isKnownPayee(List<PayeeEntry> payees, String name) {
-  final wanted = name.trim().toLowerCase();
-  return payees.any((p) => p.label.toLowerCase() == wanted);
+/// The one of [payees] called [name]: written just so, else whatever the case
+/// and accents.
+PayeeEntry? knownPayee(List<PayeeEntry> payees, String name) {
+  final typed = name.trim();
+  return payees.where((p) => p.label == typed).firstOrNull ??
+      payees.where((p) => sameText(p.label, typed)).firstOrNull;
 }
 
-/// The payees matching [query], [max] at most.
+/// The payees matching [query], whatever the case and accents, [max] at most.
 List<PayeeEntry> matchingPayees(
   List<PayeeEntry> payees,
   String query,
   int max,
 ) {
-  final wanted = query.trim().toLowerCase();
-  return payees
-      .where((p) => wanted.isEmpty || p.label.toLowerCase().contains(wanted))
-      .take(max)
-      .toList();
+  return payees.where((p) => matchesSearch(p.label, query)).take(max).toList();
 }
 
 /// What a transfer with [account] is called among the payees.
@@ -194,29 +192,25 @@ List<AccountRow> transferAccounts(
   String query = '',
   String? keep,
 }) {
-  final wanted = query.trim().toLowerCase();
   return [
     for (final a in data.accounts)
       if (!a.deleted &&
           a.id != from &&
           (a.closedOn == null || a.id == keep) &&
-          transferChoice(a.name, income: income).toLowerCase().contains(wanted))
+          matchesSearch(transferChoice(a.name, income: income), query))
         a,
   ];
 }
 
-/// The account whose transfer is called [text], whatever the case.
+/// The account whose transfer is called [text], whatever the case and accents.
 String? transferNamed(
   BudgetData data,
   String text, {
   required String from,
   required bool income,
 }) {
-  final wanted = text.trim().toLowerCase();
   return transferAccounts(data, from: from, income: income)
-      .where(
-        (a) => transferChoice(a.name, income: income).toLowerCase() == wanted,
-      )
+      .where((a) => sameText(transferChoice(a.name, income: income), text))
       .firstOrNull
       ?.id;
 }
@@ -265,6 +259,7 @@ class _PayeeChooserState extends ConsumerState<PayeeChooser> {
     if (data == null) return const SizedBox();
     final payees = knownPayees(data);
     final typed = _query.text.trim();
+    final known = knownPayee(payees, typed);
     final shown = matchingPayees(payees, typed, 40);
     final accounts = transferAccounts(
       data,
@@ -299,7 +294,7 @@ class _PayeeChooserState extends ConsumerState<PayeeChooser> {
                 if (named != null) {
                   widget.onTransfer(named);
                 } else if (typed.isNotEmpty) {
-                  widget.onPick(typed);
+                  widget.onPick(known?.name ?? typed);
                 }
               },
               textCapitalization: TextCapitalization.sentences,
@@ -324,7 +319,7 @@ class _PayeeChooserState extends ConsumerState<PayeeChooser> {
             ),
           ),
         ),
-        if (typed.isNotEmpty && named == null && !isKnownPayee(payees, typed))
+        if (typed.isNotEmpty && named == null && known == null)
           Tappable(
             radius: 0,
             onTap: () => widget.onPick(typed),
@@ -392,7 +387,8 @@ class _PayeeChooserState extends ConsumerState<PayeeChooser> {
 
 /// Searches the categories of [month], each with what it holds, after the
 /// choices that are not a category: « Reste à attribuer » when [onInflow] is
-/// given, « Ventiler… » when [onSplit] is.
+/// given, « Ventiler… » when [onSplit] is, and until something is typed the
+/// [used] ones, which the payee was filed under before.
 class CategoryChooser extends ConsumerWidget {
   const CategoryChooser({
     super.key,
@@ -402,6 +398,7 @@ class CategoryChooser extends ConsumerWidget {
     this.onInflow,
     this.inflow = false,
     this.onSplit,
+    this.used = const [],
   });
 
   final Month month;
@@ -412,6 +409,7 @@ class CategoryChooser extends ConsumerWidget {
   final VoidCallback? onInflow;
   final bool inflow;
   final VoidCallback? onSplit;
+  final List<String> used;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -470,6 +468,20 @@ class CategoryChooser extends ConsumerWidget {
         ),
       ),
     );
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+      child: CapsLabel(text),
+    );
+    Widget option(CategoryBudget line) => OptionRow(
+      title: line.category.name,
+      selected: !inflow && line.category.id == selected,
+      trailing: AvailableTag(line, fontSize: 13.5),
+      onTap: () => onPick(line.category.id),
+    );
+    final before = [
+      for (final id in used)
+        if (lineOf(budget, id) case final line? when !line.isCard) line,
+    ];
     // What the search leaves, and what picking the first of it does.
     ({List<Widget> rows, VoidCallback? first}) search(String query) {
       final rows = <Widget>[];
@@ -500,24 +512,16 @@ class CategoryChooser extends ConsumerWidget {
           ),
         );
       }
+      if (before.isNotEmpty && query.trim().isEmpty) {
+        rows
+          ..add(heading(l10n.transactionUsedCategories))
+          ..addAll(before.map(option));
+      }
       for (final (:group, :lines) in searchCategories(budget, query)) {
         first ??= () => onPick(lines.first.category.id);
-        rows.add(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: CapsLabel(groupLabel(group)),
-          ),
-        );
-        for (final line in lines) {
-          rows.add(
-            OptionRow(
-              title: line.category.name,
-              selected: !inflow && line.category.id == selected,
-              trailing: AvailableTag(line, fontSize: 13.5),
-              onTap: () => onPick(line.category.id),
-            ),
-          );
-        }
+        rows
+          ..add(heading(groupLabel(group)))
+          ..addAll(lines.map(option));
       }
       return (rows: rows, first: first);
     }

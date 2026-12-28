@@ -10650,6 +10650,12 @@ abstract class AppLocalizations {
   /// **'Revenu à répartir entre vos catégories'**
   String get transactionToAssignHint;
 
+  /// No description provided for @transactionUsedCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà utilisées pour ce tiers'**
+  String get transactionUsedCategories;
+
   /// No description provided for @transactionSplitOption.
   ///
   /// In fr, this message translates to:

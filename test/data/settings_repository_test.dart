@@ -607,84 +607,98 @@ void main() {
       expect(payeeCategory(await data(), 'Lidl'), groceries);
     });
 
-    test('a payee is filed as its last expense entered by hand', () async {
-      Future<String> enter(String day, String? category, {int amount = -900}) =>
-          repo.saveTransaction(
-            TransactionInput(
-              accountId: bank,
-              date: day,
-              amount: amount,
-              payee: 'Lidl',
-              categoryId: category,
-            ),
-          );
-      Future<String?> last() async =>
-          (await repo.lastShares(await data(), 'Lidl')).firstOrNull?.categoryId;
+    test(
+      'a payee is filed as its last expense, but for the scheduled ones',
+      () async {
+        Future<String> enter(
+          String day,
+          String? category, {
+          int amount = -900,
+        }) => repo.saveTransaction(
+          TransactionInput(
+            accountId: bank,
+            date: day,
+            amount: amount,
+            payee: 'Lidl',
+            categoryId: category,
+          ),
+        );
+        Future<String?> last() async => (await repo.lastShares(
+          await data(),
+          'Lidl',
+        )).firstOrNull?.categoryId;
 
-      expect(await last(), isNull);
-      // The last one entered, not the latest: another came before it for the
-      // same day, and one for a later day.
-      await enter('2026-12-08', eating);
-      await enter('2026-12-05', eating, amount: -800);
-      final typed = await enter('2026-12-05', groceries);
-      await enter('2026-12-06', null);
-      await enter('2026-12-07', eating, amount: 900);
-      expect(await last(), groceries);
+        expect(await last(), isNull);
+        // The last one entered, not the latest: another came before it for the
+        // same day, and one for a later day.
+        await enter('2026-12-08', eating);
+        await enter('2026-12-05', eating, amount: -800);
+        final typed = await enter('2026-12-05', groceries);
+        await enter('2026-12-06', null);
+        await enter('2026-12-07', eating, amount: 900);
+        expect(await last(), groceries);
 
-      // The bank line that confirms it writes its label on it, and another
-      // one comes in on its own, filed by the user since.
-      final before = await data();
-      await repo.importStatement(
-        before.accounts.single,
-        classifyLines(
-          const [
-            StatementLine(date: '2026-12-05', amount: -900, label: 'CB LIDL'),
-            StatementLine(date: '2026-12-18', amount: -2345, label: 'LIDL 2'),
-          ],
-          bank,
-          before.transactions,
-        ),
-        pending: false,
-      );
-      expect((await transaction(typed)).bankLabel, 'CB LIDL');
-      final line = (await data()).transactions.singleWhere(
-        (t) => t.amount == -2345,
-      );
-      await repo.saveTransaction(
-        TransactionInput(
-          accountId: bank,
-          date: line.date!,
-          amount: line.amount,
-          payee: 'Lidl',
-          categoryId: eating,
-        ),
-        existing: line,
-      );
-      expect(await last(), groceries);
+        // The bank line that confirms it writes its label on it, and another
+        // one comes in on its own, filed by the user since.
+        final before = await data();
+        await repo.importStatement(
+          before.accounts.single,
+          classifyLines(
+            const [
+              StatementLine(date: '2026-12-05', amount: -900, label: 'CB LIDL'),
+              StatementLine(date: '2026-12-18', amount: -2345, label: 'LIDL 2'),
+            ],
+            bank,
+            before.transactions,
+          ),
+          pending: false,
+        );
+        expect((await transaction(typed)).bankLabel, 'CB LIDL');
+        final line = (await data()).transactions.singleWhere(
+          (t) => t.amount == -2345,
+        );
+        await repo.saveTransaction(
+          TransactionInput(
+            accountId: bank,
+            date: line.date!,
+            amount: line.amount,
+            payee: 'Lidl',
+            categoryId: eating,
+          ),
+          existing: line,
+        );
+        expect(await last(), eating);
+        expect(usedCategories(await data(), 'Lidl'), [eating, groceries]);
+        // The same payee, but for its case.
+        expect(usedCategories(await data(), 'LIDL'), [eating, groceries]);
 
-      await repo.saveScheduled(
-        TransactionInput(
-          accountId: bank,
-          date: '2026-12-19',
-          amount: -100,
-          payee: 'Lidl',
-          categoryId: eating,
-        ),
-        every: null,
-        today: DateTime(2026, 12, 18),
-      );
-      await repo.enterScheduled(
-        (await data()).scheduled,
-        today: DateTime(2026, 12, 19),
-      );
-      expect((await data()).transactions.any((t) => t.amount == -100), isTrue);
-      expect(await last(), groceries);
+        await repo.saveScheduled(
+          TransactionInput(
+            accountId: bank,
+            date: '2026-12-19',
+            amount: -100,
+            payee: 'Lidl',
+            categoryId: groceries,
+          ),
+          every: null,
+          today: DateTime(2026, 12, 18),
+        );
+        await repo.enterScheduled(
+          (await data()).scheduled,
+          today: DateTime(2026, 12, 19),
+        );
+        expect(
+          (await data()).transactions.any((t) => t.amount == -100),
+          isTrue,
+        );
+        expect(await last(), eating);
 
-      await repo.deleteCategory(
-        (await data()).categories.singleWhere((c) => c.id == groceries),
-      );
-      expect(await last(), eating);
-    });
+        await repo.deleteCategory(
+          (await data()).categories.singleWhere((c) => c.id == eating),
+        );
+        expect(await last(), groceries);
+      },
+    );
 
     test('a payee is filed as its last expense, split or not', () async {
       await spend('Lidl', category: eating);

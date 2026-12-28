@@ -6941,6 +6941,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Income to share out between your categories';
 
   @override
+  String get transactionUsedCategories => 'Already used for this payee';
+
+  @override
   String get transactionSplitOption => 'Split…';
 
   @override

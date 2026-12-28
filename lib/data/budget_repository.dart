@@ -1696,14 +1696,14 @@ class BudgetRepository {
     ]);
   }
 
-  /// How the expense last entered by hand for [payee] was filed: a share for
-  /// each of its categories, none without such an expense. The last one
-  /// entered, whatever its date; of those entered together, the latest.
+  /// How the last expense of [payee] was filed: a share for each of its
+  /// categories, none without such an expense. The last one entered, whatever
+  /// its date; of those entered together, the latest.
   Future<List<SplitShare>> lastShares(BudgetData data, String payee) async {
-    final entered = enteredExpenses(data, payee);
-    if (entered.isEmpty) return const [];
-    final newest = await _journal.newest([for (final t in entered) t.id]);
-    return entered.firstWhere((t) => newest.contains(t.id)).shares;
+    final filed = filedExpenses(data, payee);
+    if (filed.isEmpty) return const [];
+    final newest = await _journal.newest([for (final t in filed) t.id]);
+    return filed.firstWhere((t) => newest.contains(t.id)).shares;
   }
 
   /// Shares [transaction] between the categories of [shares], which add up

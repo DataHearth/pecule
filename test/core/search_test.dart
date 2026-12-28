@@ -15,4 +15,9 @@ void main() {
     expect(matchesSearch('Courses', ' cour '), isTrue);
     expect(matchesSearch('Courses', '  '), isTrue);
   });
+
+  test('two texts are the same but for case and accents', () {
+    expect(sameText('PEAGE ', 'Péage'), isTrue);
+    expect(sameText('Péage', 'Péages'), isFalse);
+  });
 }

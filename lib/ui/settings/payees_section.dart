@@ -7,6 +7,7 @@ import '../../budget/budget_math.dart';
 import '../../budget/payees.dart';
 import '../../budget/stored_names.dart';
 import '../../core/money.dart';
+import '../../core/search.dart';
 import '../../data/budget_repository.dart';
 import '../../data/database.dart';
 import '../../import/rules.dart';
@@ -95,10 +96,10 @@ class _PayeesSectionState extends ConsumerState<PayeesSection> {
     final all = payeeList(data);
     _checked.removeWhere((name) => !all.any((p) => p.name == name));
     if (_open != null && !all.any((p) => p.name == _open)) _open = null;
-    final query = _search.text.trim().toLowerCase();
+    final query = _search.text.trim();
     final shown = [
       for (final p in all)
-        if (query.isEmpty || p.label.toLowerCase().contains(query)) p,
+        if (matchesSearch(p.label, query)) p,
     ];
     final names = {for (final cat in data.categories) cat.id: cat.name};
 

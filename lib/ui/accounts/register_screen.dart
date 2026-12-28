@@ -7,6 +7,7 @@ import '../../budget/budget_math.dart';
 import '../../budget/schedule.dart';
 import '../../budget/stored_names.dart';
 import '../../core/month.dart';
+import '../../core/search.dart';
 import '../../data/database.dart';
 import '../../import/rules.dart';
 import '../../l10n/l10n.dart';
@@ -232,14 +233,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       RegisterFilter.uncategorised => loose.contains(t.id),
       RegisterFilter.flagged => t.flag != null,
     };
-    final query = _search.text.trim().toLowerCase();
+    final query = _search.text.trim();
     final shown = [
       for (final t in all)
         if (matches(_filter, t) &&
             (query.isEmpty ||
-                '${payeeLabel(t.payee)} ${t.memo} ${t.bankLabel} ${_categoryOf(data, t)}'
-                    .toLowerCase()
-                    .contains(query)))
+                matchesSearch(
+                  '${payeeLabel(t.payee)} ${t.memo} ${t.bankLabel} ${_categoryOf(data, t)}',
+                  query,
+                )))
           lineOf(t),
     ];
     final actions = RegisterActions(context, ref, data);
