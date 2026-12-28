@@ -752,58 +752,59 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ],
               ),
             ),
+            // Out of the list: the balances stay in sight as it scrolls.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                decoration: card,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    MergeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 3,
+                        children: [
+                          CapsLabel(l10n.commonCurrentBalance),
+                          Amount(
+                            balance,
+                            style: TextStyle(
+                              fontSize: 26,
+                              height: 1.1,
+                              fontWeight: FontWeight.w600,
+                              color: balance < 0 ? c.bad : c.text,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    MergeSemantics(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          Text(l10n.registerCleared, style: small),
+                          Amount(cleared, style: small.copyWith(color: c.text)),
+                          Text('+', style: small),
+                          Text(l10n.commonUncleared, style: small),
+                          Amount(
+                            balance - cleared,
+                            style: small.copyWith(color: c.text),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                 children: [
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                    decoration: card,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 8,
-                      children: [
-                        MergeSemantics(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 3,
-                            children: [
-                              CapsLabel(l10n.commonCurrentBalance),
-                              Amount(
-                                balance,
-                                style: TextStyle(
-                                  fontSize: 26,
-                                  height: 1.1,
-                                  fontWeight: FontWeight.w600,
-                                  color: balance < 0 ? c.bad : c.text,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        MergeSemantics(
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              Text(l10n.registerCleared, style: small),
-                              Amount(
-                                cleared,
-                                style: small.copyWith(color: c.text),
-                              ),
-                              Text('+', style: small),
-                              Text(l10n.commonUncleared, style: small),
-                              Amount(
-                                balance - cleared,
-                                style: small.copyWith(color: c.text),
-                              ),
-                            ],
-                          ),
-                        ),
-                        meta([syncText, ?reconcileText].join(' · '), 12),
-                      ],
-                    ),
-                  ),
+                  meta([syncText, ?reconcileText].join(' · '), 12),
                   const SizedBox(height: 14),
                   Row(
                     spacing: 8,

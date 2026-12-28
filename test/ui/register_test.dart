@@ -64,6 +64,27 @@ void main() {
   });
 
   testApp(
+    'a phone keeps the balances in sight as the list scrolls',
+    const Size(390, 700),
+    (tester) async {
+      await _openAccount(tester, 'Compte courant');
+      final balances = [
+        find.text(l10n.commonCurrentBalance.toUpperCase()),
+        find.text(l10n.registerCleared),
+        find.text(l10n.commonUncleared),
+      ];
+      final before = [for (final b in balances) tester.getRect(b)];
+      await tester.drag(find.text(l10n.commonImport), const Offset(0, -400));
+      await settle(tester);
+      expect(find.text(l10n.commonImport).hitTestable(), findsNothing);
+      expect([for (final b in balances) tester.getRect(b)], before);
+      for (final balance in balances) {
+        expect(balance.hitTestable(), findsOneWidget);
+      }
+    },
+  );
+
+  testApp(
     'the menu of a row duplicates, marks, points and deletes',
     _tallPhone,
     (tester) async {
