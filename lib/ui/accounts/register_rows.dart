@@ -124,6 +124,7 @@ class RegisterActions {
       selected: selected,
       leading: leading,
       footer: footer,
+      categories: true,
       options: [
         if (income)
           PickOption(

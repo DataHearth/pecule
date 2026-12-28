@@ -226,6 +226,7 @@ class _SplitEditorState extends ConsumerState<_SplitEditor> {
                       context,
                       title: l10n.reviewLineCategory(i + 1),
                       selected: category,
+                      categories: true,
                       options: [
                         for (final (index, l) in lines.indexed)
                           PickOption(

@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../budget/budget_math.dart';
+import '../../budget/category_search.dart';
 import '../../budget/split.dart';
 import '../../budget/stored_names.dart';
+import '../../core/search.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../accounts/account_widgets.dart';
 import '../icons.dart';
 import '../labels.dart';
+import '../panel.dart';
 import '../transactions/split_view.dart';
 import '../widgets.dart';
 import 'review_lines.dart';
@@ -80,9 +83,13 @@ class ReviewPane extends StatelessWidget {
     final canPick = !line.duplicate && !line.split;
     final income = t.amount > 0;
 
-    final List<Widget> categoryList;
+    final Widget categoryList;
     if (canPick) {
       final budget = computeBudget(data, budgetMonthOfDay(data, t.date!));
+      void pick(String? id) => handlers.pick(
+        line,
+        data.categories.where((x) => x.id == id).firstOrNull,
+      );
       Widget option(String? id, String name, int? available) {
         final on = id == null ? t.inflow : t.categoryId == id;
         return Semantics(
@@ -90,10 +97,7 @@ class ReviewPane extends StatelessWidget {
           child: Material(
             color: on ? c.accentSoft : Colors.transparent,
             child: InkWell(
-              onTap: () => handlers.pick(
-                line,
-                data.categories.where((x) => x.id == id).firstOrNull,
-              ),
+              onTap: () => pick(id),
               child: Container(
                 constraints: BoxConstraints(minHeight: m.controlHeight),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -152,18 +156,37 @@ class ReviewPane extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
         child: CapsLabel(name),
       );
-      categoryList = [
-        if (income) option(null, l10n.registerInflow, null),
-        for (final g in budget.groups)
-          if (g.categories.any((x) => !x.isCard)) ...[
-            group(groupLabel(g.group)),
-            for (final x in g.categories)
-              if (!x.isCard)
-                option(x.category.id, x.category.name, x.available),
-          ],
-      ];
+      bool offersInflow(String query) =>
+          income && matchesSearch(l10n.registerInflow, query);
+      categoryList = CategorySearch(
+        autofocus: false,
+        padding: const EdgeInsets.all(8),
+        onSubmitted: (query) {
+          if (offersInflow(query)) return pick(null);
+          final found = searchCategories(budget, query).firstOrNull;
+          if (found != null) pick(found.lines.first.category.id);
+        },
+        builder: (query) {
+          final found = searchCategories(budget, query);
+          final inflow = offersInflow(query);
+          if (found.isEmpty && !inflow) return null;
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (inflow) option(null, l10n.registerInflow, null),
+                for (final g in found) ...[
+                  group(groupLabel(g.group)),
+                  for (final x in g.lines)
+                    option(x.category.id, x.category.name, x.available),
+                ],
+              ],
+            ),
+          );
+        },
+      );
     } else {
-      categoryList = const [];
+      categoryList = const SizedBox();
     }
 
     final children = <Widget>[
@@ -387,19 +410,14 @@ class ReviewPane extends StatelessWidget {
           children: [
             CapsLabel(l10n.commonCategory),
             Container(
-              constraints: const BoxConstraints(maxHeight: 220),
+              constraints: const BoxConstraints(maxHeight: 272),
               decoration: BoxDecoration(
                 color: c.surface,
                 border: Border.all(color: c.line),
                 borderRadius: BorderRadius.circular(m.radius),
               ),
               clipBehavior: Clip.antiAlias,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: categoryList,
-                ),
-              ),
+              child: categoryList,
             ),
             if (line.splittable)
               ToolButton(

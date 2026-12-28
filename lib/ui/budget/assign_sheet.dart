@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../budget/budget_math.dart';
+import '../../budget/category_search.dart';
 import '../../budget/stored_names.dart';
 import '../../core/money.dart';
 import '../../l10n/l10n.dart';
@@ -538,51 +539,60 @@ class _CategoryPicker extends StatelessWidget {
           subtitle: l10n.commonChooseCategory,
         ),
         Flexible(
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-            children: [
-              for (final group in budget.groups)
-                if (group.categories.any((l) => !l.isCard)) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
-                    child: CapsLabel(groupLabel(group.group)),
-                  ),
-                  for (final line in group.categories.where((l) => !l.isCard))
-                    Tappable(
-                      onTap: () => onPick(line.category.id),
-                      child: Container(
-                        constraints: BoxConstraints(
-                          minHeight: context.metrics.controlHeight + 4,
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Row(
-                          spacing: 12,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                line.category.name,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
+          child: CategorySearch(
+            onSubmitted: (query) {
+              final found = searchCategories(budget, query).firstOrNull;
+              if (found != null) onPick(found.lines.first.category.id);
+            },
+            builder: (query) {
+              final found = searchCategories(budget, query);
+              if (found.isEmpty) return null;
+              return ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                children: [
+                  for (final (:group, :lines) in found) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
+                      child: CapsLabel(groupLabel(group)),
+                    ),
+                    for (final line in lines)
+                      Tappable(
+                        onTap: () => onPick(line.category.id),
+                        child: Container(
+                          constraints: BoxConstraints(
+                            minHeight: context.metrics.controlHeight + 4,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Row(
+                            spacing: 12,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  line.category.name,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Amount(
-                              line.available,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: line.available < 0
-                                    ? c.bad
-                                    : c.textSecondary,
+                              Amount(
+                                line.available,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: line.available < 0
+                                      ? c.bad
+                                      : c.textSecondary,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                  ],
                 ],
-            ],
+              );
+            },
           ),
         ),
       ],

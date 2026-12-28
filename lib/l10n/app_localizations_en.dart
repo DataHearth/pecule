@@ -362,6 +362,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSearchPayee => 'Search for a payee';
 
   @override
+  String get commonSearchCategory => 'Search for a category';
+
+  @override
+  String get commonNoCategoryMatch => 'No category matches this search.';
+
+  @override
   String get commonRemove => 'Remove';
 
   @override

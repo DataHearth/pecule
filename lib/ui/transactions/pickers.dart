@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../budget/budget_math.dart';
+import '../../budget/category_search.dart';
 import '../../budget/payees.dart';
 import '../../budget/schedule.dart';
 import '../../budget/settings.dart';
 import '../../budget/stored_names.dart';
 import '../../core/month.dart';
+import '../../core/search.dart';
 import '../../data/budget_repository.dart';
 import '../../data/database.dart';
 import '../../l10n/l10n.dart';
@@ -388,9 +390,9 @@ class _PayeeChooserState extends ConsumerState<PayeeChooser> {
   }
 }
 
-/// The categories of [month] with what each holds, after the choices that
-/// are not a category: « Reste à attribuer » for [income], « Ventiler… »
-/// when [onSplit] is given.
+/// Searches the categories of [month], each with what it holds, after the
+/// choices that are not a category: « Reste à attribuer » when [onInflow] is
+/// given, « Ventiler… » when [onSplit] is.
 class CategoryChooser extends ConsumerWidget {
   const CategoryChooser({
     super.key,
@@ -468,11 +470,14 @@ class CategoryChooser extends ConsumerWidget {
         ),
       ),
     );
-    return ListView(
-      shrinkWrap: true,
-      padding: const EdgeInsets.only(bottom: 16),
-      children: [
-        if (onInflow case final pick?)
+    // What the search leaves, and what picking the first of it does.
+    ({List<Widget> rows, VoidCallback? first}) search(String query) {
+      final rows = <Widget>[];
+      VoidCallback? first;
+      if (onInflow case final pick?
+          when matchesSearch(l10n.commonLeftToAssign, query)) {
+        first ??= pick;
+        rows.add(
           special(
             PcIcons.download,
             l10n.commonLeftToAssign,
@@ -481,28 +486,53 @@ class CategoryChooser extends ConsumerWidget {
             amount: budget.toAssign,
             selected: inflow,
           ),
-        if (onSplit case final split?)
+        );
+      }
+      if (onSplit case final split?
+          when matchesSearch(l10n.transactionSplitOption, query)) {
+        first ??= split;
+        rows.add(
           special(
             PcIcons.split,
             l10n.transactionSplitOption,
             l10n.transactionSplitHint,
             split,
           ),
-        for (final group in budget.groups)
-          if (group.categories.any((l) => !l.isCard)) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-              child: CapsLabel(groupLabel(group.group)),
+        );
+      }
+      for (final (:group, :lines) in searchCategories(budget, query)) {
+        first ??= () => onPick(lines.first.category.id);
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: CapsLabel(groupLabel(group)),
+          ),
+        );
+        for (final line in lines) {
+          rows.add(
+            OptionRow(
+              title: line.category.name,
+              selected: !inflow && line.category.id == selected,
+              trailing: AvailableTag(line, fontSize: 13.5),
+              onTap: () => onPick(line.category.id),
             ),
-            for (final line in group.categories.where((l) => !l.isCard))
-              OptionRow(
-                title: line.category.name,
-                selected: !inflow && line.category.id == selected,
-                trailing: AvailableTag(line, fontSize: 13.5),
-                onTap: () => onPick(line.category.id),
-              ),
-          ],
-      ],
+          );
+        }
+      }
+      return (rows: rows, first: first);
+    }
+
+    return CategorySearch(
+      onSubmitted: (query) => search(query).first?.call(),
+      builder: (query) {
+        final rows = search(query).rows;
+        if (rows.isEmpty) return null;
+        return ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(bottom: 16),
+          children: rows,
+        );
+      },
     );
   }
 }

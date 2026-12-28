@@ -95,6 +95,7 @@ class _MovePanelState extends ConsumerState<MovePanel> {
       title: source ? l10n.budgetMoveFrom : l10n.budgetMoveTo,
       selected: source ? _from : _to,
       onPick: (id) => setState(() => source ? _from = id : _to = id),
+      categories: true,
       options: [
         if (other != _pool)
           PickOption(

@@ -101,6 +101,8 @@
   "commonRestore": "Restore",
   "commonShow": "Show",
   "commonSearchPayee": "Search for a payee",
+  "commonSearchCategory": "Search for a category",
+  "commonNoCategoryMatch": "No category matches this search.",
   "commonRemove": "Remove",
   "commonBankFileText": "CSV, OFX, QFX or QIF downloaded from your bank.",
   "commonYnabBudget": "Import a YNAB budget",

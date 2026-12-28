@@ -573,6 +573,7 @@ class PayeeDetail extends ConsumerWidget {
               ),
               PickField<String?>(
                 label: l10n.settingsFileUnder,
+                categories: true,
                 options: [
                   PickOption(null, l10n.settingsNoDefault),
                   for (final g in groups)

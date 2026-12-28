@@ -705,6 +705,18 @@ abstract class AppLocalizations {
   /// **'Rechercher un tiers'**
   String get commonSearchPayee;
 
+  /// No description provided for @commonSearchCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une catégorie'**
+  String get commonSearchCategory;
+
+  /// No description provided for @commonNoCategoryMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune catégorie ne correspond à cette recherche.'**
+  String get commonNoCategoryMatch;
+
   /// No description provided for @commonRemove.
   ///
   /// In fr, this message translates to:

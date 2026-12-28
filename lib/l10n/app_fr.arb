@@ -184,6 +184,8 @@
   "commonRestore": "Restaurer",
   "commonShow": "Afficher",
   "commonSearchPayee": "Rechercher un tiers",
+  "commonSearchCategory": "Rechercher une catégorie",
+  "commonNoCategoryMatch": "Aucune catégorie ne correspond à cette recherche.",
   "commonRemove": "Retirer",
   "commonBankFileText": "CSV, OFX, QFX ou QIF téléchargé depuis votre banque.",
   "commonYnabBudget": "Reprendre un budget YNAB",

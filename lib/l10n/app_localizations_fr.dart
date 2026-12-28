@@ -362,6 +362,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonSearchPayee => 'Rechercher un tiers';
 
   @override
+  String get commonSearchCategory => 'Rechercher une catégorie';
+
+  @override
+  String get commonNoCategoryMatch =>
+      'Aucune catégorie ne correspond à cette recherche.';
+
+  @override
   String get commonRemove => 'Retirer';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/search.dart';
 import '../l10n/l10n.dart';
 import '../theme/pecule_theme.dart';
 import 'icons.dart';
@@ -517,9 +518,146 @@ class PickOption<T> {
   final int? amount;
 }
 
+/// A list of categories under the field that searches them.
+class CategorySearch extends StatefulWidget {
+  const CategorySearch({
+    super.key,
+    required this.builder,
+    required this.onSubmitted,
+    this.autofocus,
+    this.padding = const EdgeInsets.fromLTRB(16, 0, 16, 8),
+  });
+
+  /// The list for what is typed, empty at first, or null when nothing
+  /// matches.
+  final Widget? Function(String query) builder;
+
+  /// Called with what is typed, never empty, on Enter.
+  final ValueChanged<String> onSubmitted;
+
+  /// By default only with a real keyboard: the one of a touch screen would
+  /// cover the list.
+  final bool? autofocus;
+  final EdgeInsets padding;
+
+  @override
+  State<CategorySearch> createState() => _CategorySearchState();
+}
+
+class _CategorySearchState extends State<CategorySearch> {
+  final _text = TextEditingController();
+  final _list = GlobalKey();
+  var _query = '';
+
+  /// The height of the whole list, kept during a search so that the panel
+  /// does not move under the field at each letter.
+  double? _height;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _search(String text) {
+    final query = text.trim();
+    if (query == _query) return;
+    setState(() {
+      if (_query.isEmpty) _height = _list.currentContext?.size?.height;
+      if (query.isEmpty) _height = null;
+      _query = query;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: widget.padding,
+          child: Semantics(
+            label: l10n.commonSearchCategory,
+            child: TextField(
+              controller: _text,
+              autofocus: widget.autofocus ?? !context.metrics.touch,
+              onChanged: _search,
+              onSubmitted: (_) {
+                if (_query.isNotEmpty) widget.onSubmitted(_query);
+              },
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(fontSize: 15),
+              decoration:
+                  fieldDecoration(
+                    context,
+                    hint: l10n.commonSearchCategory,
+                  ).copyWith(
+                    fillColor: c.background,
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: PcIcon(
+                        PcIcons.search,
+                        size: 18,
+                        color: c.textTertiary,
+                      ),
+                    ),
+                    prefixIconConstraints: const BoxConstraints(),
+                  ),
+            ),
+          ),
+        ),
+        Flexible(
+          child: SizedBox(
+            key: _list,
+            height: _height,
+            // Another search starts again from the top of its results.
+            child: KeyedSubtree(
+              key: ValueKey(_query),
+              child:
+                  widget.builder(_query) ??
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Text(
+                      l10n.commonNoCategoryMatch,
+                      style: TextStyle(fontSize: 13.5, color: c.textTertiary),
+                    ),
+                  ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The header above each of [shown], some of [options]: the one of its group,
+/// above the first shown of that group.
+Map<PickOption<T>, String> _headersOf<T>(
+  List<PickOption<T>> options,
+  List<PickOption<T>> shown,
+) {
+  final headers = <PickOption<T>, String>{};
+  final kept = shown.toSet();
+  String? header;
+  for (final option in options) {
+    header = option.header ?? header;
+    if (header == null || !kept.contains(option)) continue;
+    headers[option] = header;
+    header = null;
+  }
+  return headers;
+}
+
 /// Lets the user pick one of [options] in a panel, then calls [onPick].
-/// [subtitle] goes under the title. [leading] is built above the options and scrolls with them; [footer]
-/// stays under the list. Both get the context of the panel, to close it.
+/// [subtitle] goes under the title. [leading] is built above the options and
+/// scrolls with them; [footer] stays under the list. Both get the context of
+/// the panel, to close it. When the options are [categories], a field above
+/// them searches them.
 Future<void> showPicker<T>(
   BuildContext context, {
   required String title,
@@ -529,95 +667,112 @@ Future<void> showPicker<T>(
   required ValueChanged<T> onPick,
   WidgetBuilder? leading,
   WidgetBuilder? footer,
+  bool categories = false,
 }) {
   return showPanel(context, (context) {
     final c = context.colors;
+    void pick(PickOption<T> option) {
+      onPick(option.value);
+      Navigator.of(context).pop();
+    }
+
+    List<PickOption<T>> matching(String query) => [
+      for (final option in options)
+        if (matchesSearch(option.title, query)) option,
+    ];
+
+    Widget list(String query) {
+      final shown = matching(query);
+      final headers = _headersOf(options, shown);
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(8, 0, 8, footer == null ? 16 : 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (query.isEmpty) ?leading?.call(context),
+            for (final option in shown) ...[
+              if (headers[option] case final header?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                  child: CapsLabel(header),
+                ),
+              Tappable(
+                selected: option.value == selected,
+                onTap: () => pick(option),
+                child: Container(
+                  constraints: BoxConstraints(
+                    minHeight: context.metrics.rowHeight,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 2,
+                          children: [
+                            Text(
+                              option.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: option.value == selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                            if (option.subtitle != null)
+                              Text(
+                                option.subtitle!,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: c.textTertiary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (option.amount != null)
+                        Amount(
+                          option.amount!,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: option.amount! < 0 ? c.bad : c.textSecondary,
+                          ),
+                        ),
+                      if (option.value == selected)
+                        PcIcon(PcIcons.check, size: 18, color: c.accentText),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PanelHeader(title: title, detail: subtitle),
         Flexible(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(8, 0, 8, footer == null ? 16 : 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ?leading?.call(context),
-                for (final option in options) ...[
-                  if (option.header != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-                      child: CapsLabel(option.header!),
-                    ),
-                  Tappable(
-                    selected: option.value == selected,
-                    onTap: () {
-                      onPick(option.value);
-                      Navigator.of(context).pop();
-                    },
-                    child: Container(
-                      constraints: BoxConstraints(
-                        minHeight: context.metrics.rowHeight,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        spacing: 12,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 2,
-                              children: [
-                                Text(
-                                  option.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: option.value == selected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                  ),
-                                ),
-                                if (option.subtitle != null)
-                                  Text(
-                                    option.subtitle!,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: c.textTertiary,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (option.amount != null)
-                            Amount(
-                              option.amount!,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                color: option.amount! < 0
-                                    ? c.bad
-                                    : c.textSecondary,
-                              ),
-                            ),
-                          if (option.value == selected)
-                            PcIcon(
-                              PcIcons.check,
-                              size: 18,
-                              color: c.accentText,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          child: categories
+              ? CategorySearch(
+                  builder: (query) =>
+                      matching(query).isEmpty ? null : list(query),
+                  onSubmitted: (query) {
+                    final found = matching(query).firstOrNull;
+                    if (found != null) pick(found);
+                  },
+                )
+              : list(''),
         ),
         ?footer?.call(context),
       ],

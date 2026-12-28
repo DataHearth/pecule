@@ -562,12 +562,16 @@ class PickField<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onPick,
+    this.categories = false,
   });
 
   final String label;
   final List<PickOption<T>> options;
   final T selected;
   final ValueChanged<T> onPick;
+
+  /// Whether [options] are categories, which the list then searches.
+  final bool categories;
 
   @override
   Widget build(BuildContext context) {
@@ -597,6 +601,7 @@ class PickField<T> extends StatelessWidget {
             options: options,
             selected: selected,
             onPick: onPick,
+            categories: categories,
           ),
           child: ExcludeSemantics(
             child: Container(

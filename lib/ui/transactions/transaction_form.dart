@@ -574,6 +574,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         },
       ),
       _Sheet.category => CategoryChooser(
+        // Another line of the split starts another search.
+        key: ValueKey(line),
         month: month,
         selected: line >= 0 ? _lines[line].category : _category,
         inflow: line < 0 && _earned && _category == null,
