@@ -753,16 +753,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String accountsPin(String name) {
-    return 'Pin $name';
-  }
-
-  @override
-  String accountsUnpin(String name) {
-    return 'Unpin $name';
-  }
-
-  @override
   String accountsClosedLine(String type, String month) {
     return '$type · Closed in $month';
   }
@@ -3178,16 +3168,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalUndoneReconcile => 'Undid: reconciliation';
-
-  @override
-  String journalPin(String name) {
-    return 'Pin $name';
-  }
-
-  @override
-  String journalUnpin(String name) {
-    return 'Unpin $name';
-  }
 
   @override
   String journalClose(String name) {

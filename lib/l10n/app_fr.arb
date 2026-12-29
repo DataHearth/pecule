@@ -480,22 +480,6 @@
       }
     }
   },
-  "accountsPin": "Épingler {name}",
-  "@accountsPin": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "accountsUnpin": "Désépingler {name}",
-  "@accountsUnpin": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "accountsClosedLine": "{type} · Clôturé en {month}",
   "@accountsClosedLine": {
     "placeholders": {
@@ -2430,22 +2414,6 @@
     }
   },
   "journalUndoneReconcile": "Annulation : vérification du solde",
-  "journalPin": "Épinglage de {name}",
-  "@journalPin": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "journalUnpin": "Fin de l’épinglage de {name}",
-  "@journalUnpin": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "journalClose": "Clôture de {name}",
   "@journalClose": {
     "placeholders": {

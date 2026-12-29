@@ -998,7 +998,7 @@ void main() {
         // What came since, in the columns the old backup does not name.
         await repo.setFlag([await transaction(lidl)], 'red');
         final account = (await data()).accounts.single;
-        await repo.setPinned(account, true);
+        await repo.closeAccount(account, today: today);
         final category = (await data()).categories.firstWhere(
           (c) => c.id == groceries,
         );
@@ -1027,8 +1027,8 @@ void main() {
         if (version < 9) {
           expect(kept.flag, isNull);
           expect(
-            restored.accounts.singleWhere((a) => a.id == account.id).pinned,
-            isFalse,
+            restored.accounts.singleWhere((a) => a.id == account.id).closedOn,
+            isNull,
           );
         }
         if (version < 8) {
@@ -1047,7 +1047,7 @@ void main() {
         await fresh.restore(copy);
         final there = await fresh.watch().first;
         expect(there.transactions.single.payee, 'Lidl');
-        expect(there.accounts.single.pinned, isFalse);
+        expect(there.accounts.single.closedOn, isNull);
       });
     }
 

@@ -752,16 +752,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String accountsPin(String name) {
-    return 'Épingler $name';
-  }
-
-  @override
-  String accountsUnpin(String name) {
-    return 'Désépingler $name';
-  }
-
-  @override
   String accountsClosedLine(String type, String month) {
     return '$type · Clôturé en $month';
   }
@@ -3196,16 +3186,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get journalUndoneReconcile => 'Annulation : vérification du solde';
-
-  @override
-  String journalPin(String name) {
-    return 'Épinglage de $name';
-  }
-
-  @override
-  String journalUnpin(String name) {
-    return 'Fin de l’épinglage de $name';
-  }
 
   @override
   String journalClose(String name) {

@@ -1239,18 +1239,6 @@ abstract class AppLocalizations {
   /// **'{type} · Manuel'**
   String accountsManualLine(String type);
 
-  /// No description provided for @accountsPin.
-  ///
-  /// In fr, this message translates to:
-  /// **'Épingler {name}'**
-  String accountsPin(String name);
-
-  /// No description provided for @accountsUnpin.
-  ///
-  /// In fr, this message translates to:
-  /// **'Désépingler {name}'**
-  String accountsUnpin(String name);
-
   /// No description provided for @accountsClosedLine.
   ///
   /// In fr, this message translates to:
@@ -4874,18 +4862,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Annulation : vérification du solde'**
   String get journalUndoneReconcile;
-
-  /// No description provided for @journalPin.
-  ///
-  /// In fr, this message translates to:
-  /// **'Épinglage de {name}'**
-  String journalPin(String name);
-
-  /// No description provided for @journalUnpin.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fin de l’épinglage de {name}'**
-  String journalUnpin(String name);
 
   /// No description provided for @journalClose.
   ///

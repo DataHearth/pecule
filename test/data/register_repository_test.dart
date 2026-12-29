@@ -113,13 +113,13 @@ void main() {
       final a = await add(-500, cleared: true);
       final before = await account(bank);
       final done = await repo.reconcile(before, adjustment: -100, today: today);
-      await repo.setPinned(await account(savings), true);
+      await repo.renameAccount(await account(savings), 'Épargne');
 
       await repo.undoReconcile(done);
       expect((await row(a)).reconciled, isFalse);
       expect((await row(done.adjustment!)).deleted, isTrue);
       expect((await account(bank)).reconciledOn, isNull);
-      expect((await account(savings)).pinned, isTrue);
+      expect((await account(savings)).name, 'Épargne');
     });
 
     test('keeps a reconciled transaction cleared', () async {
@@ -222,9 +222,7 @@ void main() {
     expect((mirror.accountId, mirror.amount), (savings, 2000));
   });
 
-  test('an account is pinned, closed and reopened', () async {
-    await repo.setPinned(await account(bank), true);
-    expect((await account(bank)).pinned, isTrue);
+  test('an account is closed and reopened', () async {
     await repo.closeAccount(await account(savings), today: today);
     expect((await account(savings)).closedOn, '2026-12-20');
     await repo.reopenAccount(await account(savings));
@@ -233,7 +231,7 @@ void main() {
     expect((await account(savings)).closedOn, '2026-12-20');
   });
 
-  test('a backup from before pins and markers restores', () async {
+  test('a backup from before closed accounts and markers restores', () async {
     final a = await add(-500);
     final copy = await repo.snapshot();
     final tables = copy['tables']! as Map;
@@ -248,12 +246,10 @@ void main() {
         ..remove('reconciled')
         ..remove('flag');
     }
-    await repo.setPinned(await account(bank), true);
     await repo.setFlag([await row(a)], 'red');
     await repo.closeAccount(await account(savings), today: today);
 
     await repo.restore(copy);
-    expect((await account(bank)).pinned, isFalse);
     expect((await account(savings)).closedOn, isNull);
     expect((await row(a)).flag, isNull);
   });
@@ -305,9 +301,12 @@ void main() {
       (data.transactions.single.reconciled, data.transactions.single.flag),
       (false, null),
     );
-    await oldRepo.setPinned(kept, true);
+    await oldRepo.closeAccount(kept, today: today);
     expect((await oldRepo.watch().first).accounts.single.id, id);
-    expect((await oldRepo.watch().first).accounts.single.pinned, isTrue);
+    expect(
+      (await oldRepo.watch().first).accounts.single.closedOn,
+      '2026-12-20',
+    );
     expect(raw.select('PRAGMA user_version').single.values.single, 15);
   });
 }

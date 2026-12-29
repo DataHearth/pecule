@@ -63,10 +63,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   String? _selected;
   var _closedOpen = false;
 
-  Future<void> _pin(AccountRow account) async =>
-      (await ref.read(repositoryProvider.future))
-          .setPinned(account, !account.pinned);
-
   Future<void> _reopen(AccountRow account) async =>
       (await ref.read(repositoryProvider.future)).reopenAccount(account);
 
@@ -246,7 +242,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               onToggleClosed: () => setState(() => _closedOpen = !_closedOpen),
               onSelect: select,
               onOpen: widget.onOpen,
-              onPin: _pin,
               onReopen: _reopen,
             ),
           ),
@@ -486,7 +481,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                             now: now,
                             first: i == 0,
                             onOpen: () => widget.onOpen(f.account.id),
-                            onPin: () => _pin(f.account),
                           ),
                       ],
                     ),
@@ -775,14 +769,12 @@ class _PhoneRow extends ConsumerWidget {
     required this.now,
     required this.first,
     required this.onOpen,
-    required this.onPin,
   });
 
   final AccountFacts facts;
   final DateTime now;
   final bool first;
   final VoidCallback onOpen;
-  final VoidCallback onPin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -793,42 +785,35 @@ class _PhoneRow extends ConsumerWidget {
       decoration: BoxDecoration(
         border: first ? null : Border(top: BorderSide(color: c.line)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Tappable(
-              onTap: onOpen,
-              radius: 0,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 64),
-                padding: const EdgeInsets.fromLTRB(14, 10, 0, 10),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Expanded(
-                      child: _NameLines(facts: facts, now: now),
-                    ),
-                    if (asked != null)
-                      CountBadge(
-                        asked.toReview + asked.uncategorized,
-                        soft: true,
-                        semanticLabel: attentionLabel(asked),
-                      ),
-                    Amount(
-                      facts.balance,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: facts.balance < 0 ? c.bad : c.text,
-                      ),
-                    ),
-                  ],
+      child: Tappable(
+        onTap: onOpen,
+        radius: 0,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: _NameLines(facts: facts, now: now),
+              ),
+              if (asked != null)
+                CountBadge(
+                  asked.toReview + asked.uncategorized,
+                  soft: true,
+                  semanticLabel: attentionLabel(asked),
+                ),
+              Amount(
+                facts.balance,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: facts.balance < 0 ? c.bad : c.text,
                 ),
               ),
-            ),
+            ],
           ),
-          PinButton(account: account, onTap: onPin, height: 64),
-        ],
+        ),
       ),
     );
   }
@@ -1054,7 +1039,6 @@ class _Tables extends StatelessWidget {
     required this.onToggleClosed,
     required this.onSelect,
     required this.onOpen,
-    required this.onPin,
     required this.onReopen,
   });
 
@@ -1066,7 +1050,6 @@ class _Tables extends StatelessWidget {
   final VoidCallback onToggleClosed;
   final ValueChanged<String> onSelect;
   final ValueChanged<String> onOpen;
-  final ValueChanged<AccountRow> onPin;
   final ValueChanged<AccountRow> onReopen;
 
   @override
@@ -1074,53 +1057,45 @@ class _Tables extends StatelessWidget {
     final c = context.colors;
     final m = context.metrics;
     final secondary = TextStyle(fontSize: 12.5, color: c.textSecondary);
-    Widget line(
-      List<Widget> cells, {
-      double? height,
-      Color? color,
-      double left = 12,
-    }) => Container(
-      height: height ?? m.rowHeight,
-      decoration: BoxDecoration(
-        color: color,
-        border: Border(bottom: BorderSide(color: c.line)),
-      ),
-      child: Row(
-        children: [
-          for (final (i, cell) in cells.indexed)
-            Expanded(
-              flex: _columns[i],
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: switch (i) {
-                    0 => left,
-                    _ when i == cells.length - 1 => 0,
-                    _ => 12,
-                  },
-                  right: switch (i) {
-                    0 => 4,
-                    _ when i == cells.length - 1 => 8,
-                    _ => 12,
-                  },
+    Widget line(List<Widget> cells, {double? height, Color? color}) =>
+        Container(
+          height: height ?? m.rowHeight,
+          decoration: BoxDecoration(
+            color: color,
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
+          child: Row(
+            children: [
+              for (final (i, cell) in cells.indexed)
+                Expanded(
+                  flex: _columns[i],
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: i == cells.length - 1 ? 0 : 12,
+                      right: switch (i) {
+                        0 => 4,
+                        _ when i == cells.length - 1 => 8,
+                        _ => 12,
+                      },
+                    ),
+                    child: Align(
+                      alignment: i < 3
+                          ? Alignment.centerLeft
+                          : Alignment.centerRight,
+                      // An amount is never cut: it shrinks to its column.
+                      child: i >= 3 && i < 6
+                          ? FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: cell,
+                            )
+                          : cell,
+                    ),
+                  ),
                 ),
-                child: Align(
-                  alignment: i < 3
-                      ? Alignment.centerLeft
-                      : Alignment.centerRight,
-                  // An amount is never cut: it shrinks to its column.
-                  child: i >= 3 && i < 6
-                      ? FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: cell,
-                        )
-                      : cell,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
+            ],
+          ),
+        );
     Widget head(String text) =>
         FittedBox(fit: BoxFit.scaleDown, child: CapsLabel(text));
     return ListView(
@@ -1159,44 +1134,29 @@ class _Tables extends StatelessWidget {
                   onDoubleTap: () => onOpen(f.account.id),
                   hoverColor: c.surfaceMuted.withValues(alpha: 0.6),
                   child: line(
-                    left: 4,
                     color: f.account.id == selected ? c.accentSoft : null,
                     [
-                      Row(
-                        spacing: 4,
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 1,
                         children: [
-                          PinButton(
-                            account: f.account,
-                            onTap: () => onPin(f.account),
-                            width: 28,
-                            height: 28,
-                            size: 16,
+                          Text(
+                            f.account.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 1,
-                              children: [
-                                Text(
-                                  f.account.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Text(
-                                  f.bank ?? l10n.accountsNoBank,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    color: c.textTertiary,
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            f.bank ?? l10n.accountsNoBank,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: c.textTertiary,
                             ),
                           ),
                         ],

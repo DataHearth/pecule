@@ -1576,14 +1576,6 @@ class BudgetRepository {
     ]);
   }
 
-  Future<void> setPinned(AccountRow account, bool pinned) async {
-    if (account.pinned == pinned) return;
-    await _journal.commit(
-      pinned ? l10n.journalPin(account.name) : l10n.journalUnpin(account.name),
-      [Change('accounts', account.id, 'pinned', pinned)],
-    );
-  }
-
   /// Folds [account] away from the lists on [today]. Its transactions stay
   /// where they are.
   Future<void> closeAccount(AccountRow account, {required DateTime today}) {
