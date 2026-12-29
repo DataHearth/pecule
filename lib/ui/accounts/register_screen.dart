@@ -716,6 +716,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         borderRadius: BorderRadius.circular(context.metrics.radiusLarge),
       );
       final small = TextStyle(fontSize: 12.5, color: c.textSecondary);
+      Widget part(String label, int cents) => MergeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: 10,
+          children: [
+            Text(label, style: small),
+            Amount(cents, style: small.copyWith(color: c.text)),
+          ],
+        ),
+      );
       body = SafeArea(
         bottom: false,
         child: Column(
@@ -780,47 +790,60 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
               child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: card,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    MergeSemantics(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 3,
-                        children: [
-                          CapsLabel(l10n.commonCurrentBalance),
-                          Amount(
-                            balance,
-                            style: TextStyle(
-                              fontSize: 26,
-                              height: 1.1,
-                              fontWeight: FontWeight.w600,
-                              color: balance < 0 ? c.bad : c.text,
+                // Neither side is ever cut: each shrinks to its room.
+                child: LayoutBuilder(
+                  builder: (context, box) => Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: MergeSemantics(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 2,
+                              children: [
+                                CapsLabel(l10n.commonCurrentBalance),
+                                Amount(
+                                  balance,
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    height: 1.1,
+                                    fontWeight: FontWeight.w600,
+                                    color: balance < 0 ? c.bad : c.text,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    MergeSemantics(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          Text(l10n.registerCleared, style: small),
-                          Amount(cleared, style: small.copyWith(color: c.text)),
-                          Text('+', style: small),
-                          Text(l10n.commonUncleared, style: small),
-                          Amount(
-                            balance - cleared,
-                            style: small.copyWith(color: c.text),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: box.maxWidth * 0.55,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: IntrinsicWidth(
+                            child: Column(
+                              spacing: 4,
+                              children: [
+                                part(l10n.registerCleared, cleared),
+                                part(l10n.commonUncleared, balance - cleared),
+                              ],
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

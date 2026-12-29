@@ -75,6 +75,10 @@ void main() {
         find.text(l10n.commonUncleared),
       ];
       final before = [for (final b in balances) tester.getRect(b)];
+      // What makes up the balance is stacked on its right, to stay short.
+      expect(before[1].left, greaterThan(before[0].right));
+      expect(before[1].left, before[2].left);
+      expect(before[2].top, greaterThan(before[1].bottom));
       await tester.drag(find.text(l10n.commonImport), const Offset(0, -400));
       await settle(tester);
       expect(find.text(l10n.commonImport).hitTestable(), findsNothing);
