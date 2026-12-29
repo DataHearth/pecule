@@ -89,6 +89,52 @@ void main() {
     },
   );
 
+  // An overflow fails a test on its own.
+  testApp(
+    'the title of an account fits a phone in text twice as large',
+    const Size(360, 1600),
+    (tester) async {
+      Future<void> scaleText(double scale) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await settle(tester);
+      }
+
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _openAccount(tester, 'Compte courant');
+      await scaleText(2);
+      final title = tester.getRect(find.text('Compte courant').first);
+      final balance = tester.getRect(
+        find.text(l10n.commonCurrentBalance.toUpperCase()),
+      );
+      expect(title.bottom, lessThan(balance.top));
+
+      // The list is lazy: large text pushes the line out of reach.
+      await scaleText(1);
+      await tester.longPress(find.text('EDF'));
+      await scaleText(2);
+      expect(find.text(l10n.commonSelected(1)), findsOneWidget);
+    },
+  );
+
+  for (final size in const [Size(820, 1180), _tablet]) {
+    testApp(
+      'the head of an account fits a tablet of ${size.width.toInt()} px '
+      'in text twice as large',
+      size,
+      (tester) async {
+        await tapOn(tester, find.text('Comptes'));
+        await tapOn(tester, find.text('Ouvrir les opérations'));
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await settle(tester);
+        expect(
+          find.text(l10n.commonCurrentBalance.toUpperCase()),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
   testApp(
     'a long press ticks a line, then acts on all those ticked',
     _tallPhone,

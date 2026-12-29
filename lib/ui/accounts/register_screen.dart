@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +40,8 @@ enum RegisterFilter {
   };
 }
 
-/// Widths of the wide register, inside its padding: under [_sumsFrom] the
+/// Widths of the wide register, inside its padding, for text at its normal
+/// size: larger text needs that much more. Under [_sumsFrom] the
 /// header shows the balance alone; under [_labelledTools] the toolbar
 /// buttons other than « Nouvelle opération » show their icon alone, and
 /// under [_labelledNew] that one too.
@@ -425,6 +428,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (wide) {
       final selected = shown.where((l) => l.t.id == _selected).firstOrNull;
       final columns = tableColumns(desktop: desktop, running: _running);
+      final scale = max(1.0, MediaQuery.textScalerOf(context).scale(1));
       final figure = TextStyle(fontSize: 14, color: c.textSecondary);
       Widget sumOf(String label, Widget amount) => MergeSemantics(
         child: Column(
@@ -442,7 +446,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            height: 72,
+            constraints: const BoxConstraints(minHeight: 72),
             padding: EdgeInsets.only(left: back == null ? 20 : 8, right: 20),
             decoration: BoxDecoration(
               color: c.surface,
@@ -486,7 +490,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Row(
                     spacing: 12,
                     children: [
-                      if (box.maxWidth >= _sumsFrom) ...[
+                      if (box.maxWidth >= _sumsFrom * scale) ...[
                         sumOf(
                           l10n.registerCleared,
                           Amount(cleared, style: figure),
@@ -531,7 +535,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: [
                 LayoutBuilder(
                   builder: (context, box) {
-                    final labelled = box.maxWidth >= _labelledTools;
+                    final labelled = box.maxWidth >= _labelledTools * scale;
                     return Row(
                       spacing: 8,
                       children: [
@@ -539,7 +543,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           label: l10n.commonNewTransaction,
                           icon: PcIcons.plus,
                           kind: ToolKind.primary,
-                          iconOnly: box.maxWidth < _labelledNew,
+                          iconOnly: box.maxWidth < _labelledNew * scale,
                           onTap: add,
                         ),
                         if (onImport != null)
@@ -732,7 +736,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              height: context.metrics.barHeight,
+              // Two lines, which large text makes taller than the bar.
+              constraints: BoxConstraints(minHeight: context.metrics.barHeight),
               margin: const EdgeInsets.only(top: 12),
               padding: EdgeInsets.only(
                 left: back == null && !selecting ? 16 : 4,
