@@ -1261,15 +1261,9 @@ class _Sidebar extends ConsumerWidget {
     final balances = data == null
         ? const <String, int>{}
         : accountBalances(data);
-    final open = [
+    final accounts = [
       for (final a in data?.accounts ?? const <AccountRow>[])
         if (!a.deleted && a.closedOn == null) a,
-    ];
-    final accounts = [
-      for (final a in open)
-        if (a.pinned) a,
-      for (final a in open)
-        if (!a.pinned) a,
     ];
     final attention = ref.watch(accountAttentionProvider);
     final connections = (data?.bankConnections ?? const []).where(

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +40,8 @@ enum RegisterFilter {
   };
 }
 
-/// Widths of the wide register, inside its padding: under [_sumsFrom] the
+/// Widths of the wide register, inside its padding, for text at its normal
+/// size: larger text needs that much more. Under [_sumsFrom] the
 /// header shows the balance alone; under [_labelledTools] the toolbar
 /// buttons other than « Nouvelle opération » show their icon alone, and
 /// under [_labelledNew] that one too.
@@ -425,6 +428,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (wide) {
       final selected = shown.where((l) => l.t.id == _selected).firstOrNull;
       final columns = tableColumns(desktop: desktop, running: _running);
+      final scale = max(1.0, MediaQuery.textScalerOf(context).scale(1));
       final figure = TextStyle(fontSize: 14, color: c.textSecondary);
       Widget sumOf(String label, Widget amount) => MergeSemantics(
         child: Column(
@@ -442,7 +446,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            height: 72,
+            constraints: const BoxConstraints(minHeight: 72),
             padding: EdgeInsets.only(left: back == null ? 20 : 8, right: 20),
             decoration: BoxDecoration(
               color: c.surface,
@@ -486,7 +490,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Row(
                     spacing: 12,
                     children: [
-                      if (box.maxWidth >= _sumsFrom) ...[
+                      if (box.maxWidth >= _sumsFrom * scale) ...[
                         sumOf(
                           l10n.registerCleared,
                           Amount(cleared, style: figure),
@@ -531,7 +535,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: [
                 LayoutBuilder(
                   builder: (context, box) {
-                    final labelled = box.maxWidth >= _labelledTools;
+                    final labelled = box.maxWidth >= _labelledTools * scale;
                     return Row(
                       spacing: 8,
                       children: [
@@ -539,7 +543,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           label: l10n.commonNewTransaction,
                           icon: PcIcons.plus,
                           kind: ToolKind.primary,
-                          iconOnly: box.maxWidth < _labelledNew,
+                          iconOnly: box.maxWidth < _labelledNew * scale,
                           onTap: add,
                         ),
                         if (onImport != null)
@@ -716,13 +720,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         borderRadius: BorderRadius.circular(context.metrics.radiusLarge),
       );
       final small = TextStyle(fontSize: 12.5, color: c.textSecondary);
+      Widget part(String label, int cents) => MergeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: 10,
+          children: [
+            Text(label, style: small),
+            Amount(cents, style: small.copyWith(color: c.text)),
+          ],
+        ),
+      );
       body = SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              height: context.metrics.barHeight,
+              // Two lines, which large text makes taller than the bar.
+              constraints: BoxConstraints(minHeight: context.metrics.barHeight),
               margin: const EdgeInsets.only(top: 12),
               padding: EdgeInsets.only(
                 left: back == null && !selecting ? 16 : 4,
@@ -780,47 +795,60 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
               child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: card,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    MergeSemantics(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 3,
-                        children: [
-                          CapsLabel(l10n.commonCurrentBalance),
-                          Amount(
-                            balance,
-                            style: TextStyle(
-                              fontSize: 26,
-                              height: 1.1,
-                              fontWeight: FontWeight.w600,
-                              color: balance < 0 ? c.bad : c.text,
+                // Neither side is ever cut: each shrinks to its room.
+                child: LayoutBuilder(
+                  builder: (context, box) => Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: MergeSemantics(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 2,
+                              children: [
+                                CapsLabel(l10n.commonCurrentBalance),
+                                Amount(
+                                  balance,
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    height: 1.1,
+                                    fontWeight: FontWeight.w600,
+                                    color: balance < 0 ? c.bad : c.text,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    MergeSemantics(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          Text(l10n.registerCleared, style: small),
-                          Amount(cleared, style: small.copyWith(color: c.text)),
-                          Text('+', style: small),
-                          Text(l10n.commonUncleared, style: small),
-                          Amount(
-                            balance - cleared,
-                            style: small.copyWith(color: c.text),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: box.maxWidth * 0.55,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: IntrinsicWidth(
+                            child: Column(
+                              spacing: 4,
+                              children: [
+                                part(l10n.registerCleared, cleared),
+                                part(l10n.commonUncleared, balance - cleared),
+                              ],
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

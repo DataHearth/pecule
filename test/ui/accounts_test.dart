@@ -17,9 +17,6 @@ const _tallPhone = Size(390, 1400);
 const _tablet = Size(1024, 800);
 const _desktop = Size(1280, 800);
 
-double _top(WidgetTester tester, String text) =>
-    tester.getTopLeft(find.text(text)).dy;
-
 void main() {
   var opening = 0;
   testApp(
@@ -106,6 +103,7 @@ void main() {
       await tapOn(tester, find.text('Comptes'));
       expect(find.text('5 lignes bancaires en attente'), findsOneWidget);
       expect(find.textContaining('Prochaine'), findsOneWidget);
+      expect(find.textContaining('Manuel'), findsWidgets);
 
       await tapOn(tester, find.text('Planifiées'));
       expect(find.bySemanticsLabel('Retour aux comptes'), findsOneWidget);
@@ -115,21 +113,6 @@ void main() {
       expect(find.text('Étape 1 sur 4 · Choisir le fichier'), findsOneWidget);
     },
   );
-
-  testApp('a pinned account comes first, in the list and the sidebar', _phone, (
-    tester,
-  ) async {
-    await tapOn(tester, find.text('Comptes'));
-    expect(_top(tester, 'Compte courant'), lessThan(_top(tester, 'Livret A')));
-    expect(find.textContaining('Manuel'), findsWidgets);
-
-    await tapOn(tester, find.bySemanticsLabel('Épingler Livret A'));
-    expect(find.bySemanticsLabel('Désépingler Livret A'), findsOneWidget);
-    expect(_top(tester, 'Livret A'), lessThan(_top(tester, 'Compte courant')));
-
-    await tapOn(tester, find.bySemanticsLabel('Désépingler Livret A'));
-    expect(_top(tester, 'Compte courant'), lessThan(_top(tester, 'Livret A')));
-  });
 
   testApp('an account is renamed, never to nothing', _phone, (tester) async {
     await tapOn(tester, find.text('Comptes'));

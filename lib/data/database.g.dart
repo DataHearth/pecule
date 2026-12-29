@@ -2822,7 +2822,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
   final String? type;
   final bool deleted;
 
-  /// Listed first in its family.
+  /// No longer read or written: accounts could once be pinned first. It stays
+  /// for the operations already in the journals, which a device that joins
+  /// still has to apply.
   final bool pinned;
 
   /// `YYYY-MM-DD` the account was closed on; null while it is open. A closed

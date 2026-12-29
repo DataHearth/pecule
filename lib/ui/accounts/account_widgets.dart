@@ -103,19 +103,11 @@ Map<String, AccountFacts> accountFacts(
   };
 }
 
-/// Open accounts of [kind], pinned ones first, in the order they came.
-List<AccountFacts> familyOf(Iterable<AccountFacts> facts, String kind) {
-  final open = [
-    for (final f in facts)
-      if (!f.closed && f.account.kind == kind) f,
-  ];
-  return [
-    for (final f in open)
-      if (f.account.pinned) f,
-    for (final f in open)
-      if (!f.account.pinned) f,
-  ];
-}
+/// Open accounts of [kind], in the order they came.
+List<AccountFacts> familyOf(Iterable<AccountFacts> facts, String kind) => [
+  for (final f in facts)
+    if (!f.closed && f.account.kind == kind) f,
+];
 
 List<(String, String)> get accountFamilies => [
   ('cash', l10n.accountsCashFamily),
@@ -317,54 +309,6 @@ class FlagDot extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: flagColor(context.colors, flag),
-      ),
-    );
-  }
-}
-
-/// The star that pins an account first in its family.
-class PinButton extends StatelessWidget {
-  const PinButton({
-    super.key,
-    required this.account,
-    required this.onTap,
-    this.width = 44,
-    this.height = 44,
-    this.size = 20,
-  });
-
-  final AccountRow account;
-  final VoidCallback onTap;
-  final double width;
-  final double height;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final pinned = account.pinned;
-    final label = pinned
-        ? l10n.accountsUnpin(account.name)
-        : l10n.accountsPin(account.name);
-    return Tooltip(
-      message: label,
-      excludeFromSemantics: true,
-      child: Tappable(
-        onTap: onTap,
-        semanticLabel: label,
-        selected: pinned,
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: Center(
-            child: PcIcon(
-              PcIcons.star,
-              size: size,
-              fill: pinned,
-              color: pinned ? c.warn : c.textTertiary,
-            ),
-          ),
-        ),
       ),
     );
   }

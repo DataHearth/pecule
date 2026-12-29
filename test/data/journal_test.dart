@@ -90,6 +90,20 @@ void main() {
     expect(await db.select(db.ops).get(), hasLength(3));
   });
 
+  test('merge still takes the pins of accounts, from older versions', () async {
+    await journal.merge([
+      Op(
+        id: const Hlc(5000, 0, 'other').pack(),
+        batch: 'b',
+        entity: 'accounts',
+        row: 'a1',
+        field: 'pinned',
+        value: 'true',
+      ),
+    ]);
+    expect((await db.select(db.accounts).getSingle()).id, 'a1');
+  });
+
   test('a local change made after a merge wins over it', () async {
     await journal.merge([
       Op(
