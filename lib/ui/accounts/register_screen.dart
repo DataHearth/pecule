@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/bank_sync.dart';
 import '../../app/providers.dart';
+import '../../budget/account_trend.dart';
 import '../../budget/account_types.dart';
 import '../../budget/budget_math.dart';
 import '../../budget/loan_plan.dart';
@@ -20,6 +21,7 @@ import '../labels.dart';
 import '../panel.dart';
 import '../transactions/transaction_form.dart';
 import '../widgets.dart';
+import 'account_card.dart';
 import 'account_widgets.dart';
 import 'loan_cards.dart';
 import 'loan_fields.dart';
@@ -112,6 +114,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   /// The transactions ticked, to act on them together.
   final _checked = <String>{};
+
+  /// What the card was last worked out from, and what came of it: ticking a
+  /// line or typing changes nothing of it, and it reads the whole budget.
+  ({BudgetData data, String account, DateTime today, AccountTrend? trend})?
+  _trend;
+
+  AccountTrend? _trendOf(BudgetData data, AccountRow account, DateTime today) {
+    final held = _trend;
+    if (held != null &&
+        identical(held.data, data) &&
+        held.account == account.id &&
+        held.today == today) {
+      return held.trend;
+    }
+    final trend = AccountTrend.of(data, account, today);
+    _trend = (data: data, account: account.id, today: today, trend: trend);
+    return trend;
+  }
 
   @override
   void initState() {
@@ -238,13 +258,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     };
     final owing = loan != null && loan.most > 0 && balance <= 0 ? loan : null;
     // Looking for a transaction, one wants the list alone.
-    final loanCards =
-        owing != null && _filter == RegisterFilter.all && query.isEmpty
-        ? Padding(
+    final top = _filter != RegisterFilter.all || query.isNotEmpty
+        ? null
+        : owing != null
+        ? LoanCards(owing)
+        : account == null
+        ? null
+        : switch (_trendOf(data, account, today)) {
+            final trend? => AccountCard(trend, wide: wide),
+            null => null,
+          };
+    final topCards = top == null
+        ? null
+        : Padding(
             padding: EdgeInsets.only(bottom: wide ? 16 : 14),
-            child: LoanCards(owing),
-          )
-        : null;
+            child: top,
+          );
     final linked = account == null
         ? null
         : accountFacts(
@@ -669,7 +698,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
                     children: [
-                      ?loanCards,
+                      ?topCards,
                       ?upcomingFold,
                       ?approveReady,
                       TableHead(
@@ -964,7 +993,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ],
                   const SizedBox(height: 14),
-                  ?loanCards,
+                  ?topCards,
                   search,
                   const SizedBox(height: 14),
                   // The row runs to the edges of the screen as it scrolls;

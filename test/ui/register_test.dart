@@ -92,6 +92,7 @@ void main() {
   // An overflow fails a test on its own.
   testApp(
     'the title of an account fits a phone in text twice as large',
+    prefs: foldedCard,
     const Size(360, 1600),
     (tester) async {
       Future<void> scaleText(double scale) async {
@@ -137,6 +138,7 @@ void main() {
 
   testApp(
     'a long press ticks a line, then acts on all those ticked',
+    prefs: foldedCard,
     _tallPhone,
     (tester) async {
       await _openAccount(tester, 'Compte courant');
@@ -193,22 +195,25 @@ void main() {
     },
   );
 
-  testApp('a tablet ticks the lines of its table by a long press', _tablet, (
-    tester,
-  ) async {
-    await _openAccount(tester, 'Compte courant');
-    await tapOn(tester, find.text('Ouvrir les opérations'));
-    await reveal(tester, find.text('EDF'));
-    await tester.longPress(find.text('EDF'));
-    await settle(tester);
-    expect(find.text(l10n.commonSelected(1)), findsOneWidget);
-    expect(find.text(l10n.registerDetail), findsNothing);
-    await tapOn(tester, find.bySemanticsLabel(l10n.registerUnselectAll));
-    expect(find.text(l10n.commonSelected(1)), findsNothing);
-  });
+  testApp(
+    'a tablet ticks the lines of its table by a long press',
+    const Size(1024, 900),
+    (tester) async {
+      await _openAccount(tester, 'Compte courant');
+      await tapOn(tester, find.text('Ouvrir les opérations'));
+      await reveal(tester, find.text('EDF'));
+      await tester.longPress(find.text('EDF'));
+      await settle(tester);
+      expect(find.text(l10n.commonSelected(1)), findsOneWidget);
+      expect(find.text(l10n.registerDetail), findsNothing);
+      await tapOn(tester, find.bySemanticsLabel(l10n.registerUnselectAll));
+      expect(find.text(l10n.commonSelected(1)), findsNothing);
+    },
+  );
 
   testApp(
     'the menu of a row duplicates, marks, points and deletes',
+    prefs: foldedCard,
     _tallPhone,
     (tester) async {
       await _openAccount(tester, 'Compte courant');
@@ -242,6 +247,7 @@ void main() {
   var opening = 0;
   testApp(
     'reconciling locks what is pointed, and can be taken back',
+    prefs: foldedCard,
     _tallPhone,
     (tester) async {
       await _openAccount(tester, 'Compte courant');

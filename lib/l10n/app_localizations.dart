@@ -11988,6 +11988,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir le détail'**
   String get detailOpen;
+
+  /// No description provided for @accountUnder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous zéro vers le {day}.'**
+  String accountUnder(String day);
+
+  /// No description provided for @accountOverdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'À découvert de {amount}.'**
+  String accountOverdrawn(String amount);
+
+  /// No description provided for @accountBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour au-dessus de zéro vers le {day}.'**
+  String accountBack(String day);
+
+  /// No description provided for @accountNotBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de prévu ne le ramène au-dessus de zéro d’ici au {day}.'**
+  String accountNotBack(String day);
+
+  /// No description provided for @accountUntilIncome.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi tenir jusqu’à la prochaine rentrée d’argent.'**
+  String get accountUntilIncome;
+
+  /// No description provided for @accountHolds.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi tenir les {days} prochains jours.'**
+  String accountHolds(int days);
+
+  /// No description provided for @accountIncome.
+  ///
+  /// In fr, this message translates to:
+  /// **'{payee}, le {day}.'**
+  String accountIncome(String payee, String day);
+
+  /// No description provided for @accountLow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plus bas {low} le {day}, selon les opérations planifiées et votre rythme de dépenses.'**
+  String accountLow(String low, String day);
+
+  /// No description provided for @accountLowToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne devrait pas descendre plus bas qu’aujourd’hui, selon les opérations planifiées et votre rythme de dépenses.'**
+  String get accountLowToday;
+
+  /// No description provided for @accountCardClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à rembourser.'**
+  String get accountCardClear;
+
+  /// No description provided for @accountCardReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi la rembourser en entier.'**
+  String get accountCardReady;
+
+  /// No description provided for @accountCardShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manque {missing} pour la rembourser.'**
+  String accountCardShort(String missing);
+
+  /// No description provided for @accountCardSay.
+  ///
+  /// In fr, this message translates to:
+  /// **'{owed} à rembourser, {aside} de côté dans le budget.'**
+  String accountCardSay(String owed, String aside);
+
+  /// No description provided for @accountDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, one{{days} jour} other{{days} jours}}'**
+  String accountDays(int days);
+
+  /// No description provided for @accountMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{months} mois'**
+  String accountMonths(int months);
+
+  /// No description provided for @accountUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de plus en {period}.'**
+  String accountUp(String amount, String period);
+
+  /// No description provided for @accountDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de moins en {period}.'**
+  String accountDown(String amount, String period);
+
+  /// No description provided for @accountFlat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stable depuis {period}.'**
+  String accountFlat(String period);
+
+  /// No description provided for @accountPerMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soit {amount} par mois en moyenne.'**
+  String accountPerMonth(String amount);
+
+  /// No description provided for @accountPut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versements : {put}. Variation de valeur : {rest}.'**
+  String accountPut(String put, String rest);
+
+  /// No description provided for @accountIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entré en {month}'**
+  String accountIn(String month);
+
+  /// No description provided for @accountOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sorti en {month}'**
+  String accountOut(String month);
+
+  /// No description provided for @accountSpent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépensé en {month}'**
+  String accountSpent(String month);
+
+  /// No description provided for @accountPaidBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé en {month}'**
+  String accountPaidBack(String month);
+
+  /// No description provided for @accountMoreThan.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de plus qu’au {day}'**
+  String accountMoreThan(String amount, String day);
+
+  /// No description provided for @accountLessThan.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de moins qu’au {day}'**
+  String accountLessThan(String amount, String day);
+
+  /// No description provided for @accountSameAs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme au {day}'**
+  String accountSameAs(String day);
+
+  /// No description provided for @accountAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde de {account} du {from} au {until} : {start} au début, {end} à la fin'**
+  String accountAria(
+    String account,
+    String from,
+    String until,
+    String start,
+    String end,
+  );
 }
 
 class _AppLocalizationsDelegate

@@ -124,6 +124,7 @@ void main() {
 
   testApp(
     'the form keeps the payee it opened and offers it by the name on screen',
+    prefs: foldedCard,
     _phone,
     locale: _english,
     prepare: _adjusted,

@@ -27,6 +27,7 @@ import '../bank_fake.dart';
 import '../update_fake.dart';
 import 'harness.dart';
 import 'loan_history.dart';
+import 'savings_history.dart';
 import 'stats_history.dart';
 import 'sync_fake.dart';
 
@@ -73,6 +74,8 @@ const _phoneScreens = [
   ['Accounts', 'Compte courant', 'Actions for Carrefour City', 'Select'],
   ['Accounts', 'Prêt auto', 'What if you paid more?'],
   ['Accounts', 'Visa Premier', 'Le Petit Bistrot'],
+  ['Accounts', 'Livret bleu'],
+  ['Accounts', 'Assurance vie'],
   ['Accounts', 'Import a file', 'Browse', 'Continue', 'Point (23.60)'],
   [
     'Accounts',
@@ -150,6 +153,7 @@ const _desktopScreens = [
   ['Compte courant', 'Reconcile'],
   ['Prêt auto'],
   ['Visa Premier', 'Le Petit Bistrot', 'See the detail'],
+  ['Compte courant', 'Enough to last until money next comes in.'],
   ['Compte courant', 'Import a file', 'Browse…', 'Continue', 'See the preview'],
   ['Bank sync'],
   ['Bank sync', 'Change account', 'Livret A'],
@@ -321,6 +325,10 @@ void _sweep(
               await connectBank(repo);
               if (path.contains('Prêt auto')) await addLoan(repo);
               if (path.contains('Le Petit Bistrot')) await addHistory(repo);
+              if (path.contains('Livret bleu') ||
+                  path.contains('Assurance vie')) {
+                await addSavings(repo);
+              }
               data = _names(await repo.load());
             },
       overrides: [

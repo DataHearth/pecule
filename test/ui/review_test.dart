@@ -52,87 +52,90 @@ Future<void> _openReview(WidgetTester tester) async {
 }
 
 void main() {
-  testApp('bank lines are approved, filed and merged from their card', _phone, (
-    tester,
-  ) async {
-    expect(find.widgetWithText(CountBadge, '5'), findsOneWidget);
-    await _openReview(tester);
-    expect(find.text('5 opérations en attente'), findsOneWidget);
-    expect(find.text('EDF'), findsNothing);
+  testApp(
+    'bank lines are approved, filed and merged from their card',
+    prefs: foldedCard,
+    _phone,
+    (tester) async {
+      expect(find.widgetWithText(CountBadge, '5'), findsOneWidget);
+      await _openReview(tester);
+      expect(find.text('5 opérations en attente'), findsOneWidget);
+      expect(find.text('EDF'), findsNothing);
 
-    // Each line says where its category comes from.
-    expect(
-      _inCard('Free Mobile', find.text(l10n.reviewReasonScheduled)),
-      findsOneWidget,
-    );
-    expect(
-      _inCard('Carrefour City', find.text(l10n.settingsRuleReason)),
-      findsOneWidget,
-    );
-    expect(
-      _inCard('La Table du Canal', find.text(l10n.reviewReasonChosen)),
-      findsOneWidget,
-    );
+      // Each line says where its category comes from.
+      expect(
+        _inCard('Free Mobile', find.text(l10n.reviewReasonScheduled)),
+        findsOneWidget,
+      );
+      expect(
+        _inCard('Carrefour City', find.text(l10n.settingsRuleReason)),
+        findsOneWidget,
+      );
+      expect(
+        _inCard('La Table du Canal', find.text(l10n.reviewReasonChosen)),
+        findsOneWidget,
+      );
 
-    await tapOn(tester, find.text('Valider 3 prêtes'));
-    expect(find.text('3 opérations validées'), findsOneWidget);
-    expect(find.text('2 opérations en attente'), findsOneWidget);
-    expect(find.text('Free Mobile'), findsNothing);
-    expect(find.widgetWithText(CountBadge, '2'), findsNothing);
+      await tapOn(tester, find.text('Valider 3 prêtes'));
+      expect(find.text('3 opérations validées'), findsOneWidget);
+      expect(find.text('2 opérations en attente'), findsOneWidget);
+      expect(find.text('Free Mobile'), findsNothing);
+      expect(find.widgetWithText(CountBadge, '2'), findsNothing);
 
-    expect(
-      _inCard('SNCF Connect', find.text(l10n.reviewChooseCategory)),
-      findsOneWidget,
-    );
-    expect(find.bySemanticsLabel('Valider SNCF Connect'), findsNothing);
-    await tapOn(tester, find.bySemanticsLabel('Catégoriser SNCF Connect'));
-    expect(find.text('Catégorie pour SNCF Connect'), findsOneWidget);
-    expect(
-      find.text('${formatCents(-6400)} · Visa Premier · 14 déc.'),
-      findsOneWidget,
-    );
-    // A category chosen by hand is remembered for the payee unless told
-    // otherwise.
-    expect(
-      tester.widget<RuleToggle>(find.byType(RuleToggle)).on,
-      isFalse,
-      reason: 'nothing is chosen yet',
-    );
-    await tapOn(tester, find.text('Transport et carburant'));
-    expect(
-      _inCard('SNCF Connect', find.text(l10n.reviewReasonChosen)),
-      findsOneWidget,
-    );
-    await tapOn(tester, find.bySemanticsLabel('Valider SNCF Connect'));
-    expect(
-      find.text('SNCF Connect validée${l10n.reviewRuleSaved}'),
-      findsOneWidget,
-    );
-    final data = await _load(tester);
-    final sncf = data.payees.singleWhere((p) => p.name == 'SNCF Connect');
-    expect(
-      data.payeeRules.singleWhere((r) => r.payeeId == sncf.id).pattern,
-      'SNCF INTERNET PARIS',
-    );
-    expect(
-      data.categories.singleWhere((c) => c.id == sncf.categoryId).name,
-      'Transport et carburant',
-    );
+      expect(
+        _inCard('SNCF Connect', find.text(l10n.reviewChooseCategory)),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Valider SNCF Connect'), findsNothing);
+      await tapOn(tester, find.bySemanticsLabel('Catégoriser SNCF Connect'));
+      expect(find.text('Catégorie pour SNCF Connect'), findsOneWidget);
+      expect(
+        find.text('${formatCents(-6400)} · Visa Premier · 14 déc.'),
+        findsOneWidget,
+      );
+      // A category chosen by hand is remembered for the payee unless told
+      // otherwise.
+      expect(
+        tester.widget<RuleToggle>(find.byType(RuleToggle)).on,
+        isFalse,
+        reason: 'nothing is chosen yet',
+      );
+      await tapOn(tester, find.text('Transport et carburant'));
+      expect(
+        _inCard('SNCF Connect', find.text(l10n.reviewReasonChosen)),
+        findsOneWidget,
+      );
+      await tapOn(tester, find.bySemanticsLabel('Valider SNCF Connect'));
+      expect(
+        find.text('SNCF Connect validée${l10n.reviewRuleSaved}'),
+        findsOneWidget,
+      );
+      final data = await _load(tester);
+      final sncf = data.payees.singleWhere((p) => p.name == 'SNCF Connect');
+      expect(
+        data.payeeRules.singleWhere((r) => r.payeeId == sncf.id).pattern,
+        'SNCF INTERNET PARIS',
+      );
+      expect(
+        data.categories.singleWhere((c) => c.id == sncf.categoryId).name,
+        'Transport et carburant',
+      );
 
-    expect(
-      _inCard('Boulangerie', find.text(l10n.reviewDuplicateTitle)),
-      findsOneWidget,
-    );
-    await tapOn(tester, find.bySemanticsLabel('Fusionner Boulangerie'));
-    expect(find.text(l10n.reviewMergedToast), findsOneWidget);
-    expect(find.text(l10n.reviewAllDone), findsOneWidget);
+      expect(
+        _inCard('Boulangerie', find.text(l10n.reviewDuplicateTitle)),
+        findsOneWidget,
+      );
+      await tapOn(tester, find.bySemanticsLabel('Fusionner Boulangerie'));
+      expect(find.text(l10n.reviewMergedToast), findsOneWidget);
+      expect(find.text(l10n.reviewAllDone), findsOneWidget);
 
-    // Back where the review was opened from.
-    await tapOn(tester, find.bySemanticsLabel(l10n.commonBack));
-    await tapOn(tester, find.text('Compte courant'));
-    expect(find.text('Boulangerie'), findsOneWidget);
-    expect(find.bySemanticsLabel('Dépointer Boulangerie'), findsOneWidget);
-  });
+      // Back where the review was opened from.
+      await tapOn(tester, find.bySemanticsLabel(l10n.commonBack));
+      await tapOn(tester, find.text('Compte courant'));
+      expect(find.text('Boulangerie'), findsOneWidget);
+      expect(find.bySemanticsLabel('Dépointer Boulangerie'), findsOneWidget);
+    },
+  );
 
   testApp('the rule switch turned off approves without a rule', _phone, (
     tester,
@@ -402,24 +405,27 @@ void main() {
     expect(find.text('Décembre 2026'), findsOneWidget);
   });
 
-  testApp('a suspected duplicate is flagged until both are kept', _tallPhone, (
-    tester,
-  ) async {
-    await tapOn(tester, find.text('Comptes'));
-    await tapOn(tester, find.text('Compte courant'));
-    expect(find.text('Boulangerie'), findsNWidgets(2));
-    expect(find.textContaining('Doublon possible'), findsOneWidget);
-    expect(find.bySemanticsLabel('À valider, 4'), findsOneWidget);
+  testApp(
+    'a suspected duplicate is flagged until both are kept',
+    prefs: foldedCard,
+    _tallPhone,
+    (tester) async {
+      await tapOn(tester, find.text('Comptes'));
+      await tapOn(tester, find.text('Compte courant'));
+      expect(find.text('Boulangerie'), findsNWidgets(2));
+      expect(find.textContaining('Doublon possible'), findsOneWidget);
+      expect(find.bySemanticsLabel('À valider, 4'), findsOneWidget);
 
-    await tapOn(tester, find.bySemanticsLabel('Garder les deux Boulangerie'));
-    await scrollToTop(tester);
-    expect(find.bySemanticsLabel('À valider, 3'), findsOneWidget);
-    await tapOn(tester, find.bySemanticsLabel('À valider, 3'));
-    expect(find.text('Boulangerie'), findsNothing);
-    await tapOn(tester, find.text('Toutes'));
-    expect(find.text('Boulangerie'), findsNWidgets(2));
-    expect(find.textContaining('Doublon possible'), findsNothing);
-  });
+      await tapOn(tester, find.bySemanticsLabel('Garder les deux Boulangerie'));
+      await scrollToTop(tester);
+      expect(find.bySemanticsLabel('À valider, 3'), findsOneWidget);
+      await tapOn(tester, find.bySemanticsLabel('À valider, 3'));
+      expect(find.text('Boulangerie'), findsNothing);
+      await tapOn(tester, find.text('Toutes'));
+      expect(find.text('Boulangerie'), findsNWidgets(2));
+      expect(find.textContaining('Doublon possible'), findsNothing);
+    },
+  );
 
   testApp(
     'income without a category opens its panel with nothing chosen',

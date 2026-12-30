@@ -286,27 +286,30 @@ void main() {
     expect(find.text('Garage'), findsNothing);
   });
 
-  testApp('repeating from today enters today and plans the next', _phone, (
-    tester,
-  ) async {
-    await tapOn(tester, _label('Nouvelle opération'));
-    await typeAmount(tester, '30');
-    await pickPayee(tester, 'Piscine');
-    await tapOn(tester, find.text('Jamais'));
-    await tapOn(tester, find.text('Chaque semaine'));
-    await tapOn(tester, find.text('Enregistrer'));
+  testApp(
+    'repeating from today enters today and plans the next',
+    prefs: foldedCard,
+    _phone,
+    (tester) async {
+      await tapOn(tester, _label('Nouvelle opération'));
+      await typeAmount(tester, '30');
+      await pickPayee(tester, 'Piscine');
+      await tapOn(tester, find.text('Jamais'));
+      await tapOn(tester, find.text('Chaque semaine'));
+      await tapOn(tester, find.text('Enregistrer'));
 
-    await _openPhoneList(tester);
-    await tapOn(tester, find.text('Piscine'));
-    expect(find.text('Chaque semaine · le dimanche'), findsOneWidget);
-    expect(find.text('27 déc. 2026 · dans 7 jours'), findsOneWidget);
-    Navigator.of(tester.element(find.text('Piscine').last)).pop();
-    await settle(tester);
-    await tapOn(tester, _label('Retour aux comptes'));
-    await tapOn(tester, find.text('Compte courant'));
-    expect(find.text('20 DÉC.'), findsOneWidget);
-    expect(find.text('Piscine'), findsOneWidget);
-  });
+      await _openPhoneList(tester);
+      await tapOn(tester, find.text('Piscine'));
+      expect(find.text('Chaque semaine · le dimanche'), findsOneWidget);
+      expect(find.text('27 déc. 2026 · dans 7 jours'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Piscine').last)).pop();
+      await settle(tester);
+      await tapOn(tester, _label('Retour aux comptes'));
+      await tapOn(tester, find.text('Compte courant'));
+      expect(find.text('20 DÉC.'), findsOneWidget);
+      expect(find.text('Piscine'), findsOneWidget);
+    },
+  );
 
   testApp(
     'what fell due before launch is entered on its day',
@@ -392,25 +395,30 @@ void main() {
     }
   });
 
-  testApp('the register shows what is coming, folded', _phone, (tester) async {
-    await tapOn(tester, find.text('Comptes'));
-    await tapOn(tester, find.text('Compte courant'));
-    expect(find.text('À venir'), findsOneWidget);
-    expect(find.text('ACME SAS'), findsNothing);
-    await tapOn(tester, find.text('À venir'));
-    expect(find.text('ACME SAS'), findsOneWidget);
-    expect(find.text('Propriétaire'), findsOneWidget);
-    // All of them, however many.
-    expect(find.text('Assurance moto'), findsOneWidget);
-    expect(find.text('9'), findsOneWidget);
+  testApp(
+    'the register shows what is coming, folded',
+    prefs: foldedCard,
+    _phone,
+    (tester) async {
+      await tapOn(tester, find.text('Comptes'));
+      await tapOn(tester, find.text('Compte courant'));
+      expect(find.text('À venir'), findsOneWidget);
+      expect(find.text('ACME SAS'), findsNothing);
+      await tapOn(tester, find.text('À venir'));
+      expect(find.text('ACME SAS'), findsOneWidget);
+      expect(find.text('Propriétaire'), findsOneWidget);
+      // All of them, however many.
+      expect(find.text('Assurance moto'), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
 
-    await tapOn(tester, find.text('Propriétaire'));
-    expect(find.text(l10n.scheduledFormTitle), findsOneWidget);
-    await tapOn(tester, find.byType(AmountBox));
-    await typeKeys(tester, '73000=');
-    await tapOn(tester, find.text(l10n.commonSave));
-    expect(find.text(formatCents(-73000)), findsOneWidget);
-  });
+      await tapOn(tester, find.text('Propriétaire'));
+      expect(find.text(l10n.scheduledFormTitle), findsOneWidget);
+      await tapOn(tester, find.byType(AmountBox));
+      await typeKeys(tester, '73000=');
+      await tapOn(tester, find.text(l10n.commonSave));
+      expect(find.text(formatCents(-73000)), findsOneWidget);
+    },
+  );
 
   testApp('an account expects the transfers it receives', _phone, (
     tester,

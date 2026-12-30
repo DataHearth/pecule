@@ -179,6 +179,7 @@ void main() {
 
   testApp(
     'the category says what it has left, and what this takes from it',
+    prefs: foldedCard,
     _tallPhone,
     (tester) async {
       final courses = _available(await _data(tester), 'Courses');
@@ -356,18 +357,21 @@ void main() {
     prepare: _keep,
   );
 
-  testApp('editing the payee leaves the category alone', _tallPhone, (
-    tester,
-  ) async {
-    await tapOn(tester, find.text('Comptes'));
-    await tapOn(tester, find.text('Compte courant'));
-    await tapOn(tester, find.text('Biocoop'));
-    await tapOn(tester, _label(l10n.commonEdit));
-    expect(find.text('Modifier l’opération'), findsOneWidget);
-    await pickPayee(tester, 'Netflix');
-    expect(_row('Netflix'), findsOneWidget);
-    expect(_row('Courses'), findsOneWidget);
-  });
+  testApp(
+    'editing the payee leaves the category alone',
+    prefs: foldedCard,
+    _tallPhone,
+    (tester) async {
+      await tapOn(tester, find.text('Comptes'));
+      await tapOn(tester, find.text('Compte courant'));
+      await tapOn(tester, find.text('Biocoop'));
+      await tapOn(tester, _label(l10n.commonEdit));
+      expect(find.text('Modifier l’opération'), findsOneWidget);
+      await pickPayee(tester, 'Netflix');
+      expect(_row('Netflix'), findsOneWidget);
+      expect(_row('Courses'), findsOneWidget);
+    },
+  );
 
   testApp(
     'a bank line takes the last category of the payee it is given',
@@ -626,6 +630,7 @@ void main() {
 
   testApp(
     'a transfer entered as an income leaves the other account, and opens so',
+    prefs: foldedCard,
     _phone,
     (tester) async {
       Future<List<(String, int)>> halves() async {

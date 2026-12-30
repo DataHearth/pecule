@@ -364,9 +364,13 @@ class _LineChartState extends State<LineChart> {
     return ((v - _spec.min) / (span == 0 ? 1 : span)).clamp(0, 1).toDouble();
   }
 
-  /// Whether the line goes up from [i], where it starts.
-  bool _rises(int i) =>
-      i == 0 && _spec.solid.length > 1 && _spec.solid[1].$2 > _spec.solid[0].$2;
+  /// Whether the line goes up from [i], where it starts or stops falling.
+  bool _rises(int i) => [_spec.solid, _spec.dashed].any((line) {
+    final at = line.indexWhere((p) => p.$1 == i);
+    if (at < 0 || at + 1 == line.length) return false;
+    final (_, v) = line[at];
+    return line[at + 1].$2 > v && (at == 0 || line[at - 1].$2 > v);
+  });
 
   void _pick(double dx) {
     if (_spec.n < 1) return;
@@ -493,7 +497,7 @@ class _LineChartState extends State<LineChart> {
               _x(m.i),
               w,
               gut,
-              // The line would cross the label of a start it rises from.
+              // The line would cross the label of a point it rises from.
               bottom: _y(m.v) * h + (_rises(m.i) ? -24 : 10),
               child: Amount.text(
                 m.text!,

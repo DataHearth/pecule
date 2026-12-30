@@ -24,26 +24,29 @@ Future<void> _openAccount(WidgetTester tester, String name) async {
 }
 
 void main() {
-  testApp('an expense is entered and lands in its account', _phone, (
-    tester,
-  ) async {
-    await tapOn(tester, find.bySemanticsLabel('Nouvelle opération'));
-    expect(find.text('Nouvelle opération'), findsOneWidget);
-    await tapOn(tester, find.text('Enregistrer'));
-    expect(find.text('Saisissez un montant.'), findsOneWidget);
+  testApp(
+    'an expense is entered and lands in its account',
+    prefs: foldedCard,
+    _phone,
+    (tester) async {
+      await tapOn(tester, find.bySemanticsLabel('Nouvelle opération'));
+      expect(find.text('Nouvelle opération'), findsOneWidget);
+      await tapOn(tester, find.text('Enregistrer'));
+      expect(find.text('Saisissez un montant.'), findsOneWidget);
 
-    await typeAmount(tester, '12,34');
-    await pickPayee(tester, 'Marché');
-    await openField(tester, 'Catégorie');
-    await tapOn(tester, find.text('Courses'));
-    expect(find.text('Courses'), findsOneWidget);
-    await tapOn(tester, find.text('Enregistrer'));
-    expect(find.text('Nouvelle opération'), findsNothing);
+      await typeAmount(tester, '12,34');
+      await pickPayee(tester, 'Marché');
+      await openField(tester, 'Catégorie');
+      await tapOn(tester, find.text('Courses'));
+      expect(find.text('Courses'), findsOneWidget);
+      await tapOn(tester, find.text('Enregistrer'));
+      expect(find.text('Nouvelle opération'), findsNothing);
 
-    await _openAccount(tester, 'Compte courant');
-    expect(find.text('Marché'), findsOneWidget);
-    expect(find.text(formatCents(-1234)), findsOneWidget);
-  });
+      await _openAccount(tester, 'Compte courant');
+      expect(find.text('Marché'), findsOneWidget);
+      expect(find.text(formatCents(-1234)), findsOneWidget);
+    },
+  );
 
   late BudgetRepository repo;
 
@@ -102,79 +105,89 @@ void main() {
   );
 
   var opening = 0;
-  testApp('an operation is pointed, then filtered out', _tallPhone, (
-    tester,
-  ) async {
-    await _openAccount(tester, 'Livret A');
-    expect(find.text('Aucune opération pour l’instant.'), findsOneWidget);
-    await tapOn(tester, find.bySemanticsLabel('Retour aux comptes'));
+  testApp(
+    'an operation is pointed, then filtered out',
+    prefs: foldedCard,
+    _tallPhone,
+    (tester) async {
+      await _openAccount(tester, 'Livret A');
+      expect(find.text('Aucune opération pour l’instant.'), findsOneWidget);
+      await tapOn(tester, find.bySemanticsLabel('Retour aux comptes'));
 
-    await tapOn(tester, find.text('Compte courant'));
-    expect(find.text(formatCents(-6130)), findsOneWidget);
-    await tapOn(tester, find.bySemanticsLabel('Pointer EDF'));
-    expect(find.bySemanticsLabel('Dépointer EDF'), findsOneWidget);
-    await scrollToTop(tester);
-    // The cleared balance, from the opening balance on.
-    expect(find.text(formatCents(opening - 6130)), findsOneWidget);
+      await tapOn(tester, find.text('Compte courant'));
+      expect(find.text(formatCents(-6130)), findsOneWidget);
+      await tapOn(tester, find.bySemanticsLabel('Pointer EDF'));
+      expect(find.bySemanticsLabel('Dépointer EDF'), findsOneWidget);
+      await scrollToTop(tester);
+      // The cleared balance, from the opening balance on.
+      expect(find.text(formatCents(opening - 6130)), findsOneWidget);
 
-    await scrollToTop(tester);
-    await tapOn(tester, find.textContaining('Non pointées'));
-    expect(find.text('EDF'), findsNothing);
+      await scrollToTop(tester);
+      await tapOn(tester, find.textContaining('Non pointées'));
+      expect(find.text('EDF'), findsNothing);
 
-    await scrollToTop(tester);
-    await tester.enterText(_field('Tiers, note ou catégorie'), 'introuvable');
-    await settle(tester);
-    expect(find.text('Aucune opération ne correspond.'), findsOneWidget);
-    await tapOn(tester, find.text('Effacer les filtres'));
-    expect(find.text('EDF'), findsOneWidget);
-  }, prepare: (repo) async => opening = await demoOpening(repo));
+      await scrollToTop(tester);
+      await tester.enterText(_field('Tiers, note ou catégorie'), 'introuvable');
+      await settle(tester);
+      expect(find.text('Aucune opération ne correspond.'), findsOneWidget);
+      await tapOn(tester, find.text('Effacer les filtres'));
+      expect(find.text('EDF'), findsOneWidget);
+    },
+    prepare: (repo) async => opening = await demoOpening(repo),
+  );
 
-  testApp('an operation is changed, deleted, and brought back', _tallPhone, (
-    tester,
-  ) async {
-    await _openAccount(tester, 'Compte courant');
-    await tapOn(tester, find.text('EDF'));
-    await tapOn(tester, find.bySemanticsLabel('Modifier'));
-    expect(find.text('Modifier l’opération'), findsOneWidget);
-    await typeAmount(tester, '5');
-    await tapOn(tester, find.text('Enregistrer'));
-    expect(find.text(formatCents(-500)), findsOneWidget);
+  testApp(
+    'an operation is changed, deleted, and brought back',
+    prefs: foldedCard,
+    _tallPhone,
+    (tester) async {
+      await _openAccount(tester, 'Compte courant');
+      await tapOn(tester, find.text('EDF'));
+      await tapOn(tester, find.bySemanticsLabel('Modifier'));
+      expect(find.text('Modifier l’opération'), findsOneWidget);
+      await typeAmount(tester, '5');
+      await tapOn(tester, find.text('Enregistrer'));
+      expect(find.text(formatCents(-500)), findsOneWidget);
 
-    await tapOn(tester, find.bySemanticsLabel('Modifier'));
-    await tapOn(tester, find.text('Supprimer l’opération'));
-    expect(find.text('Supprimer cette opération ?'), findsOneWidget);
-    await tapOn(tester, find.text('Conserver'));
-    expect(find.text('Modifier l’opération'), findsOneWidget);
-    await tapOn(tester, find.text('Supprimer l’opération'));
-    await tapOn(tester, find.text('Supprimer'));
-    expect(find.text('EDF'), findsNothing);
+      await tapOn(tester, find.bySemanticsLabel('Modifier'));
+      await tapOn(tester, find.text('Supprimer l’opération'));
+      expect(find.text('Supprimer cette opération ?'), findsOneWidget);
+      await tapOn(tester, find.text('Conserver'));
+      expect(find.text('Modifier l’opération'), findsOneWidget);
+      await tapOn(tester, find.text('Supprimer l’opération'));
+      await tapOn(tester, find.text('Supprimer'));
+      expect(find.text('EDF'), findsNothing);
 
-    await scrollToTop(tester);
-    await tapOn(
-      tester,
-      find.byWidgetPredicate(
-        (w) => w is Tooltip && (w.message ?? '').contains('EDF'),
-      ),
-    );
-    expect(find.text('EDF'), findsOneWidget);
-  });
+      await scrollToTop(tester);
+      await tapOn(
+        tester,
+        find.byWidgetPredicate(
+          (w) => w is Tooltip && (w.message ?? '').contains('EDF'),
+        ),
+      );
+      expect(find.text('EDF'), findsOneWidget);
+    },
+  );
 
-  testApp('a transfer moves money without touching the budget', _phone, (
-    tester,
-  ) async {
-    expect(find.text(formatCents(18400)), findsOneWidget);
-    await tapOn(tester, find.bySemanticsLabel('Nouvelle opération'));
-    await typeAmount(tester, '100');
-    await openField(tester, 'Tiers');
-    await tapOn(tester, find.text('Virement vers Livret A').first);
-    await tapOn(tester, find.text('Enregistrer'));
-    expect(find.text(formatCents(18400)), findsOneWidget);
+  testApp(
+    'a transfer moves money without touching the budget',
+    prefs: foldedCard,
+    _phone,
+    (tester) async {
+      expect(find.text(formatCents(18400)), findsOneWidget);
+      await tapOn(tester, find.bySemanticsLabel('Nouvelle opération'));
+      await typeAmount(tester, '100');
+      await openField(tester, 'Tiers');
+      await tapOn(tester, find.text('Virement vers Livret A').first);
+      await tapOn(tester, find.text('Enregistrer'));
+      expect(find.text(formatCents(18400)), findsOneWidget);
 
-    await _openAccount(tester, 'Livret A');
-    expect(find.textContaining('Compte courant → Livret A'), findsOneWidget);
-    expect(find.text('Virement'), findsOneWidget);
-    expect(find.text(formatCents(10000, plus: true)), findsOneWidget);
-  });
+      await _openAccount(tester, 'Livret A');
+      expect(find.textContaining('Compte courant → Livret A'), findsOneWidget);
+      expect(find.text('Virement'), findsOneWidget);
+      expect(find.text(formatCents(10000, plus: true)), findsOneWidget);
+    },
+  );
 
   testApp(
     'the sidebar opens an account and the form saves several in a row',

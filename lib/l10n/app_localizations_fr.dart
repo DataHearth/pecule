@@ -8085,4 +8085,150 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get detailOpen => 'Voir le détail';
+
+  @override
+  String accountUnder(String day) {
+    return 'Sous zéro vers le $day.';
+  }
+
+  @override
+  String accountOverdrawn(String amount) {
+    return 'À découvert de $amount.';
+  }
+
+  @override
+  String accountBack(String day) {
+    return 'Retour au-dessus de zéro vers le $day.';
+  }
+
+  @override
+  String accountNotBack(String day) {
+    return 'Rien de prévu ne le ramène au-dessus de zéro d’ici au $day.';
+  }
+
+  @override
+  String get accountUntilIncome =>
+      'De quoi tenir jusqu’à la prochaine rentrée d’argent.';
+
+  @override
+  String accountHolds(int days) {
+    return 'De quoi tenir les $days prochains jours.';
+  }
+
+  @override
+  String accountIncome(String payee, String day) {
+    return '$payee, le $day.';
+  }
+
+  @override
+  String accountLow(String low, String day) {
+    return 'Au plus bas $low le $day, selon les opérations planifiées et votre rythme de dépenses.';
+  }
+
+  @override
+  String get accountLowToday =>
+      'Il ne devrait pas descendre plus bas qu’aujourd’hui, selon les opérations planifiées et votre rythme de dépenses.';
+
+  @override
+  String get accountCardClear => 'Rien à rembourser.';
+
+  @override
+  String get accountCardReady => 'De quoi la rembourser en entier.';
+
+  @override
+  String accountCardShort(String missing) {
+    return 'Il manque $missing pour la rembourser.';
+  }
+
+  @override
+  String accountCardSay(String owed, String aside) {
+    return '$owed à rembourser, $aside de côté dans le budget.';
+  }
+
+  @override
+  String accountDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '$days jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountMonths(int months) {
+    return '$months mois';
+  }
+
+  @override
+  String accountUp(String amount, String period) {
+    return '$amount de plus en $period.';
+  }
+
+  @override
+  String accountDown(String amount, String period) {
+    return '$amount de moins en $period.';
+  }
+
+  @override
+  String accountFlat(String period) {
+    return 'Stable depuis $period.';
+  }
+
+  @override
+  String accountPerMonth(String amount) {
+    return 'Soit $amount par mois en moyenne.';
+  }
+
+  @override
+  String accountPut(String put, String rest) {
+    return 'Versements : $put. Variation de valeur : $rest.';
+  }
+
+  @override
+  String accountIn(String month) {
+    return 'Entré en $month';
+  }
+
+  @override
+  String accountOut(String month) {
+    return 'Sorti en $month';
+  }
+
+  @override
+  String accountSpent(String month) {
+    return 'Dépensé en $month';
+  }
+
+  @override
+  String accountPaidBack(String month) {
+    return 'Remboursé en $month';
+  }
+
+  @override
+  String accountMoreThan(String amount, String day) {
+    return '$amount de plus qu’au $day';
+  }
+
+  @override
+  String accountLessThan(String amount, String day) {
+    return '$amount de moins qu’au $day';
+  }
+
+  @override
+  String accountSameAs(String day) {
+    return 'Comme au $day';
+  }
+
+  @override
+  String accountAria(
+    String account,
+    String from,
+    String until,
+    String start,
+    String end,
+  ) {
+    return 'Solde de $account du $from au $until : $start au début, $end à la fin';
+  }
 }

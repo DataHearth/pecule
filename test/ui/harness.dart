@@ -58,6 +58,11 @@ late MemoryBudgetFiles budgetFiles;
 /// [testApp] prepares the budget.
 late DeviceDatabase testDevice;
 
+/// The preferences of a device where the card over the transactions of an
+/// account is folded, for tests that look for one of them: a list only builds
+/// what is close to the screen.
+const foldedCard = {'account_card': 'false'};
+
 /// Runs [body] against the app on 20 December 2026, showing the demo budget
 /// or, without [seed], as a device that never held one. [picked] is the file
 /// the system's dialog hands back when the app asks for a bank statement.
