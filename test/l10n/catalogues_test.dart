@@ -36,8 +36,7 @@ void main() {
               if (!RegExp('\\{$name[,}]').hasMatch(texts[key]! as String))
                 '$language $key: $name',
     ];
-    // Only French elides « de » before a number.
-    expect(forgotten, ['en statsFromTo: fromNumber']);
+    expect(forgotten, []);
   });
 
   test('no text is left in French', () {
@@ -67,6 +66,7 @@ void main() {
         'Net',
         'Note',
         'Notifications',
+        'Options',
         'Orange',
         'Plan',
         'Point (23.60)',

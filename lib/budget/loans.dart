@@ -37,6 +37,12 @@ int? parseRate(String input) {
 int monthlyInterest(int owed, int rate) =>
     (owed * rate / (1000 * 100 * 12)).round();
 
+/// Whether [t], a line of a loan, pays it back: money in that is neither its
+/// opening, a correction, nor a reduction of its charges.
+bool isLoanPayment(TransactionRow t) =>
+    t.amount > 0 &&
+    !const {openingPayee, adjustmentPayee, loanOtherPayee}.contains(t.payee);
+
 /// What [loan] is still to be charged up to [today], from its lines in [rows].
 ///
 /// A month is charged once a payment is made in it, on what was owed when the
@@ -78,14 +84,7 @@ List<LoanCharge> loanCharges(
     ];
     final payments = [
       for (final t in inMonth)
-        if (t.amount > 0 &&
-            t.date!.compareTo(dayKey(today)) <= 0 &&
-            !const {
-              openingPayee,
-              adjustmentPayee,
-              loanOtherPayee,
-            }.contains(t.payee))
-          t.date!,
+        if (isLoanPayment(t) && t.date!.compareTo(dayKey(today)) <= 0) t.date!,
     ]..sort();
     if (payments.isEmpty) continue;
     var before = 0;

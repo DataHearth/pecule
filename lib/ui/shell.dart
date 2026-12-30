@@ -36,6 +36,7 @@ import 'labels.dart';
 import 'scheduled/scheduled_screen.dart';
 import 'settings/settings_screen.dart';
 import 'stats/stats_screen.dart';
+import 'stats/stats_view.dart';
 import 'sync/sync_line.dart';
 import 'transactions/transaction_form.dart';
 import 'update.dart';
@@ -372,6 +373,10 @@ class _AppShellState extends ConsumerState<AppShell>
       });
 
   void _go(Destination destination) {
+    // Its own entry leads back to the four questions.
+    if (destination == Destination.reports && _destination == destination) {
+      ref.read(statsViewProvider.notifier).open(null);
+    }
     setState(() {
       if (destination == Destination.review && _destination != destination) {
         _reviewFrom = _destination;
@@ -487,7 +492,8 @@ class _AppShellState extends ConsumerState<AppShell>
         Destination.review || Destination.scheduled => !wide,
         Destination.bank => true,
         Destination.settings => !wide && _section != null,
-        Destination.reports => false,
+        Destination.reports =>
+          ref.watch(statsViewProvider.select((view) => view.question)) != null,
       };
 
   @override

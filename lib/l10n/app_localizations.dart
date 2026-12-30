@@ -2781,23 +2781,11 @@ abstract class AppLocalizations {
   /// **'Un objectif indique combien attribuer chaque mois.'**
   String get budgetNoGoalHint;
 
-  /// No description provided for @budgetHistory.
-  ///
-  /// In fr, this message translates to:
-  /// **'6 derniers mois'**
-  String get budgetHistory;
-
   /// No description provided for @budgetAssigned.
   ///
   /// In fr, this message translates to:
   /// **'Attribué'**
   String get budgetAssigned;
-
-  /// No description provided for @budgetHistoryLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Attribué et dépensé par mois, de {first} à {last}. {note}'**
-  String budgetHistoryLabel(String first, String last, String note);
 
   /// No description provided for @budgetMonthActivity.
   ///
@@ -3824,18 +3812,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L’objectif et la note sont supprimés.'**
   String get budgetRemoveGoal;
-
-  /// No description provided for @budgetHistoryAverage.
-  ///
-  /// In fr, this message translates to:
-  /// **'En moyenne, {spent} dépensés et {assigned} attribués par mois.'**
-  String budgetHistoryAverage(String spent, String assigned);
-
-  /// No description provided for @budgetHistoryNoSpending.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune dépense en six mois — {assigned} mis de côté par mois en moyenne.'**
-  String budgetHistoryNoSpending(String assigned);
 
   /// No description provided for @budgetAssignAmount.
   ///
@@ -8031,119 +8007,17 @@ abstract class AppLocalizations {
   /// **'pecule-sauvegarde-{date}.json'**
   String settingsJsonFile(String date);
 
-  /// No description provided for @statsSimple.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vue simple'**
-  String get statsSimple;
-
-  /// No description provided for @statsAdvanced.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vue avancée'**
-  String get statsAdvanced;
-
-  /// No description provided for @statsDetail.
-  ///
-  /// In fr, this message translates to:
-  /// **'Niveau de détail'**
-  String get statsDetail;
-
   /// No description provided for @statsExport.
   ///
   /// In fr, this message translates to:
   /// **'Exporter en CSV'**
   String get statsExport;
 
-  /// No description provided for @statsExportView.
-  ///
-  /// In fr, this message translates to:
-  /// **'Exporter cette vue en CSV'**
-  String get statsExportView;
-
-  /// No description provided for @statsSections.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rubriques'**
-  String get statsSections;
-
-  /// No description provided for @statsSection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rubrique'**
-  String get statsSection;
-
-  /// No description provided for @statsFilters.
-  ///
-  /// In fr, this message translates to:
-  /// **'Filtres'**
-  String get statsFilters;
-
-  /// No description provided for @statsGroups.
-  ///
-  /// In fr, this message translates to:
-  /// **'Groupes'**
-  String get statsGroups;
-
-  /// No description provided for @statsAllCategoriesShort.
-  ///
-  /// In fr, this message translates to:
-  /// **'Toutes catégories'**
-  String get statsAllCategoriesShort;
-
-  /// No description provided for @statsAllAccountsShort.
-  ///
-  /// In fr, this message translates to:
-  /// **'Tous comptes'**
-  String get statsAllAccountsShort;
-
-  /// No description provided for @statsAllCategories.
-  ///
-  /// In fr, this message translates to:
-  /// **'Toutes les catégories'**
-  String get statsAllCategories;
-
-  /// No description provided for @statsQuarter.
-  ///
-  /// In fr, this message translates to:
-  /// **'3 derniers mois'**
-  String get statsQuarter;
-
   /// No description provided for @statsYear.
   ///
   /// In fr, this message translates to:
   /// **'Cette année'**
   String get statsYear;
-
-  /// No description provided for @statsGroupBy.
-  ///
-  /// In fr, this message translates to:
-  /// **'Regrouper par'**
-  String get statsGroupBy;
-
-  /// No description provided for @statsShowTable.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir en tableau'**
-  String get statsShowTable;
-
-  /// No description provided for @statsShowChart.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir le graphique'**
-  String get statsShowChart;
-
-  /// No description provided for @statsMore.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir le détail'**
-  String get statsMore;
-
-  /// No description provided for @statsHypotheses.
-  ///
-  /// In fr, this message translates to:
-  /// **'Hypothèses'**
-  String get statsHypotheses;
 
   /// No description provided for @statsEstimate.
   ///
@@ -8156,6 +8030,522 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autres'**
   String get statsOthers;
+
+  /// No description provided for @statsAskHold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Allez-vous tenir le mois ?'**
+  String get statsAskHold;
+
+  /// No description provided for @statsAskHeld.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous tenu le mois ?'**
+  String get statsAskHeld;
+
+  /// No description provided for @statsAskBudget.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avez-vous tenu votre budget ?'**
+  String get statsAskBudget;
+
+  /// No description provided for @statsAskUnusual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu’est-ce qui sort de l’ordinaire ?'**
+  String get statsAskUnusual;
+
+  /// No description provided for @statsAskWorth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Est-ce que vous avancez ?'**
+  String get statsAskWorth;
+
+  /// No description provided for @statsHoldYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, avec {amount} de marge au {day}.'**
+  String statsHoldYes(String amount, String day);
+
+  /// No description provided for @statsHoldNo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, il manquerait environ {amount} au {day}.'**
+  String statsHoldNo(String amount, String day);
+
+  /// No description provided for @statsHoldRateYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous dépensez {pace} par jour en ce moment. Vous pouvez aller jusqu’à {most}.'**
+  String statsHoldRateYes(String pace, String most);
+
+  /// No description provided for @statsHoldRateNo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour rester dans le budget : {most} par jour d’ici là, contre {pace} en ce moment.'**
+  String statsHoldRateNo(String most, String pace);
+
+  /// No description provided for @statsHoldOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà dépensé {amount} de plus que ce qui est attribué.'**
+  String statsHoldOver(String amount);
+
+  /// No description provided for @statsNothingAssigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n’est attribué à vos catégories sur cette période.'**
+  String get statsNothingAssigned;
+
+  /// No description provided for @statsNoSpending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune dépense sur cette période.'**
+  String get statsNoSpending;
+
+  /// No description provided for @statsHeldYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, avec {amount} de marge.'**
+  String statsHeldYes(String amount);
+
+  /// No description provided for @statsHeldNo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, vous avez dépensé {amount} de plus que prévu.'**
+  String statsHeldNo(String amount);
+
+  /// No description provided for @statsHeldText.
+  ///
+  /// In fr, this message translates to:
+  /// **'{spent} dépensés pour {assigned} attribués.'**
+  String statsHeldText(String spent, String assigned);
+
+  /// No description provided for @statsHeldTextSoFar.
+  ///
+  /// In fr, this message translates to:
+  /// **'{spent} dépensés à ce jour pour {assigned} attribués.'**
+  String statsHeldTextSoFar(String spent, String assigned);
+
+  /// No description provided for @statsWhatIfDaily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Et si vous dépensiez, par jour'**
+  String get statsWhatIfDaily;
+
+  /// No description provided for @statsWatchTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories à surveiller'**
+  String get statsWatchTitle;
+
+  /// No description provided for @statsWatchNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune ne risque de dépasser d’ici la fin du mois.'**
+  String get statsWatchNone;
+
+  /// No description provided for @statsOverTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories dépassées'**
+  String get statsOverTitle;
+
+  /// No description provided for @statsOverNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune n’a dépassé ce qu’elle avait.'**
+  String get statsOverNone;
+
+  /// No description provided for @statsRunsOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide le {day}'**
+  String statsRunsOut(String day);
+
+  /// No description provided for @statsLeftShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {amount}'**
+  String statsLeftShort(String amount);
+
+  /// No description provided for @statsTooMuch.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de trop'**
+  String statsTooMuch(String amount);
+
+  /// No description provided for @statsMonthsOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'{months, plural, one{{months} mois} other{{months} mois}} sur {count}'**
+  String statsMonthsOver(int months, int count);
+
+  /// No description provided for @statsByMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois par mois'**
+  String get statsByMonth;
+
+  /// No description provided for @statsAssignedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attribué'**
+  String get statsAssignedTitle;
+
+  /// No description provided for @statsLeftOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marge'**
+  String get statsLeftOver;
+
+  /// No description provided for @statsMonthAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'{month} : {spent} dépensés pour {assigned} attribués'**
+  String statsMonthAria(String month, String spent, String assigned);
+
+  /// No description provided for @statsHalfIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : plus de la moitié.'**
+  String statsHalfIn(String name);
+
+  /// No description provided for @statsTopIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} en tête, avec {share}.'**
+  String statsTopIn(String name, String share);
+
+  /// No description provided for @statsSpentTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} dépensés en tout.'**
+  String statsSpentTotal(String amount);
+
+  /// No description provided for @statsSpentPerMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} dépensés, soit {average} par mois en moyenne.'**
+  String statsSpentPerMonth(String amount, String average);
+
+  /// No description provided for @statsCascadeLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il vous reste {left} sur {income}.'**
+  String statsCascadeLeft(String left, String income);
+
+  /// No description provided for @statsCascadeWasLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il vous est resté {left} sur {income}.'**
+  String statsCascadeWasLeft(String left, String income);
+
+  /// No description provided for @statsCascadeOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez dépensé {amount} de plus que reçu.'**
+  String statsCascadeOver(String amount);
+
+  /// No description provided for @statsCascadeText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque barre part de là où la précédente s’arrête. Ouvrez une ligne pour voir ce qu’elle contient.'**
+  String get statsCascadeText;
+
+  /// No description provided for @statsFromAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé avec {account} uniquement.'**
+  String statsFromAccount(String account);
+
+  /// No description provided for @statsReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get statsReceived;
+
+  /// No description provided for @statsRemains.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste'**
+  String get statsRemains;
+
+  /// No description provided for @statsMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manque'**
+  String get statsMissing;
+
+  /// No description provided for @statsUsualMark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le trait marque ce que vous dépensez d’habitude.'**
+  String get statsUsualMark;
+
+  /// No description provided for @statsUsualMarkSoFar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le trait marque ce que vous dépensez d’habitude à la même date.'**
+  String get statsUsualMarkSoFar;
+
+  /// No description provided for @statsWho.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez qui'**
+  String get statsWho;
+
+  /// No description provided for @statsRecurring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui revient tout seul'**
+  String get statsRecurring;
+
+  /// No description provided for @statsAllCharges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les {count} échéances'**
+  String statsAllCharges(int count);
+
+  /// No description provided for @statsAllTrends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les {count} catégories'**
+  String statsAllTrends(int count);
+
+  /// No description provided for @statsLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire'**
+  String get statsLess;
+
+  /// No description provided for @statsUnusualMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : {amount} de plus que d’habitude.'**
+  String statsUnusualMore(String name, String amount);
+
+  /// No description provided for @statsUnusualLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : {amount} de moins que d’habitude.'**
+  String statsUnusualLess(String name, String amount);
+
+  /// No description provided for @statsUnusualBase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comparé {months, plural, =1{au mois précédent} other{aux {months} mois précédents}}.'**
+  String statsUnusualBase(int months);
+
+  /// No description provided for @statsUnusualBaseSoFar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comparé {months, plural, =1{au mois précédent} other{aux {months} mois précédents}}, à la même date.'**
+  String statsUnusualBaseSoFar(int months);
+
+  /// No description provided for @statsUnusualLeast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les écarts de moins de {amount} sont laissés de côté.'**
+  String statsUnusualLeast(String amount);
+
+  /// No description provided for @statsMoreThanUsual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus que d’habitude'**
+  String get statsMoreThanUsual;
+
+  /// No description provided for @statsLessThanUsual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins que d’habitude'**
+  String get statsLessThanUsual;
+
+  /// No description provided for @statsTrend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie par catégorie'**
+  String get statsTrend;
+
+  /// No description provided for @statsTrendMean.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne {months, plural, =1{du mois précédent} other{des {months} mois précédents}}.'**
+  String statsTrendMean(int months);
+
+  /// No description provided for @statsTrendPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total de la période et moyenne par mois.'**
+  String get statsTrendPeriod;
+
+  /// No description provided for @statsStopsAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'{month} s’arrête au {day}.'**
+  String statsStopsAt(String month, String day);
+
+  /// No description provided for @statsTrendColumn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évolution'**
+  String get statsTrendColumn;
+
+  /// No description provided for @statsWorthUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, {amount} de mieux qu’en {month}.'**
+  String statsWorthUp(String amount, String month);
+
+  /// No description provided for @statsWorthDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, {amount} de moins qu’en {month}.'**
+  String statsWorthDown(String amount, String month);
+
+  /// No description provided for @statsWorthFlat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous en êtes au même point qu’en {month}.'**
+  String statsWorthFlat(String month);
+
+  /// No description provided for @statsWorthStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes à {amount}.'**
+  String statsWorthStart(String amount);
+
+  /// No description provided for @statsWorthHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évolution du patrimoine net'**
+  String get statsWorthHistory;
+
+  /// No description provided for @statsYouHave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que vous avez'**
+  String get statsYouHave;
+
+  /// No description provided for @statsYouOwe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que vous devez'**
+  String get statsYouOwe;
+
+  /// No description provided for @statsRepaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé à {share}'**
+  String statsRepaid(String share);
+
+  /// No description provided for @statsGoalLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {left}'**
+  String statsGoalLeft(String left);
+
+  /// No description provided for @statsGoalLeftDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste {left}, prévu pour {month}'**
+  String statsGoalLeftDue(String left, String month);
+
+  /// No description provided for @statsWithoutIncome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourriez tenir {days, plural, one{{days} jour} other{{days} jours}} sans revenu.'**
+  String statsWithoutIncome(int days);
+
+  /// No description provided for @statsWithoutIncomeText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qu’il y a sur vos comptes, au rythme de dépense des trois derniers mois.'**
+  String get statsWithoutIncomeText;
+
+  /// No description provided for @statsLastMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} derniers mois'**
+  String statsLastMonths(int count);
+
+  /// No description provided for @statsAllTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis le début'**
+  String get statsAllTime;
+
+  /// No description provided for @statsCustom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir les mois…'**
+  String get statsCustom;
+
+  /// No description provided for @statsPickRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir les mois'**
+  String get statsPickRange;
+
+  /// No description provided for @statsPickFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le premier mois, puis le dernier.'**
+  String get statsPickFirst;
+
+  /// No description provided for @statsPickLast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le dernier mois, ou gardez {month} seul.'**
+  String statsPickLast(String month);
+
+  /// No description provided for @statsPreviousPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période précédente'**
+  String get statsPreviousPeriod;
+
+  /// No description provided for @statsNextPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période suivante'**
+  String get statsNextPeriod;
+
+  /// No description provided for @statsPreviousYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année précédente'**
+  String get statsPreviousYear;
+
+  /// No description provided for @statsNextYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année suivante'**
+  String get statsNextYear;
+
+  /// No description provided for @statsShowPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher {period}'**
+  String statsShowPeriod(String period);
+
+  /// No description provided for @statsOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options'**
+  String get statsOptions;
+
+  /// No description provided for @statsAsTables.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir en tableaux'**
+  String get statsAsTables;
+
+  /// No description provided for @statsAsCharts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir en graphiques'**
+  String get statsAsCharts;
 
   /// No description provided for @statsTotal.
   ///
@@ -8181,47 +8571,11 @@ abstract class AppLocalizations {
   /// **'Revenus'**
   String get statsIncome;
 
-  /// No description provided for @statsKept.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mis de côté'**
-  String get statsKept;
-
   /// No description provided for @statsWhere.
   ///
   /// In fr, this message translates to:
   /// **'Où part l’argent ?'**
   String get statsWhere;
-
-  /// No description provided for @statsPace.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rythme du mois'**
-  String get statsPace;
-
-  /// No description provided for @statsHeld.
-  ///
-  /// In fr, this message translates to:
-  /// **'Budget tenu ?'**
-  String get statsHeld;
-
-  /// No description provided for @statsHabits.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos habitudes'**
-  String get statsHabits;
-
-  /// No description provided for @statsFixedCharges.
-  ///
-  /// In fr, this message translates to:
-  /// **'Charges fixes et abonnements'**
-  String get statsFixedCharges;
-
-  /// No description provided for @statsBuffer.
-  ///
-  /// In fr, this message translates to:
-  /// **'Matelas'**
-  String get statsBuffer;
 
   /// No description provided for @statsWorth.
   ///
@@ -8229,101 +8583,11 @@ abstract class AppLocalizations {
   /// **'Patrimoine'**
   String get statsWorth;
 
-  /// No description provided for @statsTopPayeesNow.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos cinq premiers tiers ce mois-ci'**
-  String get statsTopPayeesNow;
-
-  /// No description provided for @statsNowSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous avez dépensé {spent} sur {income} de revenus.'**
-  String statsNowSay(String spent, String income);
-
-  /// No description provided for @statsNoComparison.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rien à comparer en {month}'**
-  String statsNoComparison(String month);
-
-  /// No description provided for @statsKeptShare.
-  ///
-  /// In fr, this message translates to:
-  /// **'{share} de vos revenus, à ce jour'**
-  String statsKeptShare(String share);
-
-  /// No description provided for @statsTopShare.
-  ///
-  /// In fr, this message translates to:
-  /// **'{name} est votre premier poste : {share} de vos dépenses.'**
-  String statsTopShare(String name, String share);
-
-  /// No description provided for @statsPaceAria.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dépenses cumulées jour par jour : {now} au {day}, contre {before} en {month} à la même date'**
-  String statsPaceAria(String day, String now, String before, String month);
-
-  /// No description provided for @statsPaceAlone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Au {day}, vous avez dépensé {amount}. Le mois dernier servira de repère dès qu’il aura des dépenses.'**
-  String statsPaceAlone(String day, String amount);
-
-  /// No description provided for @statsTodayMark.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aujourd’hui : {amount}'**
-  String statsTodayMark(String amount);
-
   /// No description provided for @statsAtDay.
   ///
   /// In fr, this message translates to:
   /// **'Au {day}'**
   String statsAtDay(String day);
-
-  /// No description provided for @statsThisMonthLower.
-  ///
-  /// In fr, this message translates to:
-  /// **'ce mois-ci'**
-  String get statsThisMonthLower;
-
-  /// No description provided for @statsSpentOf.
-  ///
-  /// In fr, this message translates to:
-  /// **'{spent} sur {assigned}'**
-  String statsSpentOf(String spent, String assigned);
-
-  /// No description provided for @statsOverBy.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dépassement de {amount} ({names})'**
-  String statsOverBy(String amount, String names);
-
-  /// No description provided for @statsWeekSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le {weekday} est votre jour le plus dépensier : {amount} en moyenne, hors charges fixes.'**
-  String statsWeekSay(String weekday, String amount);
-
-  /// No description provided for @statsNoWeek.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pas encore de dépenses au quotidien à comparer.'**
-  String get statsNoWeek;
-
-  /// No description provided for @statsWeekdayAria.
-  ///
-  /// In fr, this message translates to:
-  /// **'{weekday} : {amount} en moyenne'**
-  String statsWeekdayAria(String weekday, String amount);
-
-  /// No description provided for @statsOnAverage.
-  ///
-  /// In fr, this message translates to:
-  /// **'en moyenne'**
-  String get statsOnAverage;
 
   /// No description provided for @statsFixedSay.
   ///
@@ -8337,23 +8601,11 @@ abstract class AppLocalizations {
   /// **'Aucune opération récurrente planifiée.'**
   String get statsNoFixed;
 
-  /// No description provided for @statsDays.
-  ///
-  /// In fr, this message translates to:
-  /// **'{days, plural, one{{days} jour} other{{days} jours}}'**
-  String statsDays(int days);
-
   /// No description provided for @statsNoBuffer.
   ///
   /// In fr, this message translates to:
   /// **'Pas encore assez de dépenses pour mesurer votre avance.'**
   String get statsNoBuffer;
-
-  /// No description provided for @statsSparkAria.
-  ///
-  /// In fr, this message translates to:
-  /// **'Évolution sur {months, plural, =1{un mois} other{{months} mois}}, de {from} à {to}'**
-  String statsSparkAria(int months, String from, String to);
 
   /// No description provided for @statsNoGoals.
   ///
@@ -8361,59 +8613,11 @@ abstract class AppLocalizations {
   /// **'Aucun objectif d’épargne en cours.'**
   String get statsNoGoals;
 
-  /// No description provided for @statsReachedIn.
-  ///
-  /// In fr, this message translates to:
-  /// **'Au rythme actuel : atteint en {month}'**
-  String statsReachedIn(String month);
-
-  /// No description provided for @statsReached.
-  ///
-  /// In fr, this message translates to:
-  /// **'Objectif atteint'**
-  String get statsReached;
-
-  /// No description provided for @statsNoRate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rien de versé ces trois derniers mois'**
-  String get statsNoRate;
-
-  /// No description provided for @statsLateBy.
-  ///
-  /// In fr, this message translates to:
-  /// **'{months, plural, one{{months} mois} other{{months} mois}} après l’échéance ({due})'**
-  String statsLateBy(int months, String due);
-
-  /// No description provided for @statsBreakdown.
-  ///
-  /// In fr, this message translates to:
-  /// **'Répartition'**
-  String get statsBreakdown;
-
-  /// No description provided for @statsChanged.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce qui a changé'**
-  String get statsChanged;
-
-  /// No description provided for @statsShare.
-  ///
-  /// In fr, this message translates to:
-  /// **'Part'**
-  String get statsShare;
-
   /// No description provided for @statsMonth.
   ///
   /// In fr, this message translates to:
   /// **'Mois'**
   String get statsMonth;
-
-  /// No description provided for @statsVersusAverage.
-  ///
-  /// In fr, this message translates to:
-  /// **'/ moyenne'**
-  String get statsVersusAverage;
 
   /// No description provided for @statsSpentLower.
   ///
@@ -8421,51 +8625,10 @@ abstract class AppLocalizations {
   /// **'dépensés'**
   String get statsSpentLower;
 
-  /// No description provided for @statsBreakdownSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'{total} dépensés · {period}. {top} en tête avec {share}.'**
-  String statsBreakdownSay(
-    String total,
-    String period,
-    String top,
-    String share,
-  );
-
-  /// No description provided for @statsCloseFilter.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fermer le filtre'**
-  String get statsCloseFilter;
-
-  /// No description provided for @statsNoMatch.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune dépense ne correspond à ces filtres.'**
-  String get statsNoMatch;
-
-  /// No description provided for @statsMonthsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, select, 1{Ce mois-ci} 2{Deux derniers mois} 3{Trois derniers mois} 6{Six derniers mois} other{{count} derniers mois}}'**
-  String statsMonthsTitle(String count);
-
-  /// No description provided for @statsAverage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Moyenne {amount}'**
-  String statsAverage(String amount);
-
-  /// No description provided for @statsChangedSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'{name} est le poste qui s’écarte le plus de vos habitudes.'**
-  String statsChangedSay(String name);
-
   /// No description provided for @statsNothingChanged.
   ///
   /// In fr, this message translates to:
-  /// **'Rien ne s’écarte nettement de vos habitudes ce mois-ci.'**
+  /// **'Rien ne s’écarte nettement de vos habitudes.'**
   String get statsNothingChanged;
 
   /// No description provided for @statsNoHistory.
@@ -8473,18 +8636,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pas encore de mois précédent pour comparer.'**
   String get statsNoHistory;
-
-  /// No description provided for @statsUp.
-  ///
-  /// In fr, this message translates to:
-  /// **'En hausse'**
-  String get statsUp;
-
-  /// No description provided for @statsDown.
-  ///
-  /// In fr, this message translates to:
-  /// **'En baisse'**
-  String get statsDown;
 
   /// No description provided for @statsUsual.
   ///
@@ -8516,30 +8667,6 @@ abstract class AppLocalizations {
   /// **'Aucun compte n’a encore de solde.'**
   String get statsNoWorth;
 
-  /// No description provided for @statsIncomeSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Sur la période, vous avez gardé {share} de vos revenus.'**
-  String statsIncomeSay(String share);
-
-  /// No description provided for @statsSaved.
-  ///
-  /// In fr, this message translates to:
-  /// **'Épargné'**
-  String get statsSaved;
-
-  /// No description provided for @statsSavingRate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Taux d’épargne'**
-  String get statsSavingRate;
-
-  /// No description provided for @statsOfIncome.
-  ///
-  /// In fr, this message translates to:
-  /// **'des revenus'**
-  String get statsOfIncome;
-
   /// No description provided for @statsPerMonth.
   ///
   /// In fr, this message translates to:
@@ -8564,12 +8691,6 @@ abstract class AppLocalizations {
   /// **'dépenses'**
   String get statsExpensesLower;
 
-  /// No description provided for @statsSavedLower.
-  ///
-  /// In fr, this message translates to:
-  /// **'épargné ({share})'**
-  String statsSavedLower(String share);
-
   /// No description provided for @statsIncomeAria.
   ///
   /// In fr, this message translates to:
@@ -8581,47 +8702,11 @@ abstract class AppLocalizations {
     String saved,
   );
 
-  /// No description provided for @statsWorthTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Actifs, dettes et patrimoine net'**
-  String get statsWorthTitle;
-
   /// No description provided for @statsNet.
   ///
   /// In fr, this message translates to:
   /// **'Net'**
   String get statsNet;
-
-  /// No description provided for @statsWorthAdvancedSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Patrimoine net : {net}, soit {change} depuis {month}.'**
-  String statsWorthAdvancedSay(String net, String change, String month);
-
-  /// No description provided for @statsWorthAria.
-  ///
-  /// In fr, this message translates to:
-  /// **'{month} : actifs {assets}, dettes {debts}, patrimoine net {net}'**
-  String statsWorthAria(String month, String assets, String debts, String net);
-
-  /// No description provided for @statsAccountShares.
-  ///
-  /// In fr, this message translates to:
-  /// **'Part de chaque compte'**
-  String get statsAccountShares;
-
-  /// No description provided for @statsAccountsSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Actifs : {assets}. Dettes : {debts}.'**
-  String statsAccountsSay(String assets, String debts);
-
-  /// No description provided for @statsEndOfMonth.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fin de mois'**
-  String get statsEndOfMonth;
 
   /// No description provided for @statsRange.
   ///
@@ -8640,12 +8725,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'attendu'**
   String get statsExpectedLower;
-
-  /// No description provided for @statsSpentSingular.
-  ///
-  /// In fr, this message translates to:
-  /// **'dépensé'**
-  String get statsSpentSingular;
 
   /// No description provided for @statsAssigned.
   ///
@@ -8671,12 +8750,6 @@ abstract class AppLocalizations {
   /// **'{low} à {high}'**
   String statsBetween(String low, String high);
 
-  /// No description provided for @statsAtRisk.
-  ///
-  /// In fr, this message translates to:
-  /// **'Catégories qui risquent de dépasser'**
-  String get statsAtRisk;
-
   /// No description provided for @statsAlreadyOver.
   ///
   /// In fr, this message translates to:
@@ -8688,36 +8761,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'À surveiller'**
   String get statsWatch;
-
-  /// No description provided for @statsRunsOutOn.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le {day}'**
-  String statsRunsOutOn(int day);
-
-  /// No description provided for @statsLeftAt.
-  ///
-  /// In fr, this message translates to:
-  /// **'Reste {left}, à {perDay} par jour'**
-  String statsLeftAt(String left, String perDay);
-
-  /// No description provided for @statsDailySpending.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dépenses variables par jour'**
-  String get statsDailySpending;
-
-  /// No description provided for @statsDailySpendingLower.
-  ///
-  /// In fr, this message translates to:
-  /// **'dépenses variables par jour'**
-  String get statsDailySpendingLower;
-
-  /// No description provided for @statsEndNote.
-  ///
-  /// In fr, this message translates to:
-  /// **'Charges fixes déjà payées : {fixed}. Fourchette : ± 20 % sur les jours restants.'**
-  String statsEndNote(String fixed);
 
   /// No description provided for @statsDay.
   ///
@@ -8773,12 +8816,6 @@ abstract class AppLocalizations {
   /// **'seuil d’alerte'**
   String get statsAlertLower;
 
-  /// No description provided for @statsLowPoint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Point bas'**
-  String get statsLowPoint;
-
   /// No description provided for @statsLowPointLower.
   ///
   /// In fr, this message translates to:
@@ -8833,18 +8870,6 @@ abstract class AppLocalizations {
   /// **'Mouvement'**
   String get statsMovement;
 
-  /// No description provided for @statsGoalsDateSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Date d’arrivée de chaque objectif au versement mensuel actuel.'**
-  String get statsGoalsDateSay;
-
-  /// No description provided for @statsGoalsStatus.
-  ///
-  /// In fr, this message translates to:
-  /// **'{late, plural, =0{Tous vos objectifs sont dans les temps} one{{late} objectif arriverait après son échéance} other{{late} objectifs arriveraient après leur échéance}}'**
-  String statsGoalsStatus(int late);
-
   /// No description provided for @statsGoalReached.
   ///
   /// In fr, this message translates to:
@@ -8863,30 +8888,6 @@ abstract class AppLocalizations {
   /// **'{months, plural, one{{months} mois} other{{months} mois}} après l’échéance'**
   String statsMonthsLate(int months);
 
-  /// No description provided for @statsOnTime.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dans les temps'**
-  String get statsOnTime;
-
-  /// No description provided for @statsWhatIf.
-  ///
-  /// In fr, this message translates to:
-  /// **'Et si j’ajoutais, par mois et par objectif ?'**
-  String get statsWhatIf;
-
-  /// No description provided for @statsWhatIfLower.
-  ///
-  /// In fr, this message translates to:
-  /// **'versement supplémentaire'**
-  String get statsWhatIfLower;
-
-  /// No description provided for @statsRateNote.
-  ///
-  /// In fr, this message translates to:
-  /// **'Versement actuel : moyenne des trois derniers mois.'**
-  String get statsRateNote;
-
   /// No description provided for @statsReachedOn.
   ///
   /// In fr, this message translates to:
@@ -8898,24 +8899,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Reste'**
   String get statsLeft;
-
-  /// No description provided for @statsBufferAhead.
-  ///
-  /// In fr, this message translates to:
-  /// **'Matelas dans six mois'**
-  String get statsBufferAhead;
-
-  /// No description provided for @statsBufferAheadSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Contre {days} aujourd’hui, si vous continuez à épargner au même rythme.'**
-  String statsBufferAheadSay(String days);
-
-  /// No description provided for @statsBufferAria.
-  ///
-  /// In fr, this message translates to:
-  /// **'Matelas : {now} aujourd’hui, {later} estimés dans six mois'**
-  String statsBufferAria(String now, String later);
 
   /// No description provided for @statsNetSaving.
   ///
@@ -8974,7 +8957,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsWorthNote.
   ///
   /// In fr, this message translates to:
-  /// **'Épargne nette : moyenne des derniers mois. Fourchette : ± 30 %.'**
+  /// **'Épargne nette : moyenne des derniers mois. Fourchette : ± 30 %.'**
   String get statsWorthNote;
 
   /// No description provided for @statsHeat.
@@ -8989,35 +8972,11 @@ abstract class AppLocalizations {
   /// **'Jour le plus chargé : le {day} ({amount}). {empty, plural, one{{empty} jour} other{{empty} jours}} sans dépense.'**
   String statsHeatSay(String day, String amount, int empty);
 
-  /// No description provided for @statsHeatEmpty.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune dépense ce mois-ci pour l’instant.'**
-  String get statsHeatEmpty;
-
-  /// No description provided for @statsByWeekday.
-  ///
-  /// In fr, this message translates to:
-  /// **'Selon le jour de la semaine'**
-  String get statsByWeekday;
-
   /// No description provided for @statsAverageColumn.
   ///
   /// In fr, this message translates to:
   /// **'Moyenne'**
   String get statsAverageColumn;
-
-  /// No description provided for @statsPayeesTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos premiers tiers'**
-  String get statsPayeesTitle;
-
-  /// No description provided for @statsPayeesSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'Sur six mois : nombre d’opérations, total et panier moyen.'**
-  String get statsPayeesSay;
 
   /// No description provided for @statsCount.
   ///
@@ -9031,84 +8990,6 @@ abstract class AppLocalizations {
   /// **'Panier moyen'**
   String get statsBasket;
 
-  /// No description provided for @statsNoPayees.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune dépense sur six mois.'**
-  String get statsNoPayees;
-
-  /// Two months; fromNumber is the first one’s, 1 to 12, for the languages that elide before it
-  ///
-  /// In fr, this message translates to:
-  /// **'{fromNumber, select, 4{D’} 8{D’} 10{D’} other{De }}{from} à {to}'**
-  String statsFromTo(String fromNumber, String from, String to);
-
-  /// No description provided for @statsSinceJanuary.
-  ///
-  /// In fr, this message translates to:
-  /// **'Depuis janvier'**
-  String get statsSinceJanuary;
-
-  /// No description provided for @statsDataSince.
-  ///
-  /// In fr, this message translates to:
-  /// **'Données depuis {month}'**
-  String statsDataSince(String month);
-
-  /// No description provided for @statsSpentLess.
-  ///
-  /// In fr, this message translates to:
-  /// **'{share} de moins qu’au {day}'**
-  String statsSpentLess(String share, String day);
-
-  /// No description provided for @statsSpentMore.
-  ///
-  /// In fr, this message translates to:
-  /// **'{share} de plus qu’au {day}'**
-  String statsSpentMore(String share, String day);
-
-  /// No description provided for @statsIncomeSame.
-  ///
-  /// In fr, this message translates to:
-  /// **'Comme en {month}'**
-  String statsIncomeSame(String month);
-
-  /// No description provided for @statsIncomeMore.
-  ///
-  /// In fr, this message translates to:
-  /// **'{amount} de plus qu’en {month}'**
-  String statsIncomeMore(String amount, String month);
-
-  /// No description provided for @statsIncomeLess.
-  ///
-  /// In fr, this message translates to:
-  /// **'{amount} de moins qu’en {month}'**
-  String statsIncomeLess(String amount, String month);
-
-  /// No description provided for @statsPaceLess.
-  ///
-  /// In fr, this message translates to:
-  /// **'Au {day}, vous avez dépensé {amount} de moins qu’en {month} à la même date.'**
-  String statsPaceLess(String day, String amount, String month);
-
-  /// No description provided for @statsPaceMore.
-  ///
-  /// In fr, this message translates to:
-  /// **'Au {day}, vous avez dépensé {amount} de plus qu’en {month} à la même date.'**
-  String statsPaceMore(String day, String amount, String month);
-
-  /// No description provided for @statsHeldAll.
-  ///
-  /// In fr, this message translates to:
-  /// **'Toutes vos catégories sont dans les clous.'**
-  String get statsHeldAll;
-
-  /// No description provided for @statsHeldSome.
-  ///
-  /// In fr, this message translates to:
-  /// **'{held, plural, one{{held} catégorie} other{{held} catégories}} sur {count} dans les clous.'**
-  String statsHeldSome(int held, int count);
-
   /// No description provided for @statsChargeLine.
   ///
   /// In fr, this message translates to:
@@ -9121,35 +9002,11 @@ abstract class AppLocalizations {
   /// **'{cadence} · prochaine échéance le {date} · soit {amount} par mois'**
   String statsChargeLinePerMonth(String cadence, String date, String amount);
 
-  /// No description provided for @statsBufferNow.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous avez {days} de dépenses d’avance.'**
-  String statsBufferNow(String days);
-
-  /// No description provided for @statsBufferMore.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous avez {days} de dépenses d’avance, {gap} de plus qu’en {month}.'**
-  String statsBufferMore(String days, int gap, String month);
-
-  /// No description provided for @statsBufferLess.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous avez {days} de dépenses d’avance, {gap} de moins qu’en {month}.'**
-  String statsBufferLess(String days, int gap, String month);
-
   /// No description provided for @statsWorthSay.
   ///
   /// In fr, this message translates to:
   /// **'Ce que vous possédez, moins ce que vous devez.'**
   String get statsWorthSay;
-
-  /// No description provided for @statsWorthSayChange.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce que vous possédez, moins ce que vous devez : {change} en {months, plural, =1{un mois} other{{months} mois}}.'**
-  String statsWorthSayChange(String change, int months);
 
   /// No description provided for @statsGoalsOnTime.
   ///
@@ -9163,53 +9020,23 @@ abstract class AppLocalizations {
   /// **'{late, plural, one{{late} objectif sur {count} arriverait} other{{late} objectifs sur {count} arriveraient}} après leur échéance au rythme actuel.'**
   String statsGoalsLate(int late, int count);
 
-  /// No description provided for @statsTabSpendingText.
+  /// No description provided for @statsFileAll.
   ///
   /// In fr, this message translates to:
-  /// **'Répartition, évolution, écarts'**
-  String get statsTabSpendingText;
+  /// **'ensemble'**
+  String get statsFileAll;
 
-  /// No description provided for @statsTabIncomeTitle.
+  /// No description provided for @statsFileMonth.
   ///
   /// In fr, this message translates to:
-  /// **'Revenus et épargne'**
-  String get statsTabIncomeTitle;
+  /// **'mois'**
+  String get statsFileMonth;
 
-  /// No description provided for @statsTabIncomeText.
+  /// No description provided for @statsFileUnusual.
   ///
   /// In fr, this message translates to:
-  /// **'Ce qu’il vous reste'**
-  String get statsTabIncomeText;
-
-  /// No description provided for @statsTabWorthText.
-  ///
-  /// In fr, this message translates to:
-  /// **'Actifs, dettes, comptes'**
-  String get statsTabWorthText;
-
-  /// No description provided for @statsTabForecasts.
-  ///
-  /// In fr, this message translates to:
-  /// **'Projections'**
-  String get statsTabForecasts;
-
-  /// No description provided for @statsTabForecastsText.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fin de mois, trésorerie, objectifs'**
-  String get statsTabForecastsText;
-
-  /// No description provided for @statsTabHabits.
-  ///
-  /// In fr, this message translates to:
-  /// **'Habitudes'**
-  String get statsTabHabits;
-
-  /// No description provided for @statsTabHabitsText.
-  ///
-  /// In fr, this message translates to:
-  /// **'Jours, semaine, tiers'**
-  String get statsTabHabitsText;
+  /// **'ecarts'**
+  String get statsFileUnusual;
 
   /// In a file name: no space nor accent
   ///
@@ -9220,80 +9047,14 @@ abstract class AppLocalizations {
   /// In a file name: no space nor accent
   ///
   /// In fr, this message translates to:
-  /// **'revenus'**
-  String get statsFileIncome;
-
-  /// In a file name: no space nor accent
-  ///
-  /// In fr, this message translates to:
   /// **'patrimoine'**
   String get statsFileWorth;
-
-  /// In a file name: no space nor accent
-  ///
-  /// In fr, this message translates to:
-  /// **'projections'**
-  String get statsFileForecasts;
-
-  /// In a file name: no space nor accent
-  ///
-  /// In fr, this message translates to:
-  /// **'habitudes'**
-  String get statsFileHabits;
 
   /// No description provided for @statsInProgress.
   ///
   /// In fr, this message translates to:
   /// **'{month} · en cours'**
   String statsInProgress(String month);
-
-  /// No description provided for @statsEstimated.
-  ///
-  /// In fr, this message translates to:
-  /// **'{label} · estimation'**
-  String statsEstimated(String label);
-
-  /// No description provided for @statsAverageSay.
-  ///
-  /// In fr, this message translates to:
-  /// **'En moyenne {amount} par mois. {month} est en cours.'**
-  String statsAverageSay(String amount, String month);
-
-  /// No description provided for @statsChangedMore.
-  ///
-  /// In fr, this message translates to:
-  /// **'{amount} de plus que d’habitude à cette date ({usual})'**
-  String statsChangedMore(String amount, String usual);
-
-  /// No description provided for @statsChangedLess.
-  ///
-  /// In fr, this message translates to:
-  /// **'{amount} de moins que d’habitude à cette date ({usual})'**
-  String statsChangedLess(String amount, String usual);
-
-  /// No description provided for @statsShareOfAssets.
-  ///
-  /// In fr, this message translates to:
-  /// **'{type} · part des actifs'**
-  String statsShareOfAssets(String type);
-
-  /// No description provided for @statsShareOfDebts.
-  ///
-  /// In fr, this message translates to:
-  /// **'{type} · part des dettes'**
-  String statsShareOfDebts(String type);
-
-  /// No description provided for @statsEndMore.
-  ///
-  /// In fr, this message translates to:
-  /// **'Au rythme actuel, vous finirez le mois à {expected} (entre {low} et {high}), soit {amount} de plus que ce qui est attribué.'**
-  String statsEndMore(String expected, String low, String high, String amount);
-
-  /// No description provided for @statsEndLess.
-  ///
-  /// In fr, this message translates to:
-  /// **'Au rythme actuel, vous finirez le mois à {expected} (entre {low} et {high}), soit {amount} de moins que ce qui est attribué.'**
-  String statsEndLess(String expected, String low, String high, String amount);
 
   /// No description provided for @statsCashNote.
   ///
@@ -9306,42 +9067,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'aucune'**
   String get statsCashNone;
-
-  /// No description provided for @statsGoalLine.
-  ///
-  /// In fr, this message translates to:
-  /// **'Reste {left}, à {rate} par mois'**
-  String statsGoalLine(String left, String rate);
-
-  /// No description provided for @statsGoalLineDue.
-  ///
-  /// In fr, this message translates to:
-  /// **'Reste {left}, à {rate} par mois · échéance : {due}'**
-  String statsGoalLineDue(String left, String rate, String due);
-
-  /// No description provided for @statsWithExtra.
-  ///
-  /// In fr, this message translates to:
-  /// **'Avec {extra} de plus : {when}'**
-  String statsWithExtra(String extra, String when);
-
-  /// No description provided for @statsWithExtraSooner.
-  ///
-  /// In fr, this message translates to:
-  /// **'Avec {extra} de plus : {when}, {months, plural, one{{months} mois} other{{months} mois}} plus tôt'**
-  String statsWithExtraSooner(String extra, String when, int months);
-
-  /// No description provided for @statsNotSoon.
-  ///
-  /// In fr, this message translates to:
-  /// **'pas avant longtemps'**
-  String get statsNotSoon;
-
-  /// The pace is the signed figure, the days its size
-  ///
-  /// In fr, this message translates to:
-  /// **'Rythme récent : {pace} {days, plural, one{jour} other{jours}} par mois, ajusté selon l’épargne nette.'**
-  String statsBufferNote(String pace, num days);
 
   /// No description provided for @statsWorthAheadSay.
   ///
@@ -11885,6 +11610,738 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une fois par jour, Pécule demande à GitHub quelle est la dernière version. Rien de votre budget n’est envoyé.'**
   String get updateAutoDesc;
+
+  /// No description provided for @loanOwed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste à rembourser'**
+  String get loanOwed;
+
+  /// No description provided for @loanStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au départ'**
+  String get loanStart;
+
+  /// No description provided for @loanPaidBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà remboursé'**
+  String get loanPaidBack;
+
+  /// No description provided for @loanLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore {count, plural, one{{count} mensualité} other{{count} mensualités}} : fini en {end}.'**
+  String loanLeft(int count, String end);
+
+  /// No description provided for @loanOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt remboursé.'**
+  String get loanOver;
+
+  /// No description provided for @loanSquares.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un carré, une mensualité. {count, plural, =0{Aucune payée pour l’instant.} one{{count} payée, soit {share} de la dette de départ.} other{{count} payées, soit {share} de la dette de départ.}}'**
+  String loanSquares(int count, String share);
+
+  /// No description provided for @loanNoPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de mensualité.'**
+  String get loanNoPayment;
+
+  /// No description provided for @loanNoPaymentText.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date de fin s’affichera dès la première, ou dès que vous la planifierez.'**
+  String get loanNoPaymentText;
+
+  /// No description provided for @loanIrregular.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des versements trop espacés pour prévoir la fin.'**
+  String get loanIrregular;
+
+  /// No description provided for @loanIrregularText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Planifiez la mensualité pour voir la date de fin.'**
+  String get loanIrregularText;
+
+  /// No description provided for @loanEndless.
+  ///
+  /// In fr, this message translates to:
+  /// **'À ce rythme, la dette ne baisse pas.'**
+  String get loanEndless;
+
+  /// No description provided for @loanEndlessText.
+  ///
+  /// In fr, this message translates to:
+  /// **'{payment} par mois ne couvrent que les intérêts et les frais.'**
+  String loanEndlessText(String payment);
+
+  /// No description provided for @loanPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get loanPaid;
+
+  /// No description provided for @loanNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine'**
+  String get loanNext;
+
+  /// No description provided for @loanNextOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine, le {date}'**
+  String loanNextOn(String date);
+
+  /// No description provided for @loanToCome.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get loanToCome;
+
+  /// No description provided for @loanMissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans versement'**
+  String get loanMissed;
+
+  /// No description provided for @loanGridAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'{paid, plural, =0{Aucune mensualité payée} one{{paid} mensualité payée} other{{paid} mensualités payées}}, {left, plural, one{{left} à venir} other{{left} à venir}}'**
+  String loanGridAria(int paid, int left);
+
+  /// No description provided for @loanSplit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où va votre mensualité'**
+  String get loanSplit;
+
+  /// No description provided for @loanSplitText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur {paid}, {principal} font vraiment baisser la dette.'**
+  String loanSplitText(String paid, String principal);
+
+  /// No description provided for @loanSplitNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur {paid}, rien ne fait baisser la dette : tout part en intérêts et en frais.'**
+  String loanSplitNone(String paid);
+
+  /// No description provided for @loanPrincipal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dette remboursée'**
+  String get loanPrincipal;
+
+  /// No description provided for @loanNoRate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun taux indiqué : la date de fin ne compte pas d’intérêts.'**
+  String get loanNoRate;
+
+  /// No description provided for @loanGiveRate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquer le taux'**
+  String get loanGiveRate;
+
+  /// No description provided for @loanSteps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les étapes'**
+  String get loanSteps;
+
+  /// No description provided for @loanStepNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine étape'**
+  String get loanStepNext;
+
+  /// No description provided for @loanStepIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'{share} remboursés en {month}.'**
+  String loanStepIn(String share, String month);
+
+  /// No description provided for @loanStepPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune mensualité payée} one{{count} mensualité payée} other{{count} mensualités payées}}'**
+  String loanStepPaid(int count);
+
+  /// No description provided for @loanStepWas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il restait {amount}'**
+  String loanStepWas(String amount);
+
+  /// No description provided for @loanStepLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus que {amount}'**
+  String loanStepLeft(String amount);
+
+  /// No description provided for @loanStepLast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une dernière mensualité de {amount}'**
+  String loanStepLast(String amount);
+
+  /// No description provided for @loanStepNothing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus rien à rembourser'**
+  String get loanStepNothing;
+
+  /// No description provided for @loanWhatIf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Et si vous payiez plus ?'**
+  String get loanWhatIf;
+
+  /// No description provided for @loanTeaser.
+  ///
+  /// In fr, this message translates to:
+  /// **'{extra} de plus par mois : fini {time} plus tôt.'**
+  String loanTeaser(String extra, String time);
+
+  /// No description provided for @loanExtra.
+  ///
+  /// In fr, this message translates to:
+  /// **'En plus chaque mois'**
+  String get loanExtra;
+
+  /// No description provided for @loanOnce.
+  ///
+  /// In fr, this message translates to:
+  /// **'En une fois, maintenant'**
+  String get loanOnce;
+
+  /// No description provided for @loanDoneIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fini en {end}.'**
+  String loanDoneIn(String end);
+
+  /// No description provided for @loanDoneNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé dès maintenant.'**
+  String get loanDoneNow;
+
+  /// No description provided for @loanOtherwise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans rien changer, ce serait en {end}.'**
+  String loanOtherwise(String end);
+
+  /// No description provided for @loanWith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec'**
+  String get loanWith;
+
+  /// No description provided for @loanWithout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans rien changer'**
+  String get loanWithout;
+
+  /// No description provided for @loanSooner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé plus tôt de'**
+  String get loanSooner;
+
+  /// No description provided for @loanLessInterest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intérêts en moins'**
+  String get loanLessInterest;
+
+  /// No description provided for @loanPenalty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors indemnité de remboursement anticipé : à vérifier avec votre banque.'**
+  String get loanPenalty;
+
+  /// No description provided for @loanChartAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dette restante, finie en {end}'**
+  String loanChartAria(String end);
+
+  /// No description provided for @loanYears.
+  ///
+  /// In fr, this message translates to:
+  /// **'{years, plural, one{{years} an} other{{years} ans}}'**
+  String loanYears(int years);
+
+  /// No description provided for @loanMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{months, plural, one{{months} mois} other{{months} mois}}'**
+  String loanMonths(int months);
+
+  /// No description provided for @loanYearsMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{years} et {months}'**
+  String loanYearsMonths(String years, String months);
+
+  /// No description provided for @statsRepaidEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé à {share}, fini en {end}'**
+  String statsRepaidEnd(String share, String end);
+
+  /// No description provided for @loanRateYearly.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rate} % par an'**
+  String loanRateYearly(String rate);
+
+  /// No description provided for @detailFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première opération avec ce tiers'**
+  String get detailFirst;
+
+  /// No description provided for @detailSecond.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deuxième opération avec ce tiers'**
+  String get detailSecond;
+
+  /// No description provided for @detailHabit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{habit, select, muchLess{Bien moins que d’habitude} less{Un peu moins que d’habitude} same{Comme d’habitude} more{Un peu plus que d’habitude} other{Bien plus que d’habitude}}'**
+  String detailHabit(String habit);
+
+  /// No description provided for @detailYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} opération} other{{count} opérations}} en 12 mois, {total} au total.'**
+  String detailYear(int count, String total);
+
+  /// No description provided for @detailUsual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne des {count} précédentes : {amount}'**
+  String detailUsual(int count, String amount);
+
+  /// No description provided for @detailThis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette opération'**
+  String get detailThis;
+
+  /// No description provided for @detailVisitAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} : {amount}'**
+  String detailVisitAria(String date, String amount);
+
+  /// No description provided for @detailCategoryIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'{category} en {month}'**
+  String detailCategoryIn(String category, String month);
+
+  /// No description provided for @detailWeight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette opération pèse {share} des {spent} dépensés.'**
+  String detailWeight(String share, String spent);
+
+  /// No description provided for @detailAlone.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est la seule dépense de la catégorie : {spent}.'**
+  String detailAlone(String spent);
+
+  /// No description provided for @detailLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {amount}.'**
+  String detailLeft(String amount);
+
+  /// No description provided for @detailNoneLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne reste rien.'**
+  String get detailNoneLeft;
+
+  /// No description provided for @detailShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manque {amount}.'**
+  String detailShort(String amount);
+
+  /// No description provided for @detailOthers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres dépenses'**
+  String get detailOthers;
+
+  /// No description provided for @detailRest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste'**
+  String get detailRest;
+
+  /// No description provided for @detailAddNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une note'**
+  String get detailAddNote;
+
+  /// No description provided for @detailOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le détail'**
+  String get detailOpen;
+
+  /// No description provided for @accountUnder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous zéro vers le {day}.'**
+  String accountUnder(String day);
+
+  /// No description provided for @accountOverdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'À découvert de {amount}.'**
+  String accountOverdrawn(String amount);
+
+  /// No description provided for @accountBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour au-dessus de zéro vers le {day}.'**
+  String accountBack(String day);
+
+  /// No description provided for @accountNotBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de prévu ne le ramène au-dessus de zéro d’ici au {day}.'**
+  String accountNotBack(String day);
+
+  /// No description provided for @accountUntilIncome.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi tenir jusqu’à la prochaine rentrée d’argent.'**
+  String get accountUntilIncome;
+
+  /// No description provided for @accountHolds.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi tenir les {days} prochains jours.'**
+  String accountHolds(int days);
+
+  /// No description provided for @accountIncome.
+  ///
+  /// In fr, this message translates to:
+  /// **'{payee}, le {day}.'**
+  String accountIncome(String payee, String day);
+
+  /// No description provided for @accountLow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plus bas {low} le {day}, selon les opérations planifiées et votre rythme de dépenses.'**
+  String accountLow(String low, String day);
+
+  /// No description provided for @accountLowToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne devrait pas descendre plus bas qu’aujourd’hui, selon les opérations planifiées et votre rythme de dépenses.'**
+  String get accountLowToday;
+
+  /// No description provided for @accountCardClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à rembourser.'**
+  String get accountCardClear;
+
+  /// No description provided for @accountCardReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi la rembourser en entier.'**
+  String get accountCardReady;
+
+  /// No description provided for @accountCardShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manque {missing} pour la rembourser.'**
+  String accountCardShort(String missing);
+
+  /// No description provided for @accountCardSay.
+  ///
+  /// In fr, this message translates to:
+  /// **'{owed} à rembourser, {aside} de côté dans le budget.'**
+  String accountCardSay(String owed, String aside);
+
+  /// No description provided for @accountDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, one{{days} jour} other{{days} jours}}'**
+  String accountDays(int days);
+
+  /// No description provided for @accountMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{months} mois'**
+  String accountMonths(int months);
+
+  /// No description provided for @accountUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de plus en {period}.'**
+  String accountUp(String amount, String period);
+
+  /// No description provided for @accountDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de moins en {period}.'**
+  String accountDown(String amount, String period);
+
+  /// No description provided for @accountFlat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stable depuis {period}.'**
+  String accountFlat(String period);
+
+  /// No description provided for @accountPerMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soit {amount} par mois en moyenne.'**
+  String accountPerMonth(String amount);
+
+  /// No description provided for @accountPut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versements : {put}. Variation de valeur : {rest}.'**
+  String accountPut(String put, String rest);
+
+  /// No description provided for @accountIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entré en {month}'**
+  String accountIn(String month);
+
+  /// No description provided for @accountOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sorti en {month}'**
+  String accountOut(String month);
+
+  /// No description provided for @accountSpent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépensé en {month}'**
+  String accountSpent(String month);
+
+  /// No description provided for @accountPaidBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé en {month}'**
+  String accountPaidBack(String month);
+
+  /// No description provided for @accountMoreThan.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de plus qu’au {day}'**
+  String accountMoreThan(String amount, String day);
+
+  /// No description provided for @accountLessThan.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} de moins qu’au {day}'**
+  String accountLessThan(String amount, String day);
+
+  /// No description provided for @accountSameAs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme au {day}'**
+  String accountSameAs(String day);
+
+  /// No description provided for @accountAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde de {account} du {from} au {until} : {start} au début, {end} à la fin'**
+  String accountAria(
+    String account,
+    String from,
+    String until,
+    String start,
+    String end,
+  );
+
+  /// No description provided for @categoryOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =0{Dépassée, au dernier jour du mois.} one{Dépassée, à {days} jour de la fin du mois.} other{Dépassée, à {days} jours de la fin du mois.}}'**
+  String categoryOver(int days);
+
+  /// No description provided for @categoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus rien à dépenser d’ici au {day}.'**
+  String categoryEmpty(String day);
+
+  /// No description provided for @categoryPlannedAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les opérations à venir prendront tout ce qui reste.'**
+  String get categoryPlannedAll;
+
+  /// No description provided for @categoryRunsOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'À ce rythme, plus rien vers le {day}.'**
+  String categoryRunsOut(String day);
+
+  /// No description provided for @categoryTooFast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous dépensez {pace} par jour en moyenne. Pour tenir jusqu’au {day}, ce serait {allowed}.'**
+  String categoryTooFast(String pace, String allowed, String day);
+
+  /// No description provided for @categoryLastDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi dépenser {amount} aujourd’hui.'**
+  String categoryLastDay(String amount);
+
+  /// No description provided for @categoryPerDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi dépenser {amount} par jour jusqu’au {day}.'**
+  String categoryPerDay(String amount, String day);
+
+  /// No description provided for @categoryPace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu’ici, vous en êtes à {amount} par jour.'**
+  String categoryPace(String amount);
+
+  /// No description provided for @categoryPlannedCounted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les opérations à venir sont déjà déduites.'**
+  String get categoryPlannedCounted;
+
+  /// No description provided for @categoryToWatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'À surveiller'**
+  String get categoryToWatch;
+
+  /// No description provided for @categoryMonthGone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois écoulé'**
+  String get categoryMonthGone;
+
+  /// No description provided for @categoryBudgetSpent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Budget dépensé'**
+  String get categoryBudgetSpent;
+
+  /// No description provided for @categoryCardAside.
+  ///
+  /// In fr, this message translates to:
+  /// **'De côté pour la carte, à la fin de chaque mois'**
+  String get categoryCardAside;
+
+  /// No description provided for @categoryAssignedIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attribué en {month} : {amount}'**
+  String categoryAssignedIn(String month, String amount);
+
+  /// No description provided for @categoryOverspent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois dépassé'**
+  String get categoryOverspent;
+
+  /// No description provided for @categoryNothingBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de dépensé les mois d’avant.'**
+  String get categoryNothingBefore;
+
+  /// No description provided for @categoryOneMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} dépensés en {month}.'**
+  String categoryOneMonth(String amount, String month);
+
+  /// No description provided for @categoryMoreThanHeld.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est plus que ce qu’elle contenait.'**
+  String get categoryMoreThanHeld;
+
+  /// No description provided for @categoryRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre {low} et {high} dépensés par mois, sur {count} mois.'**
+  String categoryRange(String low, String high, int count);
+
+  /// No description provided for @categoryOvers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépassée {overs} mois sur {count}.'**
+  String categoryOvers(int overs, int count);
+
+  /// No description provided for @categorySteady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Environ {amount} chaque mois.'**
+  String categorySteady(String amount);
+
+  /// No description provided for @categoryVaries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre {low} et {high} par mois.'**
+  String categoryVaries(String low, String high);
+
+  /// No description provided for @categoryAverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} en moyenne, sur {count} mois.'**
+  String categoryAverage(String amount, int count);
+
+  /// No description provided for @categoryWhere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où, ce mois-ci'**
+  String get categoryWhere;
+
+  /// No description provided for @categoryWhereIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où, en {month}'**
+  String categoryWhereIn(String month);
+
+  /// No description provided for @categoryOtherPayees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} autre} other{{count} autres}}'**
+  String categoryOtherPayees(int count);
 
   /// No description provided for @noticesTitle.
   ///

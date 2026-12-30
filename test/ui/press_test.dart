@@ -28,6 +28,7 @@ void main() {
       'on ${platform.name}',
       size,
       platform: platform,
+      prefs: foldedCard,
       (tester) async {
         if (answers) await tapOn(tester, find.text('Comptes'));
         await tapOn(tester, find.text('Compte courant').first);

@@ -16,7 +16,7 @@ class LoanControllers {
     : rate = TextEditingController(
         text: switch (account?.loanRate) {
           null => '',
-          final rate => _rateText(rate),
+          final rate => rateText(rate),
         },
       ),
       insurance = TextEditingController(text: _entry(account?.loanInsurance)),
@@ -29,7 +29,8 @@ class LoanControllers {
   static String _entry(int? cents) => cents == null ? '' : entryCents(cents);
 
   /// `5,9` for 5900.
-  static String _rateText(int rate) {
+  /// `3,9`, from thousandths of a percent.
+  static String rateText(int rate) {
     final decimals = '${rate % 1000}'
         .padLeft(3, '0')
         .replaceFirst(RegExp(r'0+$'), '');

@@ -1173,22 +1173,7 @@
   "budgetDetails": "Détails",
   "budgetDetail": "Détail du disponible",
   "budgetNoGoalHint": "Un objectif indique combien attribuer chaque mois.",
-  "budgetHistory": "6 derniers mois",
   "budgetAssigned": "Attribué",
-  "budgetHistoryLabel": "Attribué et dépensé par mois, de {first} à {last}. {note}",
-  "@budgetHistoryLabel": {
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "last": {
-        "type": "String"
-      },
-      "note": {
-        "type": "String"
-      }
-    }
-  },
   "budgetMonthActivity": "Activité du mois",
   "budgetNoActivity": "Aucune dépense dans cette catégorie ce mois-ci.",
   "budgetPending": "En attente de validation · {account}",
@@ -1758,25 +1743,6 @@
     }
   },
   "budgetRemoveGoal": "L’objectif et la note sont supprimés.",
-  "budgetHistoryAverage": "En moyenne, {spent} dépensés et {assigned} attribués par mois.",
-  "@budgetHistoryAverage": {
-    "placeholders": {
-      "spent": {
-        "type": "String"
-      },
-      "assigned": {
-        "type": "String"
-      }
-    }
-  },
-  "budgetHistoryNoSpending": "Aucune dépense en six mois — {assigned} mis de côté par mois en moyenne.",
-  "@budgetHistoryNoSpending": {
-    "placeholders": {
-      "assigned": {
-        "type": "String"
-      }
-    }
-  },
   "budgetAssignAmount": "Attribuer {amount}",
   "@budgetAssignAmount": {
     "placeholders": {
@@ -2804,7 +2770,6 @@
   "registerUnflag": "Démarquer",
   "registerClear": "Pointer",
   "registerUnclear": "Dépointer",
-  "registerUnflag": "Démarquer",
   "registerSelect": "Sélectionner",
   "registerDuplicate": "Dupliquer",
   "registerAddFlag": "Ajouter un marqueur",
@@ -3894,27 +3859,447 @@
       }
     }
   },
-  "statsSimple": "Vue simple",
-  "statsAdvanced": "Vue avancée",
-  "statsDetail": "Niveau de détail",
   "statsExport": "Exporter en CSV",
-  "statsExportView": "Exporter cette vue en CSV",
-  "statsSections": "Rubriques",
-  "statsSection": "Rubrique",
-  "statsFilters": "Filtres",
-  "statsGroups": "Groupes",
-  "statsAllCategoriesShort": "Toutes catégories",
-  "statsAllAccountsShort": "Tous comptes",
-  "statsAllCategories": "Toutes les catégories",
-  "statsQuarter": "3 derniers mois",
   "statsYear": "Cette année",
-  "statsGroupBy": "Regrouper par",
-  "statsShowTable": "Voir en tableau",
-  "statsShowChart": "Voir le graphique",
-  "statsMore": "Voir le détail",
-  "statsHypotheses": "Hypothèses",
   "statsEstimate": "Estimation",
   "statsOthers": "Autres",
+  "statsAskHold": "Allez-vous tenir le mois ?",
+  "statsAskHeld": "Avez-vous tenu le mois ?",
+  "statsAskBudget": "Avez-vous tenu votre budget ?",
+  "statsAskUnusual": "Qu’est-ce qui sort de l’ordinaire ?",
+  "statsAskWorth": "Est-ce que vous avancez ?",
+  "statsHoldYes": "Oui, avec {amount} de marge au {day}.",
+  "@statsHoldYes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHoldNo": "Non, il manquerait environ {amount} au {day}.",
+  "@statsHoldNo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHoldRateYes": "Vous dépensez {pace} par jour en ce moment. Vous pouvez aller jusqu’à {most}.",
+  "@statsHoldRateYes": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      },
+      "most": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHoldRateNo": "Pour rester dans le budget : {most} par jour d’ici là, contre {pace} en ce moment.",
+  "@statsHoldRateNo": {
+    "placeholders": {
+      "most": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHoldOver": "Vous avez déjà dépensé {amount} de plus que ce qui est attribué.",
+  "@statsHoldOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsNothingAssigned": "Rien n’est attribué à vos catégories sur cette période.",
+  "statsNoSpending": "Aucune dépense sur cette période.",
+  "statsHeldYes": "Oui, avec {amount} de marge.",
+  "@statsHeldYes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHeldNo": "Non, vous avez dépensé {amount} de plus que prévu.",
+  "@statsHeldNo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHeldText": "{spent} dépensés pour {assigned} attribués.",
+  "@statsHeldText": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "assigned": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHeldTextSoFar": "{spent} dépensés à ce jour pour {assigned} attribués.",
+  "@statsHeldTextSoFar": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "assigned": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWhatIfDaily": "Et si vous dépensiez, par jour",
+  "statsWatchTitle": "Catégories à surveiller",
+  "statsWatchNone": "Aucune ne risque de dépasser d’ici la fin du mois.",
+  "statsOverTitle": "Catégories dépassées",
+  "statsOverNone": "Aucune n’a dépassé ce qu’elle avait.",
+  "statsRunsOut": "Vide le {day}",
+  "@statsRunsOut": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsLeftShort": "Reste {amount}",
+  "@statsLeftShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTooMuch": "{amount} de trop",
+  "@statsTooMuch": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMonthsOver": "{months, plural, one{{months} mois} other{{months} mois}} sur {count}",
+  "@statsMonthsOver": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsByMonth": "Mois par mois",
+  "statsAssignedTitle": "Attribué",
+  "statsLeftOver": "Marge",
+  "statsMonthAria": "{month} : {spent} dépensés pour {assigned} attribués",
+  "@statsMonthAria": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "assigned": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHalfIn": "{name} : plus de la moitié.",
+  "@statsHalfIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTopIn": "{name} en tête, avec {share}.",
+  "@statsTopIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSpentTotal": "{amount} dépensés en tout.",
+  "@statsSpentTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSpentPerMonth": "{amount} dépensés, soit {average} par mois en moyenne.",
+  "@statsSpentPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCascadeLeft": "Il vous reste {left} sur {income}.",
+  "@statsCascadeLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCascadeWasLeft": "Il vous est resté {left} sur {income}.",
+  "@statsCascadeWasLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCascadeOver": "Vous avez dépensé {amount} de plus que reçu.",
+  "@statsCascadeOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCascadeText": "Chaque barre part de là où la précédente s’arrête. Ouvrez une ligne pour voir ce qu’elle contient.",
+  "statsFromAccount": "Payé avec {account} uniquement.",
+  "@statsFromAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "statsReceived": "Reçu",
+  "statsRemains": "Il reste",
+  "statsMissing": "Il manque",
+  "statsUsualMark": "Le trait marque ce que vous dépensez d’habitude.",
+  "statsUsualMarkSoFar": "Le trait marque ce que vous dépensez d’habitude à la même date.",
+  "statsWho": "Chez qui",
+  "statsRecurring": "Ce qui revient tout seul",
+  "statsAllCharges": "Voir les {count} échéances",
+  "@statsAllCharges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsAllTrends": "Voir les {count} catégories",
+  "@statsAllTrends": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsLess": "Réduire",
+  "statsUnusualMore": "{name} : {amount} de plus que d’habitude.",
+  "@statsUnusualMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUnusualLess": "{name} : {amount} de moins que d’habitude.",
+  "@statsUnusualLess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUnusualBase": "Comparé {months, plural, =1{au mois précédent} other{aux {months} mois précédents}}.",
+  "@statsUnusualBase": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "statsUnusualBaseSoFar": "Comparé {months, plural, =1{au mois précédent} other{aux {months} mois précédents}}, à la même date.",
+  "@statsUnusualBaseSoFar": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "statsUnusualLeast": "Les écarts de moins de {amount} sont laissés de côté.",
+  "@statsUnusualLeast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMoreThanUsual": "Plus que d’habitude",
+  "statsLessThanUsual": "Moins que d’habitude",
+  "statsTrend": "Catégorie par catégorie",
+  "statsTrendMean": "Moyenne {months, plural, =1{du mois précédent} other{des {months} mois précédents}}.",
+  "@statsTrendMean": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTrendPeriod": "Total de la période et moyenne par mois.",
+  "statsStopsAt": "{month} s’arrête au {day}.",
+  "@statsStopsAt": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTrendColumn": "Évolution",
+  "statsWorthUp": "Oui, {amount} de mieux qu’en {month}.",
+  "@statsWorthUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWorthDown": "Non, {amount} de moins qu’en {month}.",
+  "@statsWorthDown": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWorthFlat": "Vous en êtes au même point qu’en {month}.",
+  "@statsWorthFlat": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWorthStart": "Vous êtes à {amount}.",
+  "@statsWorthStart": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWorthHistory": "Évolution du patrimoine net",
+  "statsYouHave": "Ce que vous avez",
+  "statsYouOwe": "Ce que vous devez",
+  "statsRepaid": "Remboursé à {share}",
+  "@statsRepaid": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "statsGoalLeft": "Reste {left}",
+  "@statsGoalLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "statsGoalLeftDue": "Reste {left}, prévu pour {month}",
+  "@statsGoalLeftDue": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWithoutIncome": "Vous pourriez tenir {days, plural, one{{days} jour} other{{days} jours}} sans revenu.",
+  "@statsWithoutIncome": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statsWithoutIncomeText": "Ce qu’il y a sur vos comptes, au rythme de dépense des trois derniers mois.",
+  "statsLastMonths": "{count} derniers mois",
+  "@statsLastMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsAllTime": "Depuis le début",
+  "statsCustom": "Choisir les mois…",
+  "statsPickRange": "Choisir les mois",
+  "statsPickFirst": "Touchez le premier mois, puis le dernier.",
+  "statsPickLast": "Touchez le dernier mois, ou gardez {month} seul.",
+  "@statsPickLast": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPreviousPeriod": "Période précédente",
+  "statsNextPeriod": "Période suivante",
+  "statsPreviousYear": "Année précédente",
+  "statsNextYear": "Année suivante",
+  "statsShowPeriod": "Afficher {period}",
+  "@statsShowPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsOptions": "Options",
+  "statsAsTables": "Voir en tableaux",
+  "statsAsCharts": "Voir en graphiques",
   "statsTotal": "Total",
   "statsFileSaved": "{file} enregistré",
   "@statsFileSaved": {
@@ -3937,89 +4322,8 @@
     }
   },
   "statsIncome": "Revenus",
-  "statsKept": "Mis de côté",
   "statsWhere": "Où part l’argent ?",
-  "statsPace": "Rythme du mois",
-  "statsHeld": "Budget tenu ?",
-  "statsHabits": "Vos habitudes",
-  "statsFixedCharges": "Charges fixes et abonnements",
-  "statsBuffer": "Matelas",
   "statsWorth": "Patrimoine",
-  "statsTopPayeesNow": "Vos cinq premiers tiers ce mois-ci",
-  "statsNowSay": "Vous avez dépensé {spent} sur {income} de revenus.",
-  "@statsNowSay": {
-    "placeholders": {
-      "spent": {
-        "type": "String"
-      },
-      "income": {
-        "type": "String"
-      }
-    }
-  },
-  "statsNoComparison": "Rien à comparer en {month}",
-  "@statsNoComparison": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsKeptShare": "{share} de vos revenus, à ce jour",
-  "@statsKeptShare": {
-    "placeholders": {
-      "share": {
-        "type": "String"
-      }
-    }
-  },
-  "statsTopShare": "{name} est votre premier poste : {share} de vos dépenses.",
-  "@statsTopShare": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "share": {
-        "type": "String"
-      }
-    }
-  },
-  "statsPaceAria": "Dépenses cumulées jour par jour : {now} au {day}, contre {before} en {month} à la même date",
-  "@statsPaceAria": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "now": {
-        "type": "String"
-      },
-      "before": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsPaceAlone": "Au {day}, vous avez dépensé {amount}. Le mois dernier servira de repère dès qu’il aura des dépenses.",
-  "@statsPaceAlone": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "statsTodayMark": "Aujourd’hui : {amount}",
-  "@statsTodayMark": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "statsAtDay": "Au {day}",
   "@statsAtDay": {
     "placeholders": {
@@ -4028,53 +4332,6 @@
       }
     }
   },
-  "statsThisMonthLower": "ce mois-ci",
-  "statsSpentOf": "{spent} sur {assigned}",
-  "@statsSpentOf": {
-    "placeholders": {
-      "spent": {
-        "type": "String"
-      },
-      "assigned": {
-        "type": "String"
-      }
-    }
-  },
-  "statsOverBy": "Dépassement de {amount} ({names})",
-  "@statsOverBy": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "statsWeekSay": "Le {weekday} est votre jour le plus dépensier : {amount} en moyenne, hors charges fixes.",
-  "@statsWeekSay": {
-    "placeholders": {
-      "weekday": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "statsNoWeek": "Pas encore de dépenses au quotidien à comparer.",
-  "statsWeekdayAria": "{weekday} : {amount} en moyenne",
-  "@statsWeekdayAria": {
-    "placeholders": {
-      "weekday": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "statsOnAverage": "en moyenne",
   "statsFixedSay": "{month} par mois, soit {year} par an.",
   "@statsFixedSay": {
     "placeholders": {
@@ -4087,132 +4344,21 @@
     }
   },
   "statsNoFixed": "Aucune opération récurrente planifiée.",
-  "statsDays": "{days, plural, one{{days} jour} other{{days} jours}}",
-  "@statsDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "statsNoBuffer": "Pas encore assez de dépenses pour mesurer votre avance.",
-  "statsSparkAria": "Évolution sur {months, plural, =1{un mois} other{{months} mois}}, de {from} à {to}",
-  "@statsSparkAria": {
-    "placeholders": {
-      "months": {
-        "type": "int"
-      },
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
   "statsNoGoals": "Aucun objectif d’épargne en cours.",
-  "statsReachedIn": "Au rythme actuel : atteint en {month}",
-  "@statsReachedIn": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsReached": "Objectif atteint",
-  "statsNoRate": "Rien de versé ces trois derniers mois",
-  "statsLateBy": "{months, plural, one{{months} mois} other{{months} mois}} après l’échéance ({due})",
-  "@statsLateBy": {
-    "placeholders": {
-      "months": {
-        "type": "int"
-      },
-      "due": {
-        "type": "String"
-      }
-    }
-  },
-  "statsBreakdown": "Répartition",
-  "statsChanged": "Ce qui a changé",
-  "statsShare": "Part",
   "statsMonth": "Mois",
-  "statsVersusAverage": "/ moyenne",
   "statsSpentLower": "dépensés",
-  "statsBreakdownSay": "{total} dépensés · {period}. {top} en tête avec {share}.",
-  "@statsBreakdownSay": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      },
-      "period": {
-        "type": "String"
-      },
-      "top": {
-        "type": "String"
-      },
-      "share": {
-        "type": "String"
-      }
-    }
-  },
-  "statsCloseFilter": "Fermer le filtre",
-  "statsNoMatch": "Aucune dépense ne correspond à ces filtres.",
-  "statsMonthsTitle": "{count, select, 1{Ce mois-ci} 2{Deux derniers mois} 3{Trois derniers mois} 6{Six derniers mois} other{{count} derniers mois}}",
-  "@statsMonthsTitle": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "statsAverage": "Moyenne {amount}",
-  "@statsAverage": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "statsChangedSay": "{name} est le poste qui s’écarte le plus de vos habitudes.",
-  "@statsChangedSay": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "statsNothingChanged": "Rien ne s’écarte nettement de vos habitudes ce mois-ci.",
+  "statsNothingChanged": "Rien ne s’écarte nettement de vos habitudes.",
   "statsNoHistory": "Pas encore de mois précédent pour comparer.",
-  "statsUp": "En hausse",
-  "statsDown": "En baisse",
   "statsUsual": "D’habitude",
   "statsGap": "Écart",
   "statsIncomeTitle": "Revenus et dépenses",
   "statsNoIncome": "Aucun revenu ni aucune dépense sur la période.",
   "statsNoWorth": "Aucun compte n’a encore de solde.",
-  "statsIncomeSay": "Sur la période, vous avez gardé {share} de vos revenus.",
-  "@statsIncomeSay": {
-    "placeholders": {
-      "share": {
-        "type": "String"
-      }
-    }
-  },
-  "statsSaved": "Épargné",
-  "statsSavingRate": "Taux d’épargne",
-  "statsOfIncome": "des revenus",
   "statsPerMonth": "Par mois",
   "statsExpenses": "Dépenses",
   "statsIncomeLower": "revenus",
   "statsExpensesLower": "dépenses",
-  "statsSavedLower": "épargné ({share})",
-  "@statsSavedLower": {
-    "placeholders": {
-      "share": {
-        "type": "String"
-      }
-    }
-  },
   "statsIncomeAria": "{month} : revenus {income}, dépenses {spent}, épargné {saved}",
   "@statsIncomeAria": {
     "placeholders": {
@@ -4230,56 +4376,10 @@
       }
     }
   },
-  "statsWorthTitle": "Actifs, dettes et patrimoine net",
   "statsNet": "Net",
-  "statsWorthAdvancedSay": "Patrimoine net : {net}, soit {change} depuis {month}.",
-  "@statsWorthAdvancedSay": {
-    "placeholders": {
-      "net": {
-        "type": "String"
-      },
-      "change": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsWorthAria": "{month} : actifs {assets}, dettes {debts}, patrimoine net {net}",
-  "@statsWorthAria": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "assets": {
-        "type": "String"
-      },
-      "debts": {
-        "type": "String"
-      },
-      "net": {
-        "type": "String"
-      }
-    }
-  },
-  "statsAccountShares": "Part de chaque compte",
-  "statsAccountsSay": "Actifs : {assets}. Dettes : {debts}.",
-  "@statsAccountsSay": {
-    "placeholders": {
-      "assets": {
-        "type": "String"
-      },
-      "debts": {
-        "type": "String"
-      }
-    }
-  },
-  "statsEndOfMonth": "Fin de mois",
   "statsRange": "Fourchette",
   "statsRangeLower": "fourchette",
   "statsExpectedLower": "attendu",
-  "statsSpentSingular": "dépensé",
   "statsAssigned": "Attribué {amount}",
   "@statsAssigned": {
     "placeholders": {
@@ -4321,38 +4421,8 @@
       }
     }
   },
-  "statsAtRisk": "Catégories qui risquent de dépasser",
   "statsAlreadyOver": "Déjà dépassée",
   "statsWatch": "À surveiller",
-  "statsRunsOutOn": "Le {day}",
-  "@statsRunsOutOn": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
-  "statsLeftAt": "Reste {left}, à {perDay} par jour",
-  "@statsLeftAt": {
-    "placeholders": {
-      "left": {
-        "type": "String"
-      },
-      "perDay": {
-        "type": "String"
-      }
-    }
-  },
-  "statsDailySpending": "Dépenses variables par jour",
-  "statsDailySpendingLower": "dépenses variables par jour",
-  "statsEndNote": "Charges fixes déjà payées : {fixed}. Fourchette : ± 20 % sur les jours restants.",
-  "@statsEndNote": {
-    "placeholders": {
-      "fixed": {
-        "type": "String"
-      }
-    }
-  },
   "statsDay": "Jour",
   "statsDecrease": "Diminuer : {name}",
   "@statsDecrease": {
@@ -4389,7 +4459,6 @@
   "statsAboveAlert": "Le solde reste au-dessus de votre seuil d’alerte",
   "statsAlert": "Seuil d’alerte",
   "statsAlertLower": "seuil d’alerte",
-  "statsLowPoint": "Point bas",
   "statsLowPointLower": " · point bas",
   "statsBalanceLower": "solde",
   "statsExpectedBalance": "solde estimé",
@@ -4426,15 +4495,6 @@
   },
   "statsNoCash": "Aucun compte de liquidités à projeter.",
   "statsMovement": "Mouvement",
-  "statsGoalsDateSay": "Date d’arrivée de chaque objectif au versement mensuel actuel.",
-  "statsGoalsStatus": "{late, plural, =0{Tous vos objectifs sont dans les temps} one{{late} objectif arriverait après son échéance} other{{late} objectifs arriveraient après leur échéance}}",
-  "@statsGoalsStatus": {
-    "placeholders": {
-      "late": {
-        "type": "int"
-      }
-    }
-  },
   "statsGoalReached": "Atteint",
   "statsNever": "Pas à ce rythme",
   "statsMonthsLate": "{months, plural, one{{months} mois} other{{months} mois}} après l’échéance",
@@ -4445,32 +4505,8 @@
       }
     }
   },
-  "statsOnTime": "Dans les temps",
-  "statsWhatIf": "Et si j’ajoutais, par mois et par objectif ?",
-  "statsWhatIfLower": "versement supplémentaire",
-  "statsRateNote": "Versement actuel : moyenne des trois derniers mois.",
   "statsReachedOn": "Atteint en",
   "statsLeft": "Reste",
-  "statsBufferAhead": "Matelas dans six mois",
-  "statsBufferAheadSay": "Contre {days} aujourd’hui, si vous continuez à épargner au même rythme.",
-  "@statsBufferAheadSay": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "statsBufferAria": "Matelas : {now} aujourd’hui, {later} estimés dans six mois",
-  "@statsBufferAria": {
-    "placeholders": {
-      "now": {
-        "type": "String"
-      },
-      "later": {
-        "type": "String"
-      }
-    }
-  },
   "statsNetSaving": "Épargne nette par mois",
   "statsNetSavingLower": "épargne nette par mois",
   "statsExpectedPlural": "attendus",
@@ -4487,7 +4523,7 @@
   },
   "statsRepay": "Remboursement des prêts par mois",
   "statsRepayLower": "remboursement des prêts",
-  "statsWorthNote": "Épargne nette : moyenne des derniers mois. Fourchette : ± 30 %.",
+  "statsWorthNote": "Épargne nette : moyenne des derniers mois. Fourchette : ± 30 %.",
   "statsHeat": "Le mois, jour par jour",
   "statsHeatSay": "Jour le plus chargé : le {day} ({amount}). {empty, plural, one{{empty} jour} other{{empty} jours}} sans dépense.",
   "@statsHeatSay": {
@@ -4503,130 +4539,9 @@
       }
     }
   },
-  "statsHeatEmpty": "Aucune dépense ce mois-ci pour l’instant.",
-  "statsByWeekday": "Selon le jour de la semaine",
   "statsAverageColumn": "Moyenne",
-  "statsPayeesTitle": "Vos premiers tiers",
-  "statsPayeesSay": "Sur six mois : nombre d’opérations, total et panier moyen.",
   "statsCount": "Nombre",
   "statsBasket": "Panier moyen",
-  "statsNoPayees": "Aucune dépense sur six mois.",
-  "statsFromTo": "{fromNumber, select, 4{D’} 8{D’} 10{D’} other{De }}{from} à {to}",
-  "@statsFromTo": {
-    "description": "Two months; fromNumber is the first one’s, 1 to 12, for the languages that elide before it",
-    "placeholders": {
-      "fromNumber": {
-        "type": "String"
-      },
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
-  "statsSinceJanuary": "Depuis janvier",
-  "statsDataSince": "Données depuis {month}",
-  "@statsDataSince": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsSpentLess": "{share} de moins qu’au {day}",
-  "@statsSpentLess": {
-    "placeholders": {
-      "share": {
-        "type": "String"
-      },
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "statsSpentMore": "{share} de plus qu’au {day}",
-  "@statsSpentMore": {
-    "placeholders": {
-      "share": {
-        "type": "String"
-      },
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "statsIncomeSame": "Comme en {month}",
-  "@statsIncomeSame": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsIncomeMore": "{amount} de plus qu’en {month}",
-  "@statsIncomeMore": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsIncomeLess": "{amount} de moins qu’en {month}",
-  "@statsIncomeLess": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsPaceLess": "Au {day}, vous avez dépensé {amount} de moins qu’en {month} à la même date.",
-  "@statsPaceLess": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsPaceMore": "Au {day}, vous avez dépensé {amount} de plus qu’en {month} à la même date.",
-  "@statsPaceMore": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsHeldAll": "Toutes vos catégories sont dans les clous.",
-  "statsHeldSome": "{held, plural, one{{held} catégorie} other{{held} catégories}} sur {count} dans les clous.",
-  "@statsHeldSome": {
-    "placeholders": {
-      "held": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "statsChargeLine": "{cadence} · prochaine échéance le {date}",
   "@statsChargeLine": {
     "placeholders": {
@@ -4652,54 +4567,7 @@
       }
     }
   },
-  "statsBufferNow": "Vous avez {days} de dépenses d’avance.",
-  "@statsBufferNow": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "statsBufferMore": "Vous avez {days} de dépenses d’avance, {gap} de plus qu’en {month}.",
-  "@statsBufferMore": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      },
-      "gap": {
-        "type": "int"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsBufferLess": "Vous avez {days} de dépenses d’avance, {gap} de moins qu’en {month}.",
-  "@statsBufferLess": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      },
-      "gap": {
-        "type": "int"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
   "statsWorthSay": "Ce que vous possédez, moins ce que vous devez.",
-  "statsWorthSayChange": "Ce que vous possédez, moins ce que vous devez : {change} en {months, plural, =1{un mois} other{{months} mois}}.",
-  "@statsWorthSayChange": {
-    "placeholders": {
-      "change": {
-        "type": "String"
-      },
-      "months": {
-        "type": "int"
-      }
-    }
-  },
   "statsGoalsOnTime": "Tous vos objectifs sont dans les temps.",
   "statsGoalsLate": "{late, plural, one{{late} objectif sur {count} arriverait} other{{late} objectifs sur {count} arriveraient}} après leur échéance au rythme actuel.",
   "@statsGoalsLate": {
@@ -4712,129 +4580,21 @@
       }
     }
   },
-  "statsTabSpendingText": "Répartition, évolution, écarts",
-  "statsTabIncomeTitle": "Revenus et épargne",
-  "statsTabIncomeText": "Ce qu’il vous reste",
-  "statsTabWorthText": "Actifs, dettes, comptes",
-  "statsTabForecasts": "Projections",
-  "statsTabForecastsText": "Fin de mois, trésorerie, objectifs",
-  "statsTabHabits": "Habitudes",
-  "statsTabHabitsText": "Jours, semaine, tiers",
+  "statsFileAll": "ensemble",
+  "statsFileMonth": "mois",
+  "statsFileUnusual": "ecarts",
   "statsFileSpending": "depenses",
   "@statsFileSpending": {
-    "description": "In a file name: no space nor accent"
-  },
-  "statsFileIncome": "revenus",
-  "@statsFileIncome": {
     "description": "In a file name: no space nor accent"
   },
   "statsFileWorth": "patrimoine",
   "@statsFileWorth": {
     "description": "In a file name: no space nor accent"
   },
-  "statsFileForecasts": "projections",
-  "@statsFileForecasts": {
-    "description": "In a file name: no space nor accent"
-  },
-  "statsFileHabits": "habitudes",
-  "@statsFileHabits": {
-    "description": "In a file name: no space nor accent"
-  },
   "statsInProgress": "{month} · en cours",
   "@statsInProgress": {
     "placeholders": {
       "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsEstimated": "{label} · estimation",
-  "@statsEstimated": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "statsAverageSay": "En moyenne {amount} par mois. {month} est en cours.",
-  "@statsAverageSay": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "statsChangedMore": "{amount} de plus que d’habitude à cette date ({usual})",
-  "@statsChangedMore": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "usual": {
-        "type": "String"
-      }
-    }
-  },
-  "statsChangedLess": "{amount} de moins que d’habitude à cette date ({usual})",
-  "@statsChangedLess": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "usual": {
-        "type": "String"
-      }
-    }
-  },
-  "statsShareOfAssets": "{type} · part des actifs",
-  "@statsShareOfAssets": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "statsShareOfDebts": "{type} · part des dettes",
-  "@statsShareOfDebts": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "statsEndMore": "Au rythme actuel, vous finirez le mois à {expected} (entre {low} et {high}), soit {amount} de plus que ce qui est attribué.",
-  "@statsEndMore": {
-    "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "low": {
-        "type": "String"
-      },
-      "high": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "statsEndLess": "Au rythme actuel, vous finirez le mois à {expected} (entre {low} et {high}), soit {amount} de moins que ce qui est attribué.",
-  "@statsEndLess": {
-    "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "low": {
-        "type": "String"
-      },
-      "high": {
-        "type": "String"
-      },
-      "amount": {
         "type": "String"
       }
     }
@@ -4851,69 +4611,6 @@
     }
   },
   "statsCashNone": "aucune",
-  "statsGoalLine": "Reste {left}, à {rate} par mois",
-  "@statsGoalLine": {
-    "placeholders": {
-      "left": {
-        "type": "String"
-      },
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "statsGoalLineDue": "Reste {left}, à {rate} par mois · échéance : {due}",
-  "@statsGoalLineDue": {
-    "placeholders": {
-      "left": {
-        "type": "String"
-      },
-      "rate": {
-        "type": "String"
-      },
-      "due": {
-        "type": "String"
-      }
-    }
-  },
-  "statsWithExtra": "Avec {extra} de plus : {when}",
-  "@statsWithExtra": {
-    "placeholders": {
-      "extra": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "statsWithExtraSooner": "Avec {extra} de plus : {when}, {months, plural, one{{months} mois} other{{months} mois}} plus tôt",
-  "@statsWithExtraSooner": {
-    "placeholders": {
-      "extra": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      },
-      "months": {
-        "type": "int"
-      }
-    }
-  },
-  "statsNotSoon": "pas avant longtemps",
-  "statsBufferNote": "Rythme récent : {pace} {days, plural, one{jour} other{jours}} par mois, ajusté selon l’épargne nette.",
-  "@statsBufferNote": {
-    "description": "The pace is the signed figure, the days its size",
-    "placeholders": {
-      "pace": {
-        "type": "String"
-      },
-      "days": {
-        "type": "num"
-      }
-    }
-  },
   "statsWorthAheadSay": "Dans douze mois : {expected} (entre {low} et {high}).",
   "@statsWorthAheadSay": {
     "placeholders": {
@@ -5973,6 +5670,722 @@
   "updateCheckFailed": "La vérification a échoué. Réessayez plus tard.",
   "updateAuto": "Vérifier automatiquement",
   "updateAutoDesc": "Une fois par jour, Pécule demande à GitHub quelle est la dernière version. Rien de votre budget n’est envoyé.",
+  "loanOwed": "Il reste à rembourser",
+  "loanStart": "Au départ",
+  "loanPaidBack": "Déjà remboursé",
+  "loanLeft": "Encore {count, plural, one{{count} mensualité} other{{count} mensualités}} : fini en {end}.",
+  "@loanLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanOver": "Prêt remboursé.",
+  "loanSquares": "Un carré, une mensualité. {count, plural, =0{Aucune payée pour l’instant.} one{{count} payée, soit {share} de la dette de départ.} other{{count} payées, soit {share} de la dette de départ.}}",
+  "@loanSquares": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "loanNoPayment": "Pas encore de mensualité.",
+  "loanNoPaymentText": "La date de fin s’affichera dès la première, ou dès que vous la planifierez.",
+  "loanIrregular": "Des versements trop espacés pour prévoir la fin.",
+  "loanIrregularText": "Planifiez la mensualité pour voir la date de fin.",
+  "loanEndless": "À ce rythme, la dette ne baisse pas.",
+  "loanEndlessText": "{payment} par mois ne couvrent que les intérêts et les frais.",
+  "@loanEndlessText": {
+    "placeholders": {
+      "payment": {
+        "type": "String"
+      }
+    }
+  },
+  "loanPaid": "Payée",
+  "loanNext": "Prochaine",
+  "loanNextOn": "Prochaine, le {date}",
+  "@loanNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loanToCome": "À venir",
+  "loanMissed": "Sans versement",
+  "loanGridAria": "{paid, plural, =0{Aucune mensualité payée} one{{paid} mensualité payée} other{{paid} mensualités payées}}, {left, plural, one{{left} à venir} other{{left} à venir}}",
+  "@loanGridAria": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "loanSplit": "Où va votre mensualité",
+  "loanSplitText": "Sur {paid}, {principal} font vraiment baisser la dette.",
+  "@loanSplitText": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "principal": {
+        "type": "String"
+      }
+    }
+  },
+  "loanSplitNone": "Sur {paid}, rien ne fait baisser la dette : tout part en intérêts et en frais.",
+  "@loanSplitNone": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "loanPrincipal": "Dette remboursée",
+  "loanNoRate": "Aucun taux indiqué : la date de fin ne compte pas d’intérêts.",
+  "loanGiveRate": "Indiquer le taux",
+  "loanSteps": "Les étapes",
+  "loanStepNext": "Prochaine étape",
+  "loanStepIn": "{share} remboursés en {month}.",
+  "@loanStepIn": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepPaid": "{count, plural, =0{Aucune mensualité payée} one{{count} mensualité payée} other{{count} mensualités payées}}",
+  "@loanStepPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loanStepWas": "Il restait {amount}",
+  "@loanStepWas": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepLeft": "Plus que {amount}",
+  "@loanStepLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepLast": "Une dernière mensualité de {amount}",
+  "@loanStepLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepNothing": "Plus rien à rembourser",
+  "loanWhatIf": "Et si vous payiez plus ?",
+  "loanTeaser": "{extra} de plus par mois : fini {time} plus tôt.",
+  "@loanTeaser": {
+    "placeholders": {
+      "extra": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "loanExtra": "En plus chaque mois",
+  "loanOnce": "En une fois, maintenant",
+  "loanDoneIn": "Fini en {end}.",
+  "@loanDoneIn": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanDoneNow": "Remboursé dès maintenant.",
+  "loanOtherwise": "Sans rien changer, ce serait en {end}.",
+  "@loanOtherwise": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanWith": "Avec",
+  "loanWithout": "Sans rien changer",
+  "loanSooner": "Terminé plus tôt de",
+  "loanLessInterest": "Intérêts en moins",
+  "loanPenalty": "Hors indemnité de remboursement anticipé : à vérifier avec votre banque.",
+  "loanChartAria": "Dette restante, finie en {end}",
+  "@loanChartAria": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanYears": "{years, plural, one{{years} an} other{{years} ans}}",
+  "@loanYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "loanMonths": "{months, plural, one{{months} mois} other{{months} mois}}",
+  "@loanMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "loanYearsMonths": "{years} et {months}",
+  "@loanYearsMonths": {
+    "placeholders": {
+      "years": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRepaidEnd": "Remboursé à {share}, fini en {end}",
+  "@statsRepaidEnd": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanRateYearly": "{rate} % par an",
+  "@loanRateYearly": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "detailFirst": "Première opération avec ce tiers",
+  "detailSecond": "Deuxième opération avec ce tiers",
+  "detailHabit": "{habit, select, muchLess{Bien moins que d’habitude} less{Un peu moins que d’habitude} same{Comme d’habitude} more{Un peu plus que d’habitude} other{Bien plus que d’habitude}}",
+  "@detailHabit": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "detailYear": "{count, plural, one{{count} opération} other{{count} opérations}} en 12 mois, {total} au total.",
+  "@detailYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "detailUsual": "Moyenne des {count} précédentes : {amount}",
+  "@detailUsual": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailThis": "Cette opération",
+  "detailVisitAria": "{date} : {amount}",
+  "@detailVisitAria": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCategoryIn": "{category} en {month}",
+  "@detailCategoryIn": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "detailWeight": "Cette opération pèse {share} des {spent} dépensés.",
+  "@detailWeight": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "detailAlone": "C’est la seule dépense de la catégorie : {spent}.",
+  "@detailAlone": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "detailLeft": "Il reste {amount}.",
+  "@detailLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailNoneLeft": "Il ne reste rien.",
+  "detailShort": "Il manque {amount}.",
+  "@detailShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailOthers": "Autres dépenses",
+  "detailRest": "Reste",
+  "detailAddNote": "Ajouter une note",
+  "detailOpen": "Voir le détail",
+  "accountUnder": "Sous zéro vers le {day}.",
+  "@accountUnder": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "accountOverdrawn": "À découvert de {amount}.",
+  "@accountOverdrawn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accountBack": "Retour au-dessus de zéro vers le {day}.",
+  "@accountBack": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "accountNotBack": "Rien de prévu ne le ramène au-dessus de zéro d’ici au {day}.",
+  "@accountNotBack": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "accountUntilIncome": "De quoi tenir jusqu’à la prochaine rentrée d’argent.",
+  "accountHolds": "De quoi tenir les {days} prochains jours.",
+  "@accountHolds": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "accountIncome": "{payee}, le {day}.",
+  "@accountIncome": {
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLow": "Au plus bas {low} le {day}, selon les opérations planifiées et votre rythme de dépenses.",
+  "@accountLow": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLowToday": "Il ne devrait pas descendre plus bas qu’aujourd’hui, selon les opérations planifiées et votre rythme de dépenses.",
+  "accountCardClear": "Rien à rembourser.",
+  "accountCardReady": "De quoi la rembourser en entier.",
+  "accountCardShort": "Il manque {missing} pour la rembourser.",
+  "@accountCardShort": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCardSay": "{owed} à rembourser, {aside} de côté dans le budget.",
+  "@accountCardSay": {
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "aside": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDays": "{days, plural, one{{days} jour} other{{days} jours}}",
+  "@accountDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "accountMonths": "{months} mois",
+  "@accountMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "accountUp": "{amount} de plus en {period}.",
+  "@accountUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDown": "{amount} de moins en {period}.",
+  "@accountDown": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "accountFlat": "Stable depuis {period}.",
+  "@accountFlat": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPerMonth": "Soit {amount} par mois en moyenne.",
+  "@accountPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPut": "Versements : {put}. Variation de valeur : {rest}.",
+  "@accountPut": {
+    "placeholders": {
+      "put": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "accountIn": "Entré en {month}",
+  "@accountIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "accountOut": "Sorti en {month}",
+  "@accountOut": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSpent": "Dépensé en {month}",
+  "@accountSpent": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPaidBack": "Remboursé en {month}",
+  "@accountPaidBack": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "accountMoreThan": "{amount} de plus qu’au {day}",
+  "@accountMoreThan": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLessThan": "{amount} de moins qu’au {day}",
+  "@accountLessThan": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSameAs": "Comme au {day}",
+  "@accountSameAs": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "accountAria": "Solde de {account} du {from} au {until} : {start} au début, {end} à la fin",
+  "@accountAria": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryOver": "{days, plural, =0{Dépassée, au dernier jour du mois.} one{Dépassée, à {days} jour de la fin du mois.} other{Dépassée, à {days} jours de la fin du mois.}}",
+  "@categoryOver": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryEmpty": "Plus rien à dépenser d’ici au {day}.",
+  "@categoryEmpty": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryPlannedAll": "Les opérations à venir prendront tout ce qui reste.",
+  "categoryRunsOut": "À ce rythme, plus rien vers le {day}.",
+  "@categoryRunsOut": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryTooFast": "Vous dépensez {pace} par jour en moyenne. Pour tenir jusqu’au {day}, ce serait {allowed}.",
+  "@categoryTooFast": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      },
+      "allowed": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryLastDay": "De quoi dépenser {amount} aujourd’hui.",
+  "@categoryLastDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryPerDay": "De quoi dépenser {amount} par jour jusqu’au {day}.",
+  "@categoryPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryPace": "Jusqu’ici, vous en êtes à {amount} par jour.",
+  "@categoryPace": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryPlannedCounted": "Les opérations à venir sont déjà déduites.",
+  "categoryToWatch": "À surveiller",
+  "categoryMonthGone": "Mois écoulé",
+  "categoryBudgetSpent": "Budget dépensé",
+  "categoryCardAside": "De côté pour la carte, à la fin de chaque mois",
+  "categoryAssignedIn": "Attribué en {month} : {amount}",
+  "@categoryAssignedIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryOverspent": "Mois dépassé",
+  "categoryNothingBefore": "Rien de dépensé les mois d’avant.",
+  "categoryOneMonth": "{amount} dépensés en {month}.",
+  "@categoryOneMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryMoreThanHeld": "C’est plus que ce qu’elle contenait.",
+  "categoryRange": "Entre {low} et {high} dépensés par mois, sur {count} mois.",
+  "@categoryRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryOvers": "Dépassée {overs} mois sur {count}.",
+  "@categoryOvers": {
+    "placeholders": {
+      "overs": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categorySteady": "Environ {amount} chaque mois.",
+  "@categorySteady": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryVaries": "Entre {low} et {high} par mois.",
+  "@categoryVaries": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryAverage": "{amount} en moyenne, sur {count} mois.",
+  "@categoryAverage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryWhere": "Où, ce mois-ci",
+  "categoryWhereIn": "Où, en {month}",
+  "@categoryWhereIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryOtherPayees": "{count, plural, one{{count} autre} other{{count} autres}}",
+  "@categoryOtherPayees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noticesTitle": "Notifications",
   "noticesSummary": "Opérations à valider et banques",
   "noticesWhat": "Me prévenir",

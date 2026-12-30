@@ -10,16 +10,19 @@ import '../../core/money.dart';
 import '../../core/month.dart';
 import '../../data/budget_repository.dart';
 import '../../data/database.dart';
+import '../../import/rules.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../icons.dart';
 import '../labels.dart';
 import '../panel.dart';
+import '../stats/stats_cards.dart' show LinkButton;
 import '../transactions/day_picker.dart';
 import '../transactions/split_view.dart';
 import '../transactions/transaction_form.dart';
 import '../widgets.dart';
 import 'account_widgets.dart';
+import 'transaction_detail.dart';
 
 /// One transaction of the register, with what its row says about it.
 class RegisterLine {
@@ -58,6 +61,34 @@ class RegisterLine {
   bool get asks => t.pending || duplicateOf != null || unfiled;
 }
 
+/// What the register says of the category of [t]: nothing where one means
+/// nothing.
+String registerCategory(BudgetData data, TransactionRow t) {
+  if (t.transferId != null) return l10n.commonTransfer;
+  final account = data.accounts.where((a) => a.id == t.accountId).firstOrNull;
+  if (account?.kind == 'tracking') return '';
+  if (t.inflow) return l10n.registerInflow;
+  if (splitCategoryLabel(t) case final split?) return split;
+  final category = data.categories
+      .where((c) => c.id == t.categoryId)
+      .firstOrNull;
+  if (category != null) return category.name;
+  return t.payee == openingPayee ? '' : l10n.commonNoCategory;
+}
+
+/// Whether [t] waits for a review under the category its payee's rule gave.
+bool filedByRule(BudgetData data, TransactionRow t) =>
+    t.pending &&
+    t.categoryId != null &&
+    payeeFor(
+          t.bankLabel,
+          data.payees,
+          data.payeeRules,
+          amount: t.amount,
+          accountId: t.accountId,
+        )?.categoryId ==
+        t.categoryId;
+
 /// What the rows, panes and sheets of the register do, against the budget.
 class RegisterActions {
   RegisterActions(this.context, this.ref, this.data);
@@ -72,6 +103,9 @@ class RegisterActions {
 
   void open(TransactionRow t) =>
       showTransactionForm(context, ref, transaction: t);
+
+  /// What there is to know of [t], from which it is changed.
+  void show(TransactionRow t) => showTransactionDetail(context, ref, t.id);
 
   Future<void> toggle(TransactionRow t) =>
       _run((repo) => repo.setCleared(t, !t.cleared));
@@ -401,7 +435,7 @@ class PhoneRow extends StatelessWidget {
         border: first ? null : Border(top: BorderSide(color: c.line)),
       ),
       child: Tappable(
-        onTap: selecting ? onCheck : () => actions.open(t),
+        onTap: selecting ? onCheck : () => actions.show(t),
         onLongPress: onCheck,
         selected: selecting ? checked : null,
         radius: 0,
@@ -1121,7 +1155,18 @@ class _InlineEditorState extends ConsumerState<InlineEditor> {
             onPick: (day) => setState(() => _date = dayKey(day)),
           ),
         ),
-        RegisterColumn.payee: field(l10n.commonPayee, _payee),
+        RegisterColumn.payee: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            field(l10n.commonPayee, _payee),
+            LinkButton(
+              label: l10n.detailOpen,
+              icon: PcIcons.chevR,
+              onTap: () => widget.actions.show(_t),
+            ),
+          ],
+        ),
         RegisterColumn.category: picker(
           l10n.commonCategory,
           categoryName,

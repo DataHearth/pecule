@@ -5,6 +5,7 @@ import 'package:pecule/budget/stats.dart';
 import 'package:pecule/core/month.dart';
 import 'package:pecule/data/database.dart';
 
+const _november = Month(2026, 11);
 const _december = Month(2026, 12);
 final _today = DateTime(2026, 12, 20);
 
@@ -322,7 +323,6 @@ void main() {
     expect(now.pace, 1420);
     expect(now.running[20], 100400);
     expect(expectedBy(now, 1420, 31), 100400 + 1420 * 11);
-    expect(expectedBy(now, 1420, 31, 0.8), 100400 + 12496);
     final november = monthPace(_lines, const Month(2026, 11), _today);
     expect(november.day, 30);
     expect(november.spent, 122000);
@@ -333,8 +333,6 @@ void main() {
     expect(incomeIn(_data, _december), 295000);
     expect(incomeIn(_data, const Month(2026, 11)), 300000);
     expect(incomeIn(_data, const Month(2026, 10)), 295000);
-    expect(savedShare(295000, 100400), closeTo(65.97, 0.01));
-    expect(savedShare(0, 100), 0);
   });
 
   test('balances, worth and loans on a day', () {
@@ -374,11 +372,6 @@ void main() {
     expect(bufferDays(_data, const [], _december, _today), isNull);
   });
 
-  test('day-to-day spending per weekday, Monday first', () {
-    expect(weekdayAverages(_lines, _today), [2343, 0, 0, 7000, 1429, 429, 0]);
-    expect(weekdayAverages(const [], _today), List.filled(7, 0));
-  });
-
   test('payees by what went to them', () {
     expect(topPayees(_lines, DateTime(2026, 12), _today, count: 3), [
       (payee: 'Loyer décembre', total: 72000, count: 1),
@@ -408,21 +401,19 @@ void main() {
     expect(savesAhead(_data.categories[6], _december), isTrue);
     expect(savesAhead(_data.categories[0], _december), isFalse);
 
-    final goals = goalForecasts(_data, _budget, extra: 5000);
+    final goals = goalForecasts(_data, _budget);
     expect([for (final g in goals) g.line.category.id], ['trip', 'emerg']);
     final trip = goals.first;
     expect(trip.have, 42000);
     expect(trip.left, 108000);
     expect(trip.rate, 14000);
     expect(trip.months, 8);
-    expect(trip.monthsWithExtra, 6);
     expect(trip.dueIn, 7);
     expect(trip.late, isTrue);
     expect(trip.share, 28);
     final emergency = goals.last;
     expect(emergency.rate, 30000);
     expect(emergency.months, 19);
-    expect(emergency.monthsWithExtra, 17);
     expect(emergency.dueIn, isNull);
     expect(emergency.late, isFalse);
   });
@@ -436,14 +427,6 @@ void main() {
     expect(
       [for (final r in list) (r.line.category.id, r.day, r.perDay)],
       [('fun', 0, 150), ('eat', 23, 450)],
-    );
-    // At twice the pace, the groceries run out on the 46th: still not this
-    // month. At ten times, on the 26th.
-    expect(risks(_budget, _lines, _today, factor: 2).length, 2);
-    final fast = risks(_budget, _lines, _today, factor: 10);
-    expect(
-      [for (final r in fast) (r.line.category.id, r.day)],
-      [('fun', 0), ('eat', 21), ('food', 26)],
     );
   });
 
@@ -474,6 +457,61 @@ void main() {
     ]);
     expect(shifts(_lines, const Month(2026, 10), _today), isNull);
     expect(shifts(const [], _december, _today), isNull);
+  });
+
+  test('a month gone by strays from the months before it, whole', () {
+    expect(shifts(_lines, const Month(2026, 11), _today), isNotEmpty);
+    // Two months against the one before them: usual spending counts twice,
+    // the month in progress for the share of it gone by.
+    final october = {
+      for (final s in shifts(_lines, _november, _today, threshold: 0)!)
+        s.categoryId: s.usual,
+    };
+    final both = shifts(_lines, _december, _today, count: 2, threshold: 0)!;
+    final food = both.singleWhere((s) => s.categoryId == 'food');
+    // The line of the 25th is still to come.
+    expect(food.now, 50000);
+    expect(food.usual, (october['food']! * (1 + 20 / 31)).round());
+    expect(monthsBefore(_lines, _december, 5), const [
+      Month(2026, 10),
+      Month(2026, 11),
+    ]);
+    expect(monthsBefore(const [], _december, 5), isEmpty);
+  });
+
+  test('the recurring charges still to come this month', () {
+    // The gym every week from the 22nd; the rent waits for January.
+    expect(chargesAhead(_data, _today), {22: 1000, 29: 1000});
+    expect(chargesAhead(_data, DateTime(2026, 12, 29)), isEmpty);
+  });
+
+  test('how much of a loan is paid back', () {
+    TransactionRow line(String date, int amount) =>
+        _txn(date, amount, account: 'loan');
+    int? on(List<TransactionRow> lines, [DateTime? day]) => repaidShare(
+      BudgetData(
+        groups: const [],
+        categories: const [],
+        accounts: const [],
+        assignments: const [],
+        transactions: lines,
+        scheduled: const [],
+      ),
+      'loan',
+      day ?? _today,
+    );
+    final loan = [
+      line('2026-07-01', -100000),
+      line('2026-08-05', 30000),
+      // Interest and payment of one day count together.
+      line('2026-09-05', -5000),
+      line('2026-09-05', 30000),
+    ];
+    expect(on(loan), 55);
+    expect(on(loan, DateTime(2026, 8, 31)), 30);
+    expect(on(loan, DateTime(2026, 7, 31)), isNull);
+    expect(on([...loan, line('2026-10-01', 45000)]), isNull);
+    expect(on(const []), isNull);
   });
 
   test('spending per category over several months', () {
@@ -529,9 +567,6 @@ void main() {
       28200,
     );
     expect(monthlyTrend(const [5]), 0);
-    expect(bufferAhead(43, 2.4, 6, gain: 28200, recentGain: 28200), 57);
-    expect(bufferAhead(43, 2.4, 6, gain: 14100, recentGain: 28200), 50);
-    expect(bufferAhead(10, -3, 6, gain: 0, recentGain: 0), 0);
     expect(worthAhead(1579057, 28200, 12), 1917457);
     expect(worthAhead(1579057, 28200, 12, 0.7), 1579057 + 236880);
   });

@@ -20,13 +20,14 @@ import '../bank/bank_link.dart';
 import 'accounts_screen.dart' show deleteAccount;
 import 'loan_fields.dart';
 import 'register_rows.dart';
+import 'transaction_detail.dart';
 
 /// What can be done with one transaction, in a sheet over the phone's list.
 Future<void> showLineMenu(
   BuildContext context,
   RegisterLine line,
   RegisterActions actions, {
-  required VoidCallback onSelect,
+  VoidCallback? onSelect,
 }) {
   return showPanel(context, (sheet) {
     final c = sheet.colors;
@@ -125,7 +126,8 @@ Future<void> showLineMenu(
               ),
             ),
             item(PcIcons.edit, l10n.commonEdit, () => actions.open(t)),
-            item(PcIcons.circle, l10n.registerSelect, onSelect),
+            if (onSelect != null)
+              item(PcIcons.circle, l10n.registerSelect, onSelect),
             item(
               PcIcons.plus,
               l10n.registerDuplicate,
@@ -346,6 +348,8 @@ class LineDetail extends StatelessWidget {
                 actions.delete([t]);
               },
             ),
+            const SizedBox(height: 18),
+            TransactionCards(t, data: actions.data),
           ],
         ),
       ),

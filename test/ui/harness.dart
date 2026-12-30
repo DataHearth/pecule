@@ -60,6 +60,11 @@ late MemoryBudgetFiles budgetFiles;
 /// [testApp] prepares the budget.
 late DeviceDatabase testDevice;
 
+/// The preferences of a device where the card over the transactions of an
+/// account is folded, for tests that look for one of them: a list only builds
+/// what is close to the screen.
+const foldedCard = {'account_card': 'false'};
+
 /// The notifications of the device in a [testApp] test, set before [testApp]
 /// prepares the budget.
 late FakeNotices notices;

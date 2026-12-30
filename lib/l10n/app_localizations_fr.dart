@@ -1761,15 +1761,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un objectif indique combien attribuer chaque mois.';
 
   @override
-  String get budgetHistory => '6 derniers mois';
-
-  @override
   String get budgetAssigned => 'Attribué';
-
-  @override
-  String budgetHistoryLabel(String first, String last, String note) {
-    return 'Attribué et dépensé par mois, de $first à $last. $note';
-  }
 
   @override
   String get budgetMonthActivity => 'Activité du mois';
@@ -2432,16 +2424,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get budgetRemoveGoal => 'L’objectif et la note sont supprimés.';
-
-  @override
-  String budgetHistoryAverage(String spent, String assigned) {
-    return 'En moyenne, $spent dépensés et $assigned attribués par mois.';
-  }
-
-  @override
-  String budgetHistoryNoSpending(String assigned) {
-    return 'Aucune dépense en six mois — $assigned mis de côté par mois en moyenne.';
-  }
 
   @override
   String budgetAssignAmount(String amount) {
@@ -5238,67 +5220,394 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get statsSimple => 'Vue simple';
-
-  @override
-  String get statsAdvanced => 'Vue avancée';
-
-  @override
-  String get statsDetail => 'Niveau de détail';
-
-  @override
   String get statsExport => 'Exporter en CSV';
 
   @override
-  String get statsExportView => 'Exporter cette vue en CSV';
-
-  @override
-  String get statsSections => 'Rubriques';
-
-  @override
-  String get statsSection => 'Rubrique';
-
-  @override
-  String get statsFilters => 'Filtres';
-
-  @override
-  String get statsGroups => 'Groupes';
-
-  @override
-  String get statsAllCategoriesShort => 'Toutes catégories';
-
-  @override
-  String get statsAllAccountsShort => 'Tous comptes';
-
-  @override
-  String get statsAllCategories => 'Toutes les catégories';
-
-  @override
-  String get statsQuarter => '3 derniers mois';
-
-  @override
   String get statsYear => 'Cette année';
-
-  @override
-  String get statsGroupBy => 'Regrouper par';
-
-  @override
-  String get statsShowTable => 'Voir en tableau';
-
-  @override
-  String get statsShowChart => 'Voir le graphique';
-
-  @override
-  String get statsMore => 'Voir le détail';
-
-  @override
-  String get statsHypotheses => 'Hypothèses';
 
   @override
   String get statsEstimate => 'Estimation';
 
   @override
   String get statsOthers => 'Autres';
+
+  @override
+  String get statsAskHold => 'Allez-vous tenir le mois ?';
+
+  @override
+  String get statsAskHeld => 'Avez-vous tenu le mois ?';
+
+  @override
+  String get statsAskBudget => 'Avez-vous tenu votre budget ?';
+
+  @override
+  String get statsAskUnusual => 'Qu’est-ce qui sort de l’ordinaire ?';
+
+  @override
+  String get statsAskWorth => 'Est-ce que vous avancez ?';
+
+  @override
+  String statsHoldYes(String amount, String day) {
+    return 'Oui, avec $amount de marge au $day.';
+  }
+
+  @override
+  String statsHoldNo(String amount, String day) {
+    return 'Non, il manquerait environ $amount au $day.';
+  }
+
+  @override
+  String statsHoldRateYes(String pace, String most) {
+    return 'Vous dépensez $pace par jour en ce moment. Vous pouvez aller jusqu’à $most.';
+  }
+
+  @override
+  String statsHoldRateNo(String most, String pace) {
+    return 'Pour rester dans le budget : $most par jour d’ici là, contre $pace en ce moment.';
+  }
+
+  @override
+  String statsHoldOver(String amount) {
+    return 'Vous avez déjà dépensé $amount de plus que ce qui est attribué.';
+  }
+
+  @override
+  String get statsNothingAssigned =>
+      'Rien n’est attribué à vos catégories sur cette période.';
+
+  @override
+  String get statsNoSpending => 'Aucune dépense sur cette période.';
+
+  @override
+  String statsHeldYes(String amount) {
+    return 'Oui, avec $amount de marge.';
+  }
+
+  @override
+  String statsHeldNo(String amount) {
+    return 'Non, vous avez dépensé $amount de plus que prévu.';
+  }
+
+  @override
+  String statsHeldText(String spent, String assigned) {
+    return '$spent dépensés pour $assigned attribués.';
+  }
+
+  @override
+  String statsHeldTextSoFar(String spent, String assigned) {
+    return '$spent dépensés à ce jour pour $assigned attribués.';
+  }
+
+  @override
+  String get statsWhatIfDaily => 'Et si vous dépensiez, par jour';
+
+  @override
+  String get statsWatchTitle => 'Catégories à surveiller';
+
+  @override
+  String get statsWatchNone =>
+      'Aucune ne risque de dépasser d’ici la fin du mois.';
+
+  @override
+  String get statsOverTitle => 'Catégories dépassées';
+
+  @override
+  String get statsOverNone => 'Aucune n’a dépassé ce qu’elle avait.';
+
+  @override
+  String statsRunsOut(String day) {
+    return 'Vide le $day';
+  }
+
+  @override
+  String statsLeftShort(String amount) {
+    return 'Reste $amount';
+  }
+
+  @override
+  String statsTooMuch(String amount) {
+    return '$amount de trop';
+  }
+
+  @override
+  String statsMonthsOver(int months, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months mois',
+      one: '$months mois',
+    );
+    return '$_temp0 sur $count';
+  }
+
+  @override
+  String get statsByMonth => 'Mois par mois';
+
+  @override
+  String get statsAssignedTitle => 'Attribué';
+
+  @override
+  String get statsLeftOver => 'Marge';
+
+  @override
+  String statsMonthAria(String month, String spent, String assigned) {
+    return '$month : $spent dépensés pour $assigned attribués';
+  }
+
+  @override
+  String statsHalfIn(String name) {
+    return '$name : plus de la moitié.';
+  }
+
+  @override
+  String statsTopIn(String name, String share) {
+    return '$name en tête, avec $share.';
+  }
+
+  @override
+  String statsSpentTotal(String amount) {
+    return '$amount dépensés en tout.';
+  }
+
+  @override
+  String statsSpentPerMonth(String amount, String average) {
+    return '$amount dépensés, soit $average par mois en moyenne.';
+  }
+
+  @override
+  String statsCascadeLeft(String left, String income) {
+    return 'Il vous reste $left sur $income.';
+  }
+
+  @override
+  String statsCascadeWasLeft(String left, String income) {
+    return 'Il vous est resté $left sur $income.';
+  }
+
+  @override
+  String statsCascadeOver(String amount) {
+    return 'Vous avez dépensé $amount de plus que reçu.';
+  }
+
+  @override
+  String get statsCascadeText =>
+      'Chaque barre part de là où la précédente s’arrête. Ouvrez une ligne pour voir ce qu’elle contient.';
+
+  @override
+  String statsFromAccount(String account) {
+    return 'Payé avec $account uniquement.';
+  }
+
+  @override
+  String get statsReceived => 'Reçu';
+
+  @override
+  String get statsRemains => 'Il reste';
+
+  @override
+  String get statsMissing => 'Il manque';
+
+  @override
+  String get statsUsualMark =>
+      'Le trait marque ce que vous dépensez d’habitude.';
+
+  @override
+  String get statsUsualMarkSoFar =>
+      'Le trait marque ce que vous dépensez d’habitude à la même date.';
+
+  @override
+  String get statsWho => 'Chez qui';
+
+  @override
+  String get statsRecurring => 'Ce qui revient tout seul';
+
+  @override
+  String statsAllCharges(int count) {
+    return 'Voir les $count échéances';
+  }
+
+  @override
+  String statsAllTrends(int count) {
+    return 'Voir les $count catégories';
+  }
+
+  @override
+  String get statsLess => 'Réduire';
+
+  @override
+  String statsUnusualMore(String name, String amount) {
+    return '$name : $amount de plus que d’habitude.';
+  }
+
+  @override
+  String statsUnusualLess(String name, String amount) {
+    return '$name : $amount de moins que d’habitude.';
+  }
+
+  @override
+  String statsUnusualBase(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'aux $months mois précédents',
+      one: 'au mois précédent',
+    );
+    return 'Comparé $_temp0.';
+  }
+
+  @override
+  String statsUnusualBaseSoFar(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'aux $months mois précédents',
+      one: 'au mois précédent',
+    );
+    return 'Comparé $_temp0, à la même date.';
+  }
+
+  @override
+  String statsUnusualLeast(String amount) {
+    return 'Les écarts de moins de $amount sont laissés de côté.';
+  }
+
+  @override
+  String get statsMoreThanUsual => 'Plus que d’habitude';
+
+  @override
+  String get statsLessThanUsual => 'Moins que d’habitude';
+
+  @override
+  String get statsTrend => 'Catégorie par catégorie';
+
+  @override
+  String statsTrendMean(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'des $months mois précédents',
+      one: 'du mois précédent',
+    );
+    return 'Moyenne $_temp0.';
+  }
+
+  @override
+  String get statsTrendPeriod => 'Total de la période et moyenne par mois.';
+
+  @override
+  String statsStopsAt(String month, String day) {
+    return '$month s’arrête au $day.';
+  }
+
+  @override
+  String get statsTrendColumn => 'Évolution';
+
+  @override
+  String statsWorthUp(String amount, String month) {
+    return 'Oui, $amount de mieux qu’en $month.';
+  }
+
+  @override
+  String statsWorthDown(String amount, String month) {
+    return 'Non, $amount de moins qu’en $month.';
+  }
+
+  @override
+  String statsWorthFlat(String month) {
+    return 'Vous en êtes au même point qu’en $month.';
+  }
+
+  @override
+  String statsWorthStart(String amount) {
+    return 'Vous êtes à $amount.';
+  }
+
+  @override
+  String get statsWorthHistory => 'Évolution du patrimoine net';
+
+  @override
+  String get statsYouHave => 'Ce que vous avez';
+
+  @override
+  String get statsYouOwe => 'Ce que vous devez';
+
+  @override
+  String statsRepaid(String share) {
+    return 'Remboursé à $share';
+  }
+
+  @override
+  String statsGoalLeft(String left) {
+    return 'Reste $left';
+  }
+
+  @override
+  String statsGoalLeftDue(String left, String month) {
+    return 'Reste $left, prévu pour $month';
+  }
+
+  @override
+  String statsWithoutIncome(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '$days jour',
+    );
+    return 'Vous pourriez tenir $_temp0 sans revenu.';
+  }
+
+  @override
+  String get statsWithoutIncomeText =>
+      'Ce qu’il y a sur vos comptes, au rythme de dépense des trois derniers mois.';
+
+  @override
+  String statsLastMonths(int count) {
+    return '$count derniers mois';
+  }
+
+  @override
+  String get statsAllTime => 'Depuis le début';
+
+  @override
+  String get statsCustom => 'Choisir les mois…';
+
+  @override
+  String get statsPickRange => 'Choisir les mois';
+
+  @override
+  String get statsPickFirst => 'Touchez le premier mois, puis le dernier.';
+
+  @override
+  String statsPickLast(String month) {
+    return 'Touchez le dernier mois, ou gardez $month seul.';
+  }
+
+  @override
+  String get statsPreviousPeriod => 'Période précédente';
+
+  @override
+  String get statsNextPeriod => 'Période suivante';
+
+  @override
+  String get statsPreviousYear => 'Année précédente';
+
+  @override
+  String get statsNextYear => 'Année suivante';
+
+  @override
+  String statsShowPeriod(String period) {
+    return 'Afficher $period';
+  }
+
+  @override
+  String get statsOptions => 'Options';
+
+  @override
+  String get statsAsTables => 'Voir en tableaux';
+
+  @override
+  String get statsAsCharts => 'Voir en graphiques';
 
   @override
   String get statsTotal => 'Total';
@@ -5317,100 +5626,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statsIncome => 'Revenus';
 
   @override
-  String get statsKept => 'Mis de côté';
-
-  @override
   String get statsWhere => 'Où part l’argent ?';
-
-  @override
-  String get statsPace => 'Rythme du mois';
-
-  @override
-  String get statsHeld => 'Budget tenu ?';
-
-  @override
-  String get statsHabits => 'Vos habitudes';
-
-  @override
-  String get statsFixedCharges => 'Charges fixes et abonnements';
-
-  @override
-  String get statsBuffer => 'Matelas';
 
   @override
   String get statsWorth => 'Patrimoine';
 
   @override
-  String get statsTopPayeesNow => 'Vos cinq premiers tiers ce mois-ci';
-
-  @override
-  String statsNowSay(String spent, String income) {
-    return 'Vous avez dépensé $spent sur $income de revenus.';
-  }
-
-  @override
-  String statsNoComparison(String month) {
-    return 'Rien à comparer en $month';
-  }
-
-  @override
-  String statsKeptShare(String share) {
-    return '$share de vos revenus, à ce jour';
-  }
-
-  @override
-  String statsTopShare(String name, String share) {
-    return '$name est votre premier poste : $share de vos dépenses.';
-  }
-
-  @override
-  String statsPaceAria(String day, String now, String before, String month) {
-    return 'Dépenses cumulées jour par jour : $now au $day, contre $before en $month à la même date';
-  }
-
-  @override
-  String statsPaceAlone(String day, String amount) {
-    return 'Au $day, vous avez dépensé $amount. Le mois dernier servira de repère dès qu’il aura des dépenses.';
-  }
-
-  @override
-  String statsTodayMark(String amount) {
-    return 'Aujourd’hui : $amount';
-  }
-
-  @override
   String statsAtDay(String day) {
     return 'Au $day';
   }
-
-  @override
-  String get statsThisMonthLower => 'ce mois-ci';
-
-  @override
-  String statsSpentOf(String spent, String assigned) {
-    return '$spent sur $assigned';
-  }
-
-  @override
-  String statsOverBy(String amount, String names) {
-    return 'Dépassement de $amount ($names)';
-  }
-
-  @override
-  String statsWeekSay(String weekday, String amount) {
-    return 'Le $weekday est votre jour le plus dépensier : $amount en moyenne, hors charges fixes.';
-  }
-
-  @override
-  String get statsNoWeek => 'Pas encore de dépenses au quotidien à comparer.';
-
-  @override
-  String statsWeekdayAria(String weekday, String amount) {
-    return '$weekday : $amount en moyenne';
-  }
-
-  @override
-  String get statsOnAverage => 'en moyenne';
 
   @override
   String statsFixedSay(String month, String year) {
@@ -5421,124 +5645,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statsNoFixed => 'Aucune opération récurrente planifiée.';
 
   @override
-  String statsDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days jours',
-      one: '$days jour',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get statsNoBuffer =>
       'Pas encore assez de dépenses pour mesurer votre avance.';
-
-  @override
-  String statsSparkAria(int months, String from, String to) {
-    String _temp0 = intl.Intl.pluralLogic(
-      months,
-      locale: localeName,
-      other: '$months mois',
-      one: 'un mois',
-    );
-    return 'Évolution sur $_temp0, de $from à $to';
-  }
 
   @override
   String get statsNoGoals => 'Aucun objectif d’épargne en cours.';
 
   @override
-  String statsReachedIn(String month) {
-    return 'Au rythme actuel : atteint en $month';
-  }
-
-  @override
-  String get statsReached => 'Objectif atteint';
-
-  @override
-  String get statsNoRate => 'Rien de versé ces trois derniers mois';
-
-  @override
-  String statsLateBy(int months, String due) {
-    String _temp0 = intl.Intl.pluralLogic(
-      months,
-      locale: localeName,
-      other: '$months mois',
-      one: '$months mois',
-    );
-    return '$_temp0 après l’échéance ($due)';
-  }
-
-  @override
-  String get statsBreakdown => 'Répartition';
-
-  @override
-  String get statsChanged => 'Ce qui a changé';
-
-  @override
-  String get statsShare => 'Part';
-
-  @override
   String get statsMonth => 'Mois';
-
-  @override
-  String get statsVersusAverage => '/ moyenne';
 
   @override
   String get statsSpentLower => 'dépensés';
 
   @override
-  String statsBreakdownSay(
-    String total,
-    String period,
-    String top,
-    String share,
-  ) {
-    return '$total dépensés · $period. $top en tête avec $share.';
-  }
-
-  @override
-  String get statsCloseFilter => 'Fermer le filtre';
-
-  @override
-  String get statsNoMatch => 'Aucune dépense ne correspond à ces filtres.';
-
-  @override
-  String statsMonthsTitle(String count) {
-    String _temp0 = intl.Intl.selectLogic(count, {
-      '1': 'Ce mois-ci',
-      '2': 'Deux derniers mois',
-      '3': 'Trois derniers mois',
-      '6': 'Six derniers mois',
-      'other': '$count derniers mois',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String statsAverage(String amount) {
-    return 'Moyenne $amount';
-  }
-
-  @override
-  String statsChangedSay(String name) {
-    return '$name est le poste qui s’écarte le plus de vos habitudes.';
-  }
-
-  @override
   String get statsNothingChanged =>
-      'Rien ne s’écarte nettement de vos habitudes ce mois-ci.';
+      'Rien ne s’écarte nettement de vos habitudes.';
 
   @override
   String get statsNoHistory => 'Pas encore de mois précédent pour comparer.';
-
-  @override
-  String get statsUp => 'En hausse';
-
-  @override
-  String get statsDown => 'En baisse';
 
   @override
   String get statsUsual => 'D’habitude';
@@ -5556,20 +5680,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statsNoWorth => 'Aucun compte n’a encore de solde.';
 
   @override
-  String statsIncomeSay(String share) {
-    return 'Sur la période, vous avez gardé $share de vos revenus.';
-  }
-
-  @override
-  String get statsSaved => 'Épargné';
-
-  @override
-  String get statsSavingRate => 'Taux d’épargne';
-
-  @override
-  String get statsOfIncome => 'des revenus';
-
-  @override
   String get statsPerMonth => 'Par mois';
 
   @override
@@ -5582,11 +5692,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statsExpensesLower => 'dépenses';
 
   @override
-  String statsSavedLower(String share) {
-    return 'épargné ($share)';
-  }
-
-  @override
   String statsIncomeAria(
     String month,
     String income,
@@ -5597,31 +5702,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get statsWorthTitle => 'Actifs, dettes et patrimoine net';
-
-  @override
   String get statsNet => 'Net';
-
-  @override
-  String statsWorthAdvancedSay(String net, String change, String month) {
-    return 'Patrimoine net : $net, soit $change depuis $month.';
-  }
-
-  @override
-  String statsWorthAria(String month, String assets, String debts, String net) {
-    return '$month : actifs $assets, dettes $debts, patrimoine net $net';
-  }
-
-  @override
-  String get statsAccountShares => 'Part de chaque compte';
-
-  @override
-  String statsAccountsSay(String assets, String debts) {
-    return 'Actifs : $assets. Dettes : $debts.';
-  }
-
-  @override
-  String get statsEndOfMonth => 'Fin de mois';
 
   @override
   String get statsRange => 'Fourchette';
@@ -5631,9 +5712,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get statsExpectedLower => 'attendu';
-
-  @override
-  String get statsSpentSingular => 'dépensé';
 
   @override
   String statsAssigned(String amount) {
@@ -5656,34 +5734,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get statsAtRisk => 'Catégories qui risquent de dépasser';
-
-  @override
   String get statsAlreadyOver => 'Déjà dépassée';
 
   @override
   String get statsWatch => 'À surveiller';
-
-  @override
-  String statsRunsOutOn(int day) {
-    return 'Le $day';
-  }
-
-  @override
-  String statsLeftAt(String left, String perDay) {
-    return 'Reste $left, à $perDay par jour';
-  }
-
-  @override
-  String get statsDailySpending => 'Dépenses variables par jour';
-
-  @override
-  String get statsDailySpendingLower => 'dépenses variables par jour';
-
-  @override
-  String statsEndNote(String fixed) {
-    return 'Charges fixes déjà payées : $fixed. Fourchette : ± 20 % sur les jours restants.';
-  }
 
   @override
   String get statsDay => 'Jour';
@@ -5720,9 +5774,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statsAlertLower => 'seuil d’alerte';
 
   @override
-  String get statsLowPoint => 'Point bas';
-
-  @override
   String get statsLowPointLower => ' · point bas';
 
   @override
@@ -5756,22 +5807,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statsMovement => 'Mouvement';
 
   @override
-  String get statsGoalsDateSay =>
-      'Date d’arrivée de chaque objectif au versement mensuel actuel.';
-
-  @override
-  String statsGoalsStatus(int late) {
-    String _temp0 = intl.Intl.pluralLogic(
-      late,
-      locale: localeName,
-      other: '$late objectifs arriveraient après leur échéance',
-      one: '$late objectif arriverait après son échéance',
-      zero: 'Tous vos objectifs sont dans les temps',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get statsGoalReached => 'Atteint';
 
   @override
@@ -5789,36 +5824,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get statsOnTime => 'Dans les temps';
-
-  @override
-  String get statsWhatIf => 'Et si j’ajoutais, par mois et par objectif ?';
-
-  @override
-  String get statsWhatIfLower => 'versement supplémentaire';
-
-  @override
-  String get statsRateNote =>
-      'Versement actuel : moyenne des trois derniers mois.';
-
-  @override
   String get statsReachedOn => 'Atteint en';
 
   @override
   String get statsLeft => 'Reste';
-
-  @override
-  String get statsBufferAhead => 'Matelas dans six mois';
-
-  @override
-  String statsBufferAheadSay(String days) {
-    return 'Contre $days aujourd’hui, si vous continuez à épargner au même rythme.';
-  }
-
-  @override
-  String statsBufferAria(String now, String later) {
-    return 'Matelas : $now aujourd’hui, $later estimés dans six mois';
-  }
 
   @override
   String get statsNetSaving => 'Épargne nette par mois';
@@ -5851,7 +5860,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get statsWorthNote =>
-      'Épargne nette : moyenne des derniers mois. Fourchette : ± 30 %.';
+      'Épargne nette : moyenne des derniers mois. Fourchette : ± 30 %.';
 
   @override
   String get statsHeat => 'Le mois, jour par jour';
@@ -5868,97 +5877,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get statsHeatEmpty => 'Aucune dépense ce mois-ci pour l’instant.';
-
-  @override
-  String get statsByWeekday => 'Selon le jour de la semaine';
-
-  @override
   String get statsAverageColumn => 'Moyenne';
-
-  @override
-  String get statsPayeesTitle => 'Vos premiers tiers';
-
-  @override
-  String get statsPayeesSay =>
-      'Sur six mois : nombre d’opérations, total et panier moyen.';
 
   @override
   String get statsCount => 'Nombre';
 
   @override
   String get statsBasket => 'Panier moyen';
-
-  @override
-  String get statsNoPayees => 'Aucune dépense sur six mois.';
-
-  @override
-  String statsFromTo(String fromNumber, String from, String to) {
-    String _temp0 = intl.Intl.selectLogic(fromNumber, {
-      '4': 'D’',
-      '8': 'D’',
-      '10': 'D’',
-      'other': 'De ',
-    });
-    return '$_temp0$from à $to';
-  }
-
-  @override
-  String get statsSinceJanuary => 'Depuis janvier';
-
-  @override
-  String statsDataSince(String month) {
-    return 'Données depuis $month';
-  }
-
-  @override
-  String statsSpentLess(String share, String day) {
-    return '$share de moins qu’au $day';
-  }
-
-  @override
-  String statsSpentMore(String share, String day) {
-    return '$share de plus qu’au $day';
-  }
-
-  @override
-  String statsIncomeSame(String month) {
-    return 'Comme en $month';
-  }
-
-  @override
-  String statsIncomeMore(String amount, String month) {
-    return '$amount de plus qu’en $month';
-  }
-
-  @override
-  String statsIncomeLess(String amount, String month) {
-    return '$amount de moins qu’en $month';
-  }
-
-  @override
-  String statsPaceLess(String day, String amount, String month) {
-    return 'Au $day, vous avez dépensé $amount de moins qu’en $month à la même date.';
-  }
-
-  @override
-  String statsPaceMore(String day, String amount, String month) {
-    return 'Au $day, vous avez dépensé $amount de plus qu’en $month à la même date.';
-  }
-
-  @override
-  String get statsHeldAll => 'Toutes vos catégories sont dans les clous.';
-
-  @override
-  String statsHeldSome(int held, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      held,
-      locale: localeName,
-      other: '$held catégories',
-      one: '$held catégorie',
-    );
-    return '$_temp0 sur $count dans les clous.';
-  }
 
   @override
   String statsChargeLine(String cadence, String date) {
@@ -5971,33 +5896,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String statsBufferNow(String days) {
-    return 'Vous avez $days de dépenses d’avance.';
-  }
-
-  @override
-  String statsBufferMore(String days, int gap, String month) {
-    return 'Vous avez $days de dépenses d’avance, $gap de plus qu’en $month.';
-  }
-
-  @override
-  String statsBufferLess(String days, int gap, String month) {
-    return 'Vous avez $days de dépenses d’avance, $gap de moins qu’en $month.';
-  }
-
-  @override
   String get statsWorthSay => 'Ce que vous possédez, moins ce que vous devez.';
-
-  @override
-  String statsWorthSayChange(String change, int months) {
-    String _temp0 = intl.Intl.pluralLogic(
-      months,
-      locale: localeName,
-      other: '$months mois',
-      one: 'un mois',
-    );
-    return 'Ce que vous possédez, moins ce que vous devez : $change en $_temp0.';
-  }
 
   @override
   String get statsGoalsOnTime => 'Tous vos objectifs sont dans les temps.';
@@ -6014,87 +5913,23 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get statsTabSpendingText => 'Répartition, évolution, écarts';
+  String get statsFileAll => 'ensemble';
 
   @override
-  String get statsTabIncomeTitle => 'Revenus et épargne';
+  String get statsFileMonth => 'mois';
 
   @override
-  String get statsTabIncomeText => 'Ce qu’il vous reste';
-
-  @override
-  String get statsTabWorthText => 'Actifs, dettes, comptes';
-
-  @override
-  String get statsTabForecasts => 'Projections';
-
-  @override
-  String get statsTabForecastsText => 'Fin de mois, trésorerie, objectifs';
-
-  @override
-  String get statsTabHabits => 'Habitudes';
-
-  @override
-  String get statsTabHabitsText => 'Jours, semaine, tiers';
+  String get statsFileUnusual => 'ecarts';
 
   @override
   String get statsFileSpending => 'depenses';
 
   @override
-  String get statsFileIncome => 'revenus';
-
-  @override
   String get statsFileWorth => 'patrimoine';
-
-  @override
-  String get statsFileForecasts => 'projections';
-
-  @override
-  String get statsFileHabits => 'habitudes';
 
   @override
   String statsInProgress(String month) {
     return '$month · en cours';
-  }
-
-  @override
-  String statsEstimated(String label) {
-    return '$label · estimation';
-  }
-
-  @override
-  String statsAverageSay(String amount, String month) {
-    return 'En moyenne $amount par mois. $month est en cours.';
-  }
-
-  @override
-  String statsChangedMore(String amount, String usual) {
-    return '$amount de plus que d’habitude à cette date ($usual)';
-  }
-
-  @override
-  String statsChangedLess(String amount, String usual) {
-    return '$amount de moins que d’habitude à cette date ($usual)';
-  }
-
-  @override
-  String statsShareOfAssets(String type) {
-    return '$type · part des actifs';
-  }
-
-  @override
-  String statsShareOfDebts(String type) {
-    return '$type · part des dettes';
-  }
-
-  @override
-  String statsEndMore(String expected, String low, String high, String amount) {
-    return 'Au rythme actuel, vous finirez le mois à $expected (entre $low et $high), soit $amount de plus que ce qui est attribué.';
-  }
-
-  @override
-  String statsEndLess(String expected, String low, String high, String amount) {
-    return 'Au rythme actuel, vous finirez le mois à $expected (entre $low et $high), soit $amount de moins que ce qui est attribué.';
   }
 
   @override
@@ -6104,46 +5939,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get statsCashNone => 'aucune';
-
-  @override
-  String statsGoalLine(String left, String rate) {
-    return 'Reste $left, à $rate par mois';
-  }
-
-  @override
-  String statsGoalLineDue(String left, String rate, String due) {
-    return 'Reste $left, à $rate par mois · échéance : $due';
-  }
-
-  @override
-  String statsWithExtra(String extra, String when) {
-    return 'Avec $extra de plus : $when';
-  }
-
-  @override
-  String statsWithExtraSooner(String extra, String when, int months) {
-    String _temp0 = intl.Intl.pluralLogic(
-      months,
-      locale: localeName,
-      other: '$months mois',
-      one: '$months mois',
-    );
-    return 'Avec $extra de plus : $when, $_temp0 plus tôt';
-  }
-
-  @override
-  String get statsNotSoon => 'pas avant longtemps';
-
-  @override
-  String statsBufferNote(String pace, num days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'jours',
-      one: 'jour',
-    );
-    return 'Rythme récent : $pace $_temp0 par mois, ajusté selon l’épargne nette.';
-  }
 
   @override
   String statsWorthAheadSay(String expected, String low, String high) {
@@ -7989,6 +7784,602 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get updateAutoDesc =>
       'Une fois par jour, Pécule demande à GitHub quelle est la dernière version. Rien de votre budget n’est envoyé.';
+
+  @override
+  String get loanOwed => 'Il reste à rembourser';
+
+  @override
+  String get loanStart => 'Au départ';
+
+  @override
+  String get loanPaidBack => 'Déjà remboursé';
+
+  @override
+  String loanLeft(int count, String end) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensualités',
+      one: '$count mensualité',
+    );
+    return 'Encore $_temp0 : fini en $end.';
+  }
+
+  @override
+  String get loanOver => 'Prêt remboursé.';
+
+  @override
+  String loanSquares(int count, String share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payées, soit $share de la dette de départ.',
+      one: '$count payée, soit $share de la dette de départ.',
+      zero: 'Aucune payée pour l’instant.',
+    );
+    return 'Un carré, une mensualité. $_temp0';
+  }
+
+  @override
+  String get loanNoPayment => 'Pas encore de mensualité.';
+
+  @override
+  String get loanNoPaymentText =>
+      'La date de fin s’affichera dès la première, ou dès que vous la planifierez.';
+
+  @override
+  String get loanIrregular =>
+      'Des versements trop espacés pour prévoir la fin.';
+
+  @override
+  String get loanIrregularText =>
+      'Planifiez la mensualité pour voir la date de fin.';
+
+  @override
+  String get loanEndless => 'À ce rythme, la dette ne baisse pas.';
+
+  @override
+  String loanEndlessText(String payment) {
+    return '$payment par mois ne couvrent que les intérêts et les frais.';
+  }
+
+  @override
+  String get loanPaid => 'Payée';
+
+  @override
+  String get loanNext => 'Prochaine';
+
+  @override
+  String loanNextOn(String date) {
+    return 'Prochaine, le $date';
+  }
+
+  @override
+  String get loanToCome => 'À venir';
+
+  @override
+  String get loanMissed => 'Sans versement';
+
+  @override
+  String loanGridAria(int paid, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      paid,
+      locale: localeName,
+      other: '$paid mensualités payées',
+      one: '$paid mensualité payée',
+      zero: 'Aucune mensualité payée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left à venir',
+      one: '$left à venir',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get loanSplit => 'Où va votre mensualité';
+
+  @override
+  String loanSplitText(String paid, String principal) {
+    return 'Sur $paid, $principal font vraiment baisser la dette.';
+  }
+
+  @override
+  String loanSplitNone(String paid) {
+    return 'Sur $paid, rien ne fait baisser la dette : tout part en intérêts et en frais.';
+  }
+
+  @override
+  String get loanPrincipal => 'Dette remboursée';
+
+  @override
+  String get loanNoRate =>
+      'Aucun taux indiqué : la date de fin ne compte pas d’intérêts.';
+
+  @override
+  String get loanGiveRate => 'Indiquer le taux';
+
+  @override
+  String get loanSteps => 'Les étapes';
+
+  @override
+  String get loanStepNext => 'Prochaine étape';
+
+  @override
+  String loanStepIn(String share, String month) {
+    return '$share remboursés en $month.';
+  }
+
+  @override
+  String loanStepPaid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensualités payées',
+      one: '$count mensualité payée',
+      zero: 'Aucune mensualité payée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanStepWas(String amount) {
+    return 'Il restait $amount';
+  }
+
+  @override
+  String loanStepLeft(String amount) {
+    return 'Plus que $amount';
+  }
+
+  @override
+  String loanStepLast(String amount) {
+    return 'Une dernière mensualité de $amount';
+  }
+
+  @override
+  String get loanStepNothing => 'Plus rien à rembourser';
+
+  @override
+  String get loanWhatIf => 'Et si vous payiez plus ?';
+
+  @override
+  String loanTeaser(String extra, String time) {
+    return '$extra de plus par mois : fini $time plus tôt.';
+  }
+
+  @override
+  String get loanExtra => 'En plus chaque mois';
+
+  @override
+  String get loanOnce => 'En une fois, maintenant';
+
+  @override
+  String loanDoneIn(String end) {
+    return 'Fini en $end.';
+  }
+
+  @override
+  String get loanDoneNow => 'Remboursé dès maintenant.';
+
+  @override
+  String loanOtherwise(String end) {
+    return 'Sans rien changer, ce serait en $end.';
+  }
+
+  @override
+  String get loanWith => 'Avec';
+
+  @override
+  String get loanWithout => 'Sans rien changer';
+
+  @override
+  String get loanSooner => 'Terminé plus tôt de';
+
+  @override
+  String get loanLessInterest => 'Intérêts en moins';
+
+  @override
+  String get loanPenalty =>
+      'Hors indemnité de remboursement anticipé : à vérifier avec votre banque.';
+
+  @override
+  String loanChartAria(String end) {
+    return 'Dette restante, finie en $end';
+  }
+
+  @override
+  String loanYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years ans',
+      one: '$years an',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanMonths(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months mois',
+      one: '$months mois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanYearsMonths(String years, String months) {
+    return '$years et $months';
+  }
+
+  @override
+  String statsRepaidEnd(String share, String end) {
+    return 'Remboursé à $share, fini en $end';
+  }
+
+  @override
+  String loanRateYearly(String rate) {
+    return '$rate % par an';
+  }
+
+  @override
+  String get detailFirst => 'Première opération avec ce tiers';
+
+  @override
+  String get detailSecond => 'Deuxième opération avec ce tiers';
+
+  @override
+  String detailHabit(String habit) {
+    String _temp0 = intl.Intl.selectLogic(habit, {
+      'muchLess': 'Bien moins que d’habitude',
+      'less': 'Un peu moins que d’habitude',
+      'same': 'Comme d’habitude',
+      'more': 'Un peu plus que d’habitude',
+      'other': 'Bien plus que d’habitude',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String detailYear(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opérations',
+      one: '$count opération',
+    );
+    return '$_temp0 en 12 mois, $total au total.';
+  }
+
+  @override
+  String detailUsual(int count, String amount) {
+    return 'Moyenne des $count précédentes : $amount';
+  }
+
+  @override
+  String get detailThis => 'Cette opération';
+
+  @override
+  String detailVisitAria(String date, String amount) {
+    return '$date : $amount';
+  }
+
+  @override
+  String detailCategoryIn(String category, String month) {
+    return '$category en $month';
+  }
+
+  @override
+  String detailWeight(String share, String spent) {
+    return 'Cette opération pèse $share des $spent dépensés.';
+  }
+
+  @override
+  String detailAlone(String spent) {
+    return 'C’est la seule dépense de la catégorie : $spent.';
+  }
+
+  @override
+  String detailLeft(String amount) {
+    return 'Il reste $amount.';
+  }
+
+  @override
+  String get detailNoneLeft => 'Il ne reste rien.';
+
+  @override
+  String detailShort(String amount) {
+    return 'Il manque $amount.';
+  }
+
+  @override
+  String get detailOthers => 'Autres dépenses';
+
+  @override
+  String get detailRest => 'Reste';
+
+  @override
+  String get detailAddNote => 'Ajouter une note';
+
+  @override
+  String get detailOpen => 'Voir le détail';
+
+  @override
+  String accountUnder(String day) {
+    return 'Sous zéro vers le $day.';
+  }
+
+  @override
+  String accountOverdrawn(String amount) {
+    return 'À découvert de $amount.';
+  }
+
+  @override
+  String accountBack(String day) {
+    return 'Retour au-dessus de zéro vers le $day.';
+  }
+
+  @override
+  String accountNotBack(String day) {
+    return 'Rien de prévu ne le ramène au-dessus de zéro d’ici au $day.';
+  }
+
+  @override
+  String get accountUntilIncome =>
+      'De quoi tenir jusqu’à la prochaine rentrée d’argent.';
+
+  @override
+  String accountHolds(int days) {
+    return 'De quoi tenir les $days prochains jours.';
+  }
+
+  @override
+  String accountIncome(String payee, String day) {
+    return '$payee, le $day.';
+  }
+
+  @override
+  String accountLow(String low, String day) {
+    return 'Au plus bas $low le $day, selon les opérations planifiées et votre rythme de dépenses.';
+  }
+
+  @override
+  String get accountLowToday =>
+      'Il ne devrait pas descendre plus bas qu’aujourd’hui, selon les opérations planifiées et votre rythme de dépenses.';
+
+  @override
+  String get accountCardClear => 'Rien à rembourser.';
+
+  @override
+  String get accountCardReady => 'De quoi la rembourser en entier.';
+
+  @override
+  String accountCardShort(String missing) {
+    return 'Il manque $missing pour la rembourser.';
+  }
+
+  @override
+  String accountCardSay(String owed, String aside) {
+    return '$owed à rembourser, $aside de côté dans le budget.';
+  }
+
+  @override
+  String accountDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '$days jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountMonths(int months) {
+    return '$months mois';
+  }
+
+  @override
+  String accountUp(String amount, String period) {
+    return '$amount de plus en $period.';
+  }
+
+  @override
+  String accountDown(String amount, String period) {
+    return '$amount de moins en $period.';
+  }
+
+  @override
+  String accountFlat(String period) {
+    return 'Stable depuis $period.';
+  }
+
+  @override
+  String accountPerMonth(String amount) {
+    return 'Soit $amount par mois en moyenne.';
+  }
+
+  @override
+  String accountPut(String put, String rest) {
+    return 'Versements : $put. Variation de valeur : $rest.';
+  }
+
+  @override
+  String accountIn(String month) {
+    return 'Entré en $month';
+  }
+
+  @override
+  String accountOut(String month) {
+    return 'Sorti en $month';
+  }
+
+  @override
+  String accountSpent(String month) {
+    return 'Dépensé en $month';
+  }
+
+  @override
+  String accountPaidBack(String month) {
+    return 'Remboursé en $month';
+  }
+
+  @override
+  String accountMoreThan(String amount, String day) {
+    return '$amount de plus qu’au $day';
+  }
+
+  @override
+  String accountLessThan(String amount, String day) {
+    return '$amount de moins qu’au $day';
+  }
+
+  @override
+  String accountSameAs(String day) {
+    return 'Comme au $day';
+  }
+
+  @override
+  String accountAria(
+    String account,
+    String from,
+    String until,
+    String start,
+    String end,
+  ) {
+    return 'Solde de $account du $from au $until : $start au début, $end à la fin';
+  }
+
+  @override
+  String categoryOver(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dépassée, à $days jours de la fin du mois.',
+      one: 'Dépassée, à $days jour de la fin du mois.',
+      zero: 'Dépassée, au dernier jour du mois.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryEmpty(String day) {
+    return 'Plus rien à dépenser d’ici au $day.';
+  }
+
+  @override
+  String get categoryPlannedAll =>
+      'Les opérations à venir prendront tout ce qui reste.';
+
+  @override
+  String categoryRunsOut(String day) {
+    return 'À ce rythme, plus rien vers le $day.';
+  }
+
+  @override
+  String categoryTooFast(String pace, String allowed, String day) {
+    return 'Vous dépensez $pace par jour en moyenne. Pour tenir jusqu’au $day, ce serait $allowed.';
+  }
+
+  @override
+  String categoryLastDay(String amount) {
+    return 'De quoi dépenser $amount aujourd’hui.';
+  }
+
+  @override
+  String categoryPerDay(String amount, String day) {
+    return 'De quoi dépenser $amount par jour jusqu’au $day.';
+  }
+
+  @override
+  String categoryPace(String amount) {
+    return 'Jusqu’ici, vous en êtes à $amount par jour.';
+  }
+
+  @override
+  String get categoryPlannedCounted =>
+      'Les opérations à venir sont déjà déduites.';
+
+  @override
+  String get categoryToWatch => 'À surveiller';
+
+  @override
+  String get categoryMonthGone => 'Mois écoulé';
+
+  @override
+  String get categoryBudgetSpent => 'Budget dépensé';
+
+  @override
+  String get categoryCardAside =>
+      'De côté pour la carte, à la fin de chaque mois';
+
+  @override
+  String categoryAssignedIn(String month, String amount) {
+    return 'Attribué en $month : $amount';
+  }
+
+  @override
+  String get categoryOverspent => 'Mois dépassé';
+
+  @override
+  String get categoryNothingBefore => 'Rien de dépensé les mois d’avant.';
+
+  @override
+  String categoryOneMonth(String amount, String month) {
+    return '$amount dépensés en $month.';
+  }
+
+  @override
+  String get categoryMoreThanHeld => 'C’est plus que ce qu’elle contenait.';
+
+  @override
+  String categoryRange(String low, String high, int count) {
+    return 'Entre $low et $high dépensés par mois, sur $count mois.';
+  }
+
+  @override
+  String categoryOvers(int overs, int count) {
+    return 'Dépassée $overs mois sur $count.';
+  }
+
+  @override
+  String categorySteady(String amount) {
+    return 'Environ $amount chaque mois.';
+  }
+
+  @override
+  String categoryVaries(String low, String high) {
+    return 'Entre $low et $high par mois.';
+  }
+
+  @override
+  String categoryAverage(String amount, int count) {
+    return '$amount en moyenne, sur $count mois.';
+  }
+
+  @override
+  String get categoryWhere => 'Où, ce mois-ci';
+
+  @override
+  String categoryWhereIn(String month) {
+    return 'Où, en $month';
+  }
+
+  @override
+  String categoryOtherPayees(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres',
+      one: '$count autre',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noticesTitle => 'Notifications';

@@ -3,6 +3,7 @@ import '../app/device_sync.dart';
 import '../app/preferences.dart';
 import '../app/sealed_backup.dart';
 import '../budget/budget_math.dart';
+import '../budget/period.dart';
 import '../budget/schedule.dart';
 import '../budget/settings.dart';
 import '../core/money.dart';
@@ -17,6 +18,7 @@ import '../l10n/l10n.dart';
 import '../sync/problem.dart';
 import '../sync/sync_store.dart';
 import '../theme/pecule_colors.dart';
+import 'stats/stats_view.dart';
 
 // What decides or composes a text. A plain string is read from `l10n` where
 // it is shown. The examples below are in French.
@@ -291,21 +293,8 @@ String _oneDecimal(double value) => ((value * 10).round() / 10)
     .toStringAsFixed(1)
     .replaceAll('.', l10n.numberDecimalSeparator);
 
-/// `12,3 %`: a share with one decimal.
-String percent1(double value) => l10n.numberPercent(_oneDecimal(value));
-
 /// `12 %`: a share rounded to the unit.
 String percent0(double value) => l10n.numberPercent('${value.round()}');
-
-/// `+12,3 %` or `−4,0 %`.
-String signedPercent(double value) {
-  final sign = value > 0
-      ? '+'
-      : value < 0
-      ? '\u2212'
-      : '';
-  return '$sign${percent1(value.abs())}';
-}
 
 /// `850 octets`, `2 Ko`, `1,4 Mo`.
 String fileSize(int bytes) => bytes < 1000
@@ -404,10 +393,6 @@ abstract final class BudgetLabels {
     l10n.budgetRemoveGoal,
   ].join(' ');
 
-  static String historyNote(int spent, int assigned) => spent > 0
-      ? l10n.budgetHistoryAverage(formatCents(spent), formatCents(assigned))
-      : l10n.budgetHistoryNoSpending(formatCents(assigned));
-
   static String assignOrTake(int delta) => delta > 0
       ? l10n.budgetAssignAmount(formatCents(delta))
       : l10n.budgetTakeAmount(formatCents(-delta));
@@ -504,38 +489,54 @@ abstract final class Planned {
 
 /// The statistics screen.
 abstract final class Stats {
-  static String fromTo(Month from, Month to) =>
-      l10n.statsFromTo('${from.month}', monthName(from), monthName(to));
-
-  static String yearSince(Month first) => first.month == 1
-      ? l10n.statsSinceJanuary
-      : l10n.statsDataSince(monthName(first));
-
-  static String spentVs(double change, int day, Month previous) {
-    final share = percent0(change.abs());
-    final on = l10n.dateDayMonth(day, monthName(previous));
-    return change <= 0
-        ? l10n.statsSpentLess(share, on)
-        : l10n.statsSpentMore(share, on);
+  /// `Décembre 2026`, `Oct. – déc. 2026`, `Déc. 2025 – mars 2026`.
+  static String range(MonthRange range) {
+    if (range.single) return monthTitle(range.to);
+    final from = range.from.year == range.to.year
+        ? monthAxis(range.from)
+        : monthAxisYear(range.from);
+    final to = l10n.dateMonthYear(shortMonthName(range.to), range.to.year);
+    return l10n.datePeriod(from, to);
   }
 
-  static String incomeVs(int gap, String amount, Month previous) {
-    final month = monthName(previous);
-    if (gap == 0) return l10n.statsIncomeSame(month);
-    return gap > 0
-        ? l10n.statsIncomeMore(amount, month)
-        : l10n.statsIncomeLess(amount, month);
-  }
+  static String periodKind(PeriodKind kind) => switch (kind) {
+    PeriodKind.month => l10n.commonThisMonth,
+    PeriodKind.three => l10n.statsLastMonths(3),
+    PeriodKind.six => l10n.statsLastMonths(6),
+    PeriodKind.twelve => l10n.statsLastMonths(12),
+    PeriodKind.year => l10n.statsYear,
+    PeriodKind.all => l10n.statsAllTime,
+    PeriodKind.custom => l10n.statsCustom,
+  };
 
-  static String paceSay(int day, int gap, String amount, Month previous) {
-    final month = monthName(previous);
-    return gap <= 0
-        ? l10n.statsPaceLess(dayOfMonth(day), amount, month)
-        : l10n.statsPaceMore(dayOfMonth(day), amount, month);
-  }
+  /// What the exported file is named after; null for all the questions.
+  static String fileSection(Question? question) => switch (question) {
+    null => l10n.statsFileAll,
+    Question.month => l10n.statsFileMonth,
+    Question.spending => l10n.statsFileSpending,
+    Question.unusual => l10n.statsFileUnusual,
+    Question.worth => l10n.statsFileWorth,
+  };
 
-  static String heldSay(int over, int count) =>
-      over == 0 ? l10n.statsHeldAll : l10n.statsHeldSome(count - over, count);
+  /// `Décembre`.
+  static String capMonth(Month month) => _cap(monthName(month));
+
+  /// `novembre`, or `novembre 2025` seen from another year.
+  static String monthSeen(Month month, Month from) =>
+      month.year == from.year ? monthName(month) : monthYear(month);
+
+  static String question(
+    Question question, {
+    required bool live,
+    bool single = true,
+  }) => switch (question) {
+    Question.month when live => l10n.statsAskHold,
+    Question.month when single => l10n.statsAskHeld,
+    Question.month => l10n.statsAskBudget,
+    Question.spending => l10n.statsWhere,
+    Question.unusual => l10n.statsAskUnusual,
+    Question.worth => l10n.statsAskWorth,
+  };
 
   /// `Lundi`, from 0.
   static String weekday(int weekday) =>
@@ -548,42 +549,8 @@ abstract final class Stats {
       ? l10n.statsChargeLine(cadence, dayMonth(next))
       : l10n.statsChargeLinePerMonth(cadence, dayMonth(next), perMonth);
 
-  static String bufferSay(int now, int? gap, Month? since) {
-    final days = l10n.statsDays(now);
-    if (gap == null || since == null) return l10n.statsBufferNow(days);
-    return gap >= 0
-        ? l10n.statsBufferMore(days, gap, monthName(since))
-        : l10n.statsBufferLess(days, -gap, monthName(since));
-  }
-
-  static String worthSay(String change, int months) => months == 0
-      ? l10n.statsWorthSay
-      : l10n.statsWorthSayChange(change, months);
-
   static String goalsSay(int late, int count) =>
       late == 0 ? l10n.statsGoalsOnTime : l10n.statsGoalsLate(late, count);
-
-  /// The name of each tab, the title of its page and what it holds.
-  static List<(String, String, String)> get tabs => [
-    (l10n.statsExpenses, l10n.statsExpenses, l10n.statsTabSpendingText),
-    (l10n.statsIncome, l10n.statsTabIncomeTitle, l10n.statsTabIncomeText),
-    (l10n.statsWorth, l10n.statsWorth, l10n.statsTabWorthText),
-    (
-      l10n.statsTabForecasts,
-      l10n.statsTabForecasts,
-      l10n.statsTabForecastsText,
-    ),
-    (l10n.statsTabHabits, l10n.statsTabHabits, l10n.statsTabHabitsText),
-  ];
-
-  /// What the exported file of each tab is named after.
-  static List<String> get fileSections => [
-    l10n.statsFileSpending,
-    l10n.statsFileIncome,
-    l10n.statsFileWorth,
-    l10n.statsFileForecasts,
-    l10n.statsFileHabits,
-  ];
 
   /// `Janv. 2027`.
   static String monthAxisYear(Month month) =>
@@ -592,29 +559,6 @@ abstract final class Stats {
   static String inProgressIf(String month, bool current) =>
       current ? l10n.statsInProgress(month) : month;
 
-  static String estimateIf(String label, bool estimate) =>
-      estimate ? l10n.statsEstimated(label) : label;
-
-  static String averageSay(String amount, Month current) =>
-      l10n.statsAverageSay(amount, _cap(monthName(current)));
-
-  static String changedLine(int gap, String amount, String usual) => gap > 0
-      ? l10n.statsChangedMore(amount, usual)
-      : l10n.statsChangedLess(amount, usual);
-
-  static String accountShare(String type, bool asset) =>
-      asset ? l10n.statsShareOfAssets(type) : l10n.statsShareOfDebts(type);
-
-  static String endSay(
-    String expected,
-    String low,
-    String high,
-    int gap,
-    String amount,
-  ) => gap > 0
-      ? l10n.statsEndMore(expected, low, high, amount)
-      : l10n.statsEndLess(expected, low, high, amount);
-
   static String longDay(DateTime day) => _cap(longDayMonth(day));
 
   static String cashNote(List<String> payees, String account) =>
@@ -622,25 +566,6 @@ abstract final class Stats {
         payees.isEmpty ? l10n.statsCashNone : _firstOf(payees, 4),
         account,
       );
-
-  static String goalLine(String left, String rate, Month? due) => due == null
-      ? l10n.statsGoalLine(left, rate)
-      : l10n.statsGoalLineDue(left, rate, monthYear(due));
-
-  static String withExtra(String extra, Month? when, int sooner) {
-    final reached = when == null ? l10n.statsNotSoon : monthYear(when);
-    return sooner > 0
-        ? l10n.statsWithExtraSooner(extra, reached, sooner)
-        : l10n.statsWithExtra(extra, reached);
-  }
-
-  static String bufferNote(double slope) {
-    final rounded = (slope.abs() * 10).round() / 10;
-    final text = rounded == rounded.roundToDouble()
-        ? '${rounded.round()}'
-        : _oneDecimal(rounded);
-    return l10n.statsBufferNote('${slope >= 0 ? '+' : '\u2212'}$text', rounded);
-  }
 
   static String worthAheadSay(
     String expected,

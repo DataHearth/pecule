@@ -556,7 +556,13 @@ int monthStartDay(BudgetData data) =>
 Month budgetMonthOfDay(BudgetData data, String date) =>
     budgetMonthOf(parseDay(date), monthStartDay(data));
 
-BudgetMonth computeBudget(BudgetData data, Month month) {
+/// The budget of [month]. The lines of the months before it, which it is
+/// carried over from, go through [before].
+BudgetMonth computeBudget(
+  BudgetData data,
+  Month month, {
+  void Function(Month month, CategoryBudget line)? before,
+}) {
   final startDay = monthStartDay(data);
   Month monthOf(String date) => budgetMonthOf(parseDay(date), startDay);
   final budgetAccounts = {
@@ -656,6 +662,7 @@ BudgetMonth computeBudget(BudgetData data, Month month) {
       if (m == month) {
         current[c.id] = line;
       } else {
+        before?.call(m, line);
         if (line.available < 0) toAssign += line.available;
         carry[c.id] = math.max(0, line.available);
       }

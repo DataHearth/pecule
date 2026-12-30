@@ -124,6 +124,7 @@ void main() {
 
   testApp(
     'the form keeps the payee it opened and offers it by the name on screen',
+    prefs: foldedCard,
     _phone,
     locale: _english,
     prepare: _adjusted,
@@ -132,10 +133,13 @@ void main() {
       await tapOn(tester, find.text('Accounts'));
       await tapOn(tester, find.text('Compte courant').first);
       await tapOn(tester, find.text('Reconciliation adjustment'));
+      await tapOn(tester, find.bySemanticsLabel('Edit'));
       await tapOn(tester, find.text('Save'));
       expect(await _payees(tester), before);
+      await tapOn(tester, find.bySemanticsLabel('Back'));
 
       await tapOn(tester, find.text('EDF'));
+      await tapOn(tester, find.bySemanticsLabel('Edit'));
       await tapOn(
         tester,
         find.descendant(

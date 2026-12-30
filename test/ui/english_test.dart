@@ -26,10 +26,14 @@ import '../demo_seed.dart';
 import '../bank_fake.dart';
 import '../update_fake.dart';
 import 'harness.dart';
+import 'loan_history.dart';
+import 'savings_history.dart';
+import 'stats_history.dart';
 import 'sync_fake.dart';
 
 const _phone = Size(390, 844);
 const _narrow = Size(320, 640);
+const _tablet = Size(768, 1024);
 const _desktop = Size(1280, 824);
 
 const _csv = '''
@@ -55,6 +59,10 @@ const _phoneScreens = [
   ['Loyer', 'Details', 'Category options', 'Move to another group'],
   ['Loyer', 'Details', 'Category options', 'Rename'],
   ['Loyer', 'Details', 'Category options', 'Delete category'],
+  ['Courses', 'Details'],
+  ['Restaurants', 'Details'],
+  ['Vacances', 'Details'],
+  ['Visa Premier', 'Details'],
   ['6 underfunded', 'Nouvel ordinateur', 'Details', 'Edit'],
   ['6 underfunded', 'Nouvel ordinateur', 'Details', 'Edit', 'Recurring bill'],
   ['6 underfunded', 'Nouvel ordinateur', 'Details', 'Delete goal'],
@@ -69,6 +77,11 @@ const _phoneScreens = [
   ['Accounts', 'Compte courant', 'Upcoming'],
   ['Accounts', 'Compte courant', 'Upcoming', 'Propriétaire'],
   ['Accounts', 'Compte courant', 'Actions for Carrefour City', 'Select'],
+  ['Accounts', 'Prêt auto', 'What if you paid more?'],
+  ['Accounts', 'Prêt auto', 'Next step'],
+  ['Accounts', 'Visa Premier', 'Le Petit Bistrot'],
+  ['Accounts', 'Livret bleu'],
+  ['Accounts', 'Assurance vie'],
   ['Accounts', 'Import a file', 'Browse', 'Continue', 'Point (23.60)'],
   [
     'Accounts',
@@ -86,12 +99,13 @@ const _phoneScreens = [
   ['New transaction', 'Repeats', 'Every month'],
   ['New transaction', 'Flag'],
   ['New transaction', 'Payee', 'Transfer to Livret A', 'Income'],
-  ['Stats', 'See details'],
-  ['Stats', 'Advanced', 'Income'],
-  ['Stats', 'Advanced', 'Net worth'],
-  ['Stats', 'Advanced', 'Forecasts'],
-  ['Stats', 'Advanced', 'Habits'],
-  ['Stats', 'Advanced', 'All categories'],
+  ['Stats', 'Will you make it through the month?'],
+  ['Stats', 'Where does the money go?', 'Quotidien'],
+  ['Stats', 'What is out of the ordinary?'],
+  ['Stats', 'Are you moving forward?'],
+  ['Stats', 'December 2026', 'Last 3 months', 'Did you stay on budget?'],
+  ['Stats', 'December 2026', 'Choose the months…'],
+  ['Stats', 'Where does the money go?', 'Options', 'See as tables'],
   ['More', 'Budget perso', 'New budget'],
   ['More', 'Budget perso', 'Manage Budget perso', 'Delete…'],
   ['More', 'Bank sync', 'Enable Banking application'],
@@ -133,16 +147,21 @@ const _desktopScreens = [
   ['December 2026'],
   ['Loyer'],
   ['Nouvel ordinateur'],
-  ['Statistics', 'See details'],
-  ['Statistics', 'Advanced', 'Net worth'],
-  ['Statistics', 'Advanced', 'Forecasts'],
-  ['Statistics', 'Advanced', 'Habits'],
+  ['Statistics', 'Will you make it through the month?'],
+  ['Statistics', 'Where does the money go?', 'Quotidien'],
+  ['Statistics', 'What is out of the ordinary?'],
+  ['Statistics', 'Are you moving forward?', 'Options', 'See as tables'],
+  ['Statistics', 'December 2026', 'Last 6 months', 'Where does the money go?'],
   ['Search…', 'Select Carrefour City'],
   ['To review', 'Split the amount…'],
   ['Scheduled', 'Skip this time'],
   ['Scheduled', 'Schedule a transaction'],
   ['Compte courant', 'Manage the account', 'Rename the account'],
   ['Compte courant', 'Reconcile'],
+  ['Prêt auto'],
+  ['Restaurants', 'See all'],
+  ['Visa Premier', 'Le Petit Bistrot', 'See the detail'],
+  ['Compte courant', 'Enough to last until money next comes in.'],
   ['Compte courant', 'Import a file', 'Browse…', 'Continue', 'See the preview'],
   ['Bank sync'],
   ['Bank sync', 'Change account', 'Livret A'],
@@ -157,6 +176,14 @@ const _desktopScreens = [
   ['Settings', 'Security'],
   ['Settings', 'Import and export'],
   ['Settings', 'About'],
+];
+
+/// What only a tablet lays out its own way: the account beside the list.
+const _tabletScreens = [
+  ['Accounts', 'Compte courant'],
+  ['Accounts', 'Visa Premier'],
+  ['Accounts', 'Prêt auto'],
+  ['Accounts', 'Livret bleu'],
 ];
 
 const _setUpScreens = [
@@ -264,9 +291,12 @@ Future<void> _tapLabel(WidgetTester tester, String label) async {
   final text = find.text(label);
   final named = find.bySemanticsLabel(label);
   if (text.evaluate().isEmpty && named.evaluate().isEmpty) {
-    // A list only builds what is close to the screen.
+    // A list only builds what is close to the screen, and a card that is a
+    // button reads all of its lines at once.
     await tester.scrollUntilVisible(
-      named,
+      find.bySemanticsLabel(
+        RegExp('^${RegExp.escape(label)}\$', multiLine: true),
+      ),
       200,
       scrollable: find
           .byWidgetPredicate(
@@ -310,6 +340,15 @@ void _sweep(
               l10n = AppLocalizationsEn();
               await seedDemoBudget(repo);
               await connectBank(repo);
+              if (path.contains('Prêt auto')) await addLoan(repo);
+              if (path.contains('Le Petit Bistrot') ||
+                  const ['Details', 'See all'].contains(path.lastOrNull)) {
+                await addHistory(repo);
+              }
+              if (path.contains('Livret bleu') ||
+                  path.contains('Assurance vie')) {
+                await addSavings(repo);
+              }
               data = _names(await repo.load());
             },
       overrides: [
@@ -379,6 +418,7 @@ Future<void> connectBank(BudgetRepository repo) async {
 void main() {
   _sweep('phone', _phone, _phoneScreens);
   _sweep('small phone, large text', _narrow, _phoneScreens, textScale: 1.3);
+  _sweep('tablet, large text', _tablet, _tabletScreens, textScale: 1.3);
   _sweep('desktop', _desktop, _desktopScreens, platform: TargetPlatform.linux);
   _sweep('new phone', _narrow, _setUpScreens, textScale: 1.3, demo: false);
   _sweep(

@@ -179,12 +179,14 @@ void main() {
 
   testApp(
     'the category says what it has left, and what this takes from it',
+    prefs: foldedCard,
     _tallPhone,
     (tester) async {
       final courses = _available(await _data(tester), 'Courses');
       await tapOn(tester, find.text('Comptes'));
       await tapOn(tester, find.text('Compte courant'));
       await tapOn(tester, find.text('Biocoop'));
+      await tapOn(tester, _label(l10n.commonEdit));
       // What it held before this one was spent, then what is left.
       expect(
         find.text('${formatCents(courses + 5412)} → ${formatCents(courses)}'),
@@ -355,17 +357,21 @@ void main() {
     prepare: _keep,
   );
 
-  testApp('editing the payee leaves the category alone', _tallPhone, (
-    tester,
-  ) async {
-    await tapOn(tester, find.text('Comptes'));
-    await tapOn(tester, find.text('Compte courant'));
-    await tapOn(tester, find.text('Biocoop'));
-    expect(find.text('Modifier l’opération'), findsOneWidget);
-    await pickPayee(tester, 'Netflix');
-    expect(_row('Netflix'), findsOneWidget);
-    expect(_row('Courses'), findsOneWidget);
-  });
+  testApp(
+    'editing the payee leaves the category alone',
+    prefs: foldedCard,
+    _tallPhone,
+    (tester) async {
+      await tapOn(tester, find.text('Comptes'));
+      await tapOn(tester, find.text('Compte courant'));
+      await tapOn(tester, find.text('Biocoop'));
+      await tapOn(tester, _label(l10n.commonEdit));
+      expect(find.text('Modifier l’opération'), findsOneWidget);
+      await pickPayee(tester, 'Netflix');
+      expect(_row('Netflix'), findsOneWidget);
+      expect(_row('Courses'), findsOneWidget);
+    },
+  );
 
   testApp(
     'a bank line takes the last category of the payee it is given',
@@ -374,6 +380,7 @@ void main() {
       await tapOn(tester, find.text('Comptes'));
       await tapOn(tester, find.text('Compte courant'));
       await tapOn(tester, find.text('CB APRR 7741'));
+      await tapOn(tester, _label(l10n.commonEdit));
       expect(find.text('Modifier l’opération'), findsOneWidget);
       expect(_row('Choisir une catégorie'), findsOneWidget);
 
@@ -533,17 +540,19 @@ void main() {
       expect(find.byType(SplitMark), findsOneWidget);
       expect(_label(RegExp(l10n.transactionSplitMark)), findsOneWidget);
       await tapOn(tester, find.text('Carrefour'));
+      await tapOn(tester, _label(l10n.commonEdit));
       expect(_row(l10n.transactionSplitValue(2)), findsOneWidget);
       expect(
         tester.getSemantics(_label(l10n.transactionLineAmountOf('Maison'))),
         isSemantics(value: '10,40 €'),
       );
       await tapOn(tester, _label('Annuler'));
+      await tapOn(tester, _label(l10n.commonBack));
 
       await tapOn(tester, find.text('Budget'));
       await openCategory(tester, 'Maison');
       await tester.scrollUntilVisible(
-        find.text('Carrefour'),
+        find.text(TxnLabels.partOf('Grosses courses du mois', -6250)),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -621,6 +630,7 @@ void main() {
 
   testApp(
     'a transfer entered as an income leaves the other account, and opens so',
+    prefs: foldedCard,
     _phone,
     (tester) async {
       Future<List<(String, int)>> halves() async {
@@ -647,6 +657,7 @@ void main() {
       await tapOn(tester, find.text('Comptes'));
       await tapOn(tester, find.text('Compte courant'));
       await tapOn(tester, find.textContaining('Livret A → Compte courant'));
+      await tapOn(tester, _label(l10n.commonEdit));
       expect(_row('Virement depuis Livret A'), findsOneWidget);
       expect(_row('Compte courant'), findsOneWidget);
       await tapOn(tester, find.text('Sortie'));
@@ -887,7 +898,7 @@ void main() {
       await tapOn(tester, find.text('Budget'));
       await tapOn(tester, find.text('Courses'));
       await tapOn(tester, find.text('Tout voir'));
-      await tapOn(tester, find.text('Carrefour'));
+      await tapOn(tester, find.text('Carrefour').last);
       expect(find.text('Modifier l’opération'), findsOneWidget);
       expect(
         tester.getSemantics(_label('Catégorie')),

@@ -219,6 +219,30 @@ int loansOn(BudgetData data, DateTime day) {
       .fold(0, (sum, e) => sum - e.value);
 }
 
+/// How much of [accountId]'s debt is paid back on [day], in percent of the most
+/// it ever owed; null for an account that owes nothing, or never owed more.
+int? repaidShare(BudgetData data, String accountId, DateTime day) {
+  final key = dayKey(day);
+  final lines = [
+    for (final t in data.transactions)
+      if (!t.deleted &&
+          t.date != null &&
+          t.accountId == accountId &&
+          t.date!.compareTo(key) <= 0)
+        t,
+  ]..sort((a, b) => a.date!.compareTo(b.date!));
+  var balance = 0;
+  var lowest = 0;
+  for (final (i, t) in lines.indexed) {
+    balance += t.amount;
+    // Within a day, the order of the lines says nothing.
+    if (i + 1 < lines.length && lines[i + 1].date == t.date) continue;
+    lowest = math.min(lowest, balance);
+  }
+  if (balance >= 0 || balance == lowest) return null;
+  return 100 * (lowest - balance) ~/ lowest;
+}
+
 /// The day a month is looked at: its last day, or [today] for the month in
 /// progress.
 DateTime monthCutoff(Month month, DateTime today) =>
@@ -261,37 +285,6 @@ int? bufferDays(
       .fold(0, (sum, e) => sum + e.value);
   final days = daysBetween(from, end) + 1;
   return math.max(0, (cash * days / spent).floor());
-}
-
-/// Day-to-day spending per weekday, Monday first: the average of each
-/// weekday from the first of last month, or the first spending if later,
-/// through [today]. Recurring charges are left out.
-List<int> weekdayAverages(List<Spend> lines, DateTime today) {
-  final end = _day(today);
-  final start = firstSpend(lines);
-  final sums = List.filled(7, 0);
-  final counts = List.filled(7, 0);
-  if (start == null) return sums;
-  final windowStart = DateTime(end.year, end.month - 1);
-  final from = start.isAfter(windowStart) ? start : windowStart;
-  final byDay = <String, int>{};
-  for (final l in lines) {
-    if (l.fixed || !_within(l.date, from, end)) continue;
-    final key = dayKey(l.date);
-    byDay[key] = (byDay[key] ?? 0) + l.amount;
-  }
-  for (
-    var d = from;
-    !d.isAfter(end);
-    d = DateTime(d.year, d.month, d.day + 1)
-  ) {
-    sums[d.weekday - 1] += byDay[dayKey(d)] ?? 0;
-    counts[d.weekday - 1]++;
-  }
-  return [
-    for (var i = 0; i < 7; i++)
-      counts[i] == 0 ? 0 : (sums[i] / counts[i]).round(),
-  ];
 }
 
 typedef PayeeTotal = ({String payee, int total, int count});
@@ -365,7 +358,6 @@ class GoalForecast {
     required this.left,
     required this.rate,
     required this.months,
-    required this.monthsWithExtra,
     required this.dueIn,
   });
 
@@ -379,9 +371,6 @@ class GoalForecast {
   /// Months from this one until the goal is reached; 0 once it is, null
   /// when nothing is put aside for it.
   final int? months;
-
-  /// The same, with a monthly amount added to [rate].
-  final int? monthsWithExtra;
 
   /// Months from this one to the goal's due month; null without one.
   final int? dueIn;
@@ -416,11 +405,7 @@ int recentRate(BudgetData data, String categoryId, Month month) {
   return (total / months.length).round();
 }
 
-List<GoalForecast> goalForecasts(
-  BudgetData data,
-  BudgetMonth budget, {
-  int extra = 0,
-}) {
+List<GoalForecast> goalForecasts(BudgetData data, BudgetMonth budget) {
   int? monthsAt(int left, int rate) =>
       left <= 0 ? 0 : (rate > 0 ? (left / rate).ceil() : null);
   return [
@@ -441,7 +426,6 @@ List<GoalForecast> goalForecasts(
             left: left,
             rate: rate,
             months: monthsAt(left, rate),
-            monthsWithExtra: monthsAt(left, rate + extra),
             dueIn: due,
           );
         }(),
@@ -493,9 +477,23 @@ MonthPace monthPace(List<Spend> lines, Month month, DateTime today) {
 }
 
 /// Spending expected by the end of [day] of the month, at [pace] per day
-/// from now on, scaled by [factor] to draw a range around it.
-int expectedBy(MonthPace now, int pace, int day, [double factor = 1]) =>
-    now.spent + (pace * (day - now.day) * factor).round();
+/// from now on.
+int expectedBy(MonthPace now, int pace, int day) =>
+    now.spent + pace * (day - now.day);
+
+/// What the recurring charges still to come take on each day after [today],
+/// until the end of its month.
+Map<int, int> chargesAhead(BudgetData data, DateTime today) {
+  final accounts = _budgetAccounts(data);
+  final out = <int, int>{};
+  for (final s in upcoming(data)) {
+    if (!_isRecurringCharge(s) || !accounts.contains(s.accountId)) continue;
+    for (final d in occurrences(s, lastDay(Month.of(today)))) {
+      if (d.isAfter(today)) out[d.day] = (out[d.day] ?? 0) - s.amount;
+    }
+  }
+  return out;
+}
 
 /// What the spending categories were given this month: savings put aside for
 /// later months are not meant to be spent now.
@@ -506,15 +504,9 @@ int assignedToSpend(BudgetMonth budget) => budget.categories
 typedef Risk = ({CategoryBudget line, int perDay, int day});
 
 /// The spending categories that are, or will be, overspent before the month
-/// ends at their day-to-day pace so far, multiplied by [factor]. [Risk.day]
-/// is 0 for a category already over, else the day it runs out; soonest
-/// first.
-List<Risk> risks(
-  BudgetMonth budget,
-  List<Spend> lines,
-  DateTime today, {
-  double factor = 1,
-}) {
+/// ends at their day-to-day pace so far. [Risk.day] is 0 for a category
+/// already over, else the day it runs out; soonest first.
+List<Risk> risks(BudgetMonth budget, List<Spend> lines, DateTime today) {
   final day = monthCutoff(budget.month, today).day;
   final days = daysIn(budget.month);
   final variable = <String, int>{};
@@ -528,7 +520,7 @@ List<Risk> risks(
     if (savesAhead(line.category, budget.month) || line.available == 0) {
       continue;
     }
-    final perDay = (variable[line.category.id] ?? 0) / day * factor;
+    final perDay = (variable[line.category.id] ?? 0) / day;
     if (line.available < 0) {
       out.add((line: line, perDay: perDay.round(), day: 0));
     } else if (perDay > 0) {
@@ -608,40 +600,36 @@ typedef CashEvent = ({String payee, int amount});
 
 typedef Shift = ({String? categoryId, int now, int usual});
 
-/// How far each category's spending this month strays from its usual level
-/// at the same point: the average of up to [history] previous months, with
-/// recurring charges counted whole and the rest prorated to the day. Only
-/// gaps of at least [threshold] are kept, the largest first, at most
-/// [count]. Null when there is no earlier month to compare with.
+/// How far each category's spending over the [count] months up to [month]
+/// strays from its usual level: the monthly average of up to [history] months
+/// before them. In the month in progress, recurring charges are counted whole
+/// and the rest prorated to the day. Only gaps of at least [threshold] are
+/// kept, the largest first. Null when there is no earlier month to compare
+/// with.
 List<Shift>? shifts(
   List<Spend> lines,
   Month month,
   DateTime today, {
+  int count = 1,
   int history = 5,
   int threshold = 1000,
-  int count = 6,
 }) {
-  final start = firstSpend(lines);
-  if (start == null) return null;
-  final first = Month.of(start);
-  final past = [
-    for (var m = month.previous, i = 0; i < history; m = m.previous, i++)
-      if (m.compareTo(first) >= 0) m,
-  ];
+  final past = monthsBefore(lines, month.plus(1 - count), history);
   if (past.isEmpty) return null;
-  final day = monthCutoff(month, today).day;
-  final share = day / daysIn(month);
+  final cutoff = monthCutoff(month, today);
+  final share = count - 1 + cutoff.day / daysIn(month);
   final fixed = <String?, int>{};
   final variable = <String?, int>{};
   final now = <String?, int>{};
   final keys = {for (final m in past) m.key};
+  final keysNow = {for (final m in monthsUpTo(month, count)) m.key};
   for (final l in lines) {
-    final m = Month.of(l.date);
-    if (m == month) {
-      if (l.date.day <= day) {
+    final key = Month.of(l.date).key;
+    if (keysNow.contains(key)) {
+      if (!l.date.isAfter(cutoff)) {
         now[l.categoryId] = (now[l.categoryId] ?? 0) + l.amount;
       }
-    } else if (keys.contains(m.key)) {
+    } else if (keys.contains(key)) {
       final into = l.fixed ? fixed : variable;
       into[l.categoryId] = (into[l.categoryId] ?? 0) + l.amount;
     }
@@ -649,20 +637,31 @@ List<Shift>? shifts(
   final out = <Shift>[];
   for (final id in {...now.keys, ...fixed.keys, ...variable.keys}) {
     final usual =
-        (((fixed[id] ?? 0) + (variable[id] ?? 0) * share) / past.length)
+        (((fixed[id] ?? 0) * count + (variable[id] ?? 0) * share) / past.length)
             .round();
     final spent = now[id] ?? 0;
     if ((spent - usual).abs() >= threshold) {
       out.add((categoryId: id, now: spent, usual: usual));
     }
   }
-  out.sort((a, b) {
+  return out..sort((a, b) {
     final byGap = (b.now - b.usual).abs().compareTo((a.now - a.usual).abs());
     return byGap != 0
         ? byGap
         : (a.categoryId ?? '').compareTo(b.categoryId ?? '');
   });
-  return out.take(count).toList();
+}
+
+/// Up to [count] months before [month], oldest first, none before the first
+/// spending.
+List<Month> monthsBefore(List<Spend> lines, Month month, int count) {
+  final start = firstSpend(lines);
+  if (start == null) return const [];
+  final first = Month.of(start);
+  return [
+    for (final m in monthsUpTo(month.previous, count))
+      if (m.compareTo(first) >= 0) m,
+  ];
 }
 
 /// A slice of the spending: [id] is a category, a group, or null for what
@@ -683,10 +682,6 @@ List<Share> topShares(List<Share> shares, int count, String rest) {
     if (others > 0) (id: '', name: rest, amount: others),
   ];
 }
-
-/// A savings rate in percent, or 0 without income.
-double savedShare(int income, int spent) =>
-    income == 0 ? 0 : 100 * (income - spent) / income;
 
 /// Round grid values under [max]: steps of 1, 2 or 5 times a power of ten,
 /// in cents, at most five lines including 0.
@@ -715,20 +710,6 @@ List<int> niceTicks(int max) {
 int monthlyTrend(List<int> values) => values.length < 2
     ? 0
     : ((values.last - values.first) / (values.length - 1) / 100).round() * 100;
-
-/// The buffer [months] months ahead: it moves at its recent pace per month,
-/// [slope], scaled by how the net saving [gain] compares with its recent
-/// level [recentGain].
-int bufferAhead(
-  int now,
-  double slope,
-  int months, {
-  required int gain,
-  required int recentGain,
-}) {
-  final pace = recentGain == 0 ? slope : slope * gain / recentGain;
-  return math.max(0, (now + months * pace).round());
-}
 
 /// Net worth [months] months ahead at [gain] per month, scaled by [factor]
 /// to draw a range around it.

@@ -5,22 +5,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/bank_sync.dart';
 import '../../app/providers.dart';
+import '../../budget/account_trend.dart';
+import '../../budget/account_types.dart';
 import '../../budget/budget_math.dart';
+import '../../budget/loan_plan.dart';
 import '../../budget/schedule.dart';
 import '../../budget/stored_names.dart';
 import '../../core/month.dart';
 import '../../core/search.dart';
 import '../../data/database.dart';
-import '../../import/rules.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../icons.dart';
 import '../labels.dart';
 import '../panel.dart';
-import '../transactions/split_view.dart';
 import '../transactions/transaction_form.dart';
 import '../widgets.dart';
+import 'account_card.dart';
 import 'account_widgets.dart';
+import 'loan_cards.dart';
+import 'loan_fields.dart';
 import 'register_panels.dart';
 import 'register_rows.dart';
 
@@ -111,6 +115,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   /// The transactions ticked, to act on them together.
   final _checked = <String>{};
 
+  final _trends = AccountTrendCache();
+
   @override
   void initState() {
     super.initState();
@@ -132,19 +138,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         .firstOrNull;
     if (account == null || !mounted) return;
     await showReconcile(context, account);
-  }
-
-  String _categoryOf(BudgetData data, TransactionRow t) {
-    if (t.transferId != null) return l10n.commonTransfer;
-    final account = data.accounts.where((a) => a.id == t.accountId).firstOrNull;
-    if (account?.kind == 'tracking') return '';
-    if (t.inflow) return l10n.registerInflow;
-    if (splitCategoryLabel(t) case final split?) return split;
-    final category = data.categories
-        .where((c) => c.id == t.categoryId)
-        .firstOrNull;
-    if (category != null) return category.name;
-    return t.payee == openingPayee ? '' : l10n.commonNoCategory;
   }
 
   void _setFilter(RegisterFilter filter) => setState(() {
@@ -205,27 +198,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final names = {for (final a in data.accounts) a.id: a.name};
     RegisterLine lineOf(TransactionRow t) => RegisterLine(
       t: t,
-      category: _categoryOf(data, t),
+      category: registerCategory(data, t),
       account: account == null ? names[t.accountId] : null,
       duplicateOf: entered[t.id],
-      byRule:
-          t.pending &&
-          t.categoryId != null &&
-          payeeFor(
-                t.bankLabel,
-                data.payees,
-                data.payeeRules,
-                amount: t.amount,
-                accountId: t.accountId,
-              )?.categoryId ==
-              t.categoryId,
+      byRule: filedByRule(data, t),
       running: running[t.id],
     );
     final ready = [
       for (final t in all)
         if (t.pending &&
             !entered.containsKey(t.id) &&
-            _categoryOf(data, t) != l10n.commonNoCategory)
+            registerCategory(data, t) != l10n.commonNoCategory)
           t,
     ];
     final toReview = all.where((t) => t.pending).length;
@@ -242,12 +225,39 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         if (matches(_filter, t) &&
             (query.isEmpty ||
                 matchesSearch(
-                  '${payeeLabel(t.payee)} ${t.memo} ${t.bankLabel} ${_categoryOf(data, t)}',
+                  '${payeeLabel(t.payee)} ${t.memo} ${t.bankLabel} ${registerCategory(data, t)}',
                   query,
                 )))
           lineOf(t),
     ];
     final actions = RegisterActions(context, ref, data);
+    // A loan that owes nothing yet reads as any account.
+    final loan = switch (account) {
+      final account? when account.type == loanType => LoanPlan.of(
+        data,
+        account,
+        today,
+      ),
+      _ => null,
+    };
+    final owing = loan != null && loan.most > 0 && balance <= 0 ? loan : null;
+    // Looking for a transaction, one wants the list alone.
+    final top = _filter != RegisterFilter.all || query.isNotEmpty
+        ? null
+        : owing != null
+        ? LoanCards(owing)
+        : account == null
+        ? null
+        : switch (_trends.of(data, account, today)) {
+            final trend? => AccountCard(trend, wide: wide),
+            null => null,
+          };
+    final topCards = top == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.only(bottom: wide ? 16 : 14),
+            child: top,
+          );
     final linked = account == null
         ? null
         : accountFacts(
@@ -313,7 +323,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         : RegisterLabels.reconciledOn(account.reconciledOn!, today);
     final identity = account == null
         ? l10n.registerAllSub
-        : [?linked?.bank, accountType(account)].join(' · ');
+        : [
+            ?linked?.bank,
+            accountType(account),
+            if (account.type == loanType)
+              if (account.loanRate case final rate?)
+                l10n.loanRateYearly(LoanControllers.rateText(rate)),
+          ].join(' · ');
     Widget meta(String text, double size) => Row(
       spacing: 6,
       children: [
@@ -439,7 +455,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
       );
       final op = Text(
-        '+',
+        owing == null ? '+' : '−',
         style: TextStyle(fontSize: 14, color: c.textTertiary),
       );
       body = Column(
@@ -492,13 +508,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     children: [
                       if (box.maxWidth >= _sumsFrom * scale) ...[
                         sumOf(
-                          l10n.registerCleared,
-                          Amount(cleared, style: figure),
+                          owing == null ? l10n.registerCleared : l10n.loanStart,
+                          Amount(owing?.most ?? cleared, style: figure),
                         ),
                         op,
                         sumOf(
-                          l10n.commonUncleared,
-                          Amount(balance - cleared, style: figure),
+                          owing == null
+                              ? l10n.commonUncleared
+                              : l10n.loanPaidBack,
+                          Amount(
+                            owing == null
+                                ? balance - cleared
+                                : owing.most - owing.owed,
+                            style: figure,
+                          ),
                         ),
                         Text(
                           '=',
@@ -506,13 +529,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ),
                       ],
                       sumOf(
-                        l10n.commonCurrentBalance,
+                        owing == null
+                            ? l10n.commonCurrentBalance
+                            : l10n.loanOwed,
                         Amount(
-                          balance,
+                          owing?.owed ?? balance,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
-                            color: balance < 0 ? c.bad : c.text,
+                            color: balance < 0 && owing == null
+                                ? c.bad
+                                : c.text,
                           ),
                         ),
                       ),
@@ -655,6 +682,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
                     children: [
+                      ?topCards,
                       ?upcomingFold,
                       ?approveReady,
                       TableHead(
@@ -669,7 +697,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       for (final line in shown)
                         if (desktop && line.t.id == _selected)
                           InlineEditor(
-                            key: ValueKey(line.t.id),
+                            // Changed from its detail, it starts afresh: saved
+                            // as it was, it would undo the change.
+                            key: ValueKey(line.t),
                             line: line,
                             columns: columns,
                             actions: actions,
@@ -814,14 +844,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               spacing: 2,
                               children: [
-                                CapsLabel(l10n.commonCurrentBalance),
+                                CapsLabel(
+                                  owing == null
+                                      ? l10n.commonCurrentBalance
+                                      : l10n.loanOwed,
+                                ),
                                 Amount(
-                                  balance,
+                                  owing?.owed ?? balance,
                                   style: TextStyle(
                                     fontSize: 22,
                                     height: 1.1,
                                     fontWeight: FontWeight.w600,
-                                    color: balance < 0 ? c.bad : c.text,
+                                    color: balance < 0 && owing == null
+                                        ? c.bad
+                                        : c.text,
                                   ),
                                 ),
                               ],
@@ -840,8 +876,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             child: Column(
                               spacing: 4,
                               children: [
-                                part(l10n.registerCleared, cleared),
-                                part(l10n.commonUncleared, balance - cleared),
+                                if (owing != null) ...[
+                                  part(l10n.loanStart, owing.most),
+                                  part(
+                                    l10n.loanPaidBack,
+                                    owing.most - owing.owed,
+                                  ),
+                                ] else ...[
+                                  part(l10n.registerCleared, cleared),
+                                  part(l10n.commonUncleared, balance - cleared),
+                                ],
                               ],
                             ),
                           ),
@@ -933,6 +977,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ],
                   const SizedBox(height: 14),
+                  ?topCards,
                   search,
                   const SizedBox(height: 14),
                   // The row runs to the edges of the screen as it scrolls;

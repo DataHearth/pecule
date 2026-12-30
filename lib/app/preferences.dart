@@ -56,6 +56,14 @@ class Preferences {
   bool get compact => _flag('compact', false);
   bool get hideAmounts => _flag('hide_amounts', false);
   bool get bars => _flag('bars', true);
+
+  /// Whether the card over the transactions of an account is unfolded; null
+  /// until it is folded or unfolded once.
+  bool? get accountCard => switch (values['account_card']) {
+    'true' => true,
+    'false' => false,
+    _ => null,
+  };
   StartScreen get start =>
       _pick(StartScreen.values, 'start', StartScreen.budget);
 
