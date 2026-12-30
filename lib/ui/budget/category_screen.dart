@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../budget/budget_math.dart';
+import '../../budget/category_trend.dart';
 import '../../budget/schedule.dart';
 import '../../budget/split.dart';
 import '../../budget/stored_names.dart';
@@ -20,6 +21,7 @@ import '../transactions/split_view.dart';
 import '../transactions/transaction_form.dart';
 import '../widgets.dart';
 import 'category_actions.dart';
+import 'category_cards.dart';
 import 'goal_sheet.dart';
 import 'note_field.dart';
 
@@ -59,7 +61,7 @@ class CategoryScreen extends ConsumerWidget {
     if (budget == null || data == null || line == null) {
       return PendingScreen(l10n.budgetMissing);
     }
-    final view = _View.of(data, budget, line);
+    final view = _View.of(data, budget, line, ref.watch(todayProvider));
     if (!wide) return _PhoneLayout(view: view, onBack: onBack);
     return LayoutBuilder(
       builder: (context, constraints) => Column(
@@ -89,30 +91,30 @@ class _View {
     required this.budget,
     required this.line,
     required this.group,
-    required this.history,
     required this.forecast,
+    required this.trend,
+    required this.current,
   });
 
-  factory _View.of(BudgetData data, BudgetMonth budget, CategoryBudget line) {
-    final id = line.category.id;
-    final history = <_Month>[];
-    for (var month = budget.month, i = 0; i < 6; month = month.previous, i++) {
-      final past = i == 0 ? line : lineOf(computeBudget(data, month), id);
-      history.insert(0, (
-        month: month,
-        assigned: past?.assigned ?? 0,
-        spent: -(past?.activity ?? 0),
-      ));
-    }
+  factory _View.of(
+    BudgetData data,
+    BudgetMonth budget,
+    CategoryBudget line,
+    DateTime today,
+  ) {
+    final forecast = categoryForecast(data, budget, line);
     return _View(
       data: data,
       budget: budget,
       line: line,
       group: budget.groups
-          .firstWhere((g) => g.categories.any((l) => l.category.id == id))
+          .firstWhere(
+            (g) => g.categories.any((l) => l.category.id == line.category.id),
+          )
           .group,
-      history: history,
-      forecast: categoryForecast(data, budget, line),
+      forecast: forecast,
+      trend: CategoryTrend.of(data, budget, line, forecast, today),
+      current: budgetMonthOf(today, budget.startDay) == budget.month,
     );
   }
 
@@ -121,11 +123,12 @@ class _View {
   final CategoryBudget line;
   final GroupRow group;
 
-  /// The six months up to the one shown, oldest first.
-  final List<_Month> history;
-
   /// What is still to come this month.
   final CategoryForecast forecast;
+  final CategoryTrend trend;
+
+  /// Whether the month shown is the one in progress.
+  final bool current;
 
   CategoryRow get category => line.category;
   Month get month => budget.month;
@@ -150,8 +153,6 @@ class _View {
   String accountName(String? id) =>
       data.accounts.where((a) => a.id == id).firstOrNull?.name ?? '';
 }
-
-typedef _Month = ({Month month, int assigned, int spent});
 
 String _payee(TransactionRow t) =>
     t.payee.isEmpty ? t.bankLabel : payeeLabel(t.payee);
@@ -275,6 +276,10 @@ class _Column extends StatelessWidget {
               const SizedBox(height: 16),
               CategoryActions(line),
             ],
+            if (view.trend.pace case final pace?) ...[
+              const SizedBox(height: 16),
+              CategoryCard(paceCard(c, pace)),
+            ],
             const SizedBox(height: 16),
             _Card(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
@@ -283,8 +288,10 @@ class _Column extends StatelessWidget {
             const SizedBox(height: 16),
             _Card(child: _Goal(view: view)),
             const SizedBox(height: 16),
-            _Card(child: _History(history: view.history)),
-            const SizedBox(height: 16),
+            for (final card in _readings(context, view)) ...[
+              card,
+              const SizedBox(height: 16),
+            ],
             if (view.forecast.coming.isNotEmpty) ...[
               _Coming(view: view),
               const SizedBox(height: 16),
@@ -450,128 +457,14 @@ class _Goal extends StatelessWidget {
   }
 }
 
-/// Six months of what was assigned beside what was spent.
-class _History extends StatelessWidget {
-  const _History({required this.history});
-
-  final List<_Month> history;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final top = history.fold(
-      1,
-      (max, h) => [max, h.assigned, h.spent].reduce((a, b) => a > b ? a : b),
-    );
-    double bar(int cents) => cents > 0 ? (84 * cents / top).clamp(3, 84) : 2;
-    final spent = (history.fold(0, (sum, h) => sum + h.spent) / 6).round();
-    final assigned = (history.fold(0, (sum, h) => sum + h.assigned) / 6)
-        .round();
-    final note = BudgetLabels.historyNote(spent, assigned);
-    Widget legend(String label, Color color) => Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        Text(label, style: TextStyle(fontSize: 12, color: c.textSecondary)),
-      ],
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        Row(
-          spacing: 12,
-          children: [
-            Expanded(child: CapsLabel(l10n.budgetHistory)),
-            legend(l10n.budgetAssigned, c.line),
-            legend(l10n.commonSpent, c.accent),
-          ],
-        ),
-        Semantics(
-          container: true,
-          image: true,
-          label: l10n.budgetHistoryLabel(
-            monthName(history.first.month),
-            monthName(history.last.month),
-            note,
-          ),
-          child: ExcludeSemantics(
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: 6,
-                children: [
-                  for (final (i, h) in history.indexed)
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        spacing: 6,
-                        children: [
-                          SizedBox(
-                            height: 84,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              spacing: 3,
-                              children: [
-                                for (final (cents, color) in [
-                                  (h.assigned, c.line),
-                                  (
-                                    h.spent,
-                                    h.spent > h.assigned ? c.bad : c.accent,
-                                  ),
-                                ])
-                                  Container(
-                                    width: 11,
-                                    height: bar(cents),
-                                    decoration: BoxDecoration(
-                                      color: color,
-                                      borderRadius: const BorderRadius.vertical(
-                                        top: Radius.circular(2),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            shortMonthName(h.month),
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: i == history.length - 1
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              color: i == history.length - 1
-                                  ? c.text
-                                  : c.textTertiary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Amount.text(
-          note,
-          wrap: true,
-          style: TextStyle(fontSize: 12.5, color: c.textSecondary),
-        ),
-      ],
-    );
-  }
-}
+/// Its months, and who was paid in the one shown.
+List<Widget> _readings(BuildContext context, _View view) => [
+  for (final card in [
+    monthsCard(context.colors, view.trend),
+    payeesCard(view.trend, current: view.current, month: monthName(view.month)),
+  ])
+    if (card != null) CategoryCard(card),
+];
 
 /// The transactions of the month, under a button that adds one to the
 /// category.
@@ -1073,6 +966,10 @@ class _TwoPanes extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (view.trend.pace case final pace?) ...[
+                  const SizedBox(height: 20),
+                  CategoryCard(paceCard(c, pace)),
+                ],
                 const SizedBox(height: 20),
                 _Detail(view: view, total: false, fontSize: 13),
                 const SizedBox(height: 20),
@@ -1081,8 +978,10 @@ class _TwoPanes extends StatelessWidget {
                   child: _Goal(view: view, fontSize: 14),
                 ),
                 const SizedBox(height: 20),
-                _History(history: view.history),
-                const SizedBox(height: 20),
+                for (final card in _readings(context, view)) ...[
+                  card,
+                  const SizedBox(height: 20),
+                ],
                 _CategoryNote(view: view, fontSize: 13.5, inset: 0),
               ],
             ),
@@ -1294,13 +1193,13 @@ class _TableState extends ConsumerState<_Table> {
                     ),
                   ),
                 ),
-                Flexible(
+                Expanded(
                   child: Amount.text(
                     '${l10n.settingsOps(transactions.length)} · ${formatCents(total)}',
+                    wrap: true,
                     style: TextStyle(fontSize: 13, color: c.textSecondary),
                   ),
                 ),
-                const Spacer(),
                 Tappable(
                   onTap: add,
                   child: Container(

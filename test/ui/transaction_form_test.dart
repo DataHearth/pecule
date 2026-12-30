@@ -552,7 +552,7 @@ void main() {
       await tapOn(tester, find.text('Budget'));
       await openCategory(tester, 'Maison');
       await tester.scrollUntilVisible(
-        find.text('Carrefour'),
+        find.text(TxnLabels.partOf('Grosses courses du mois', -6250)),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -898,7 +898,7 @@ void main() {
       await tapOn(tester, find.text('Budget'));
       await tapOn(tester, find.text('Courses'));
       await tapOn(tester, find.text('Tout voir'));
-      await tapOn(tester, find.text('Carrefour'));
+      await tapOn(tester, find.text('Carrefour').last);
       expect(find.text('Modifier l’opération'), findsOneWidget);
       expect(
         tester.getSemantics(_label('Catégorie')),

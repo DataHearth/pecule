@@ -58,6 +58,10 @@ const _phoneScreens = [
   ['Loyer', 'Details', 'Category options', 'Move to another group'],
   ['Loyer', 'Details', 'Category options', 'Rename'],
   ['Loyer', 'Details', 'Category options', 'Delete category'],
+  ['Courses', 'Details'],
+  ['Restaurants', 'Details'],
+  ['Vacances', 'Details'],
+  ['Visa Premier', 'Details'],
   ['6 underfunded', 'Nouvel ordinateur', 'Details', 'Edit'],
   ['6 underfunded', 'Nouvel ordinateur', 'Details', 'Edit', 'Recurring bill'],
   ['6 underfunded', 'Nouvel ordinateur', 'Details', 'Delete goal'],
@@ -152,6 +156,7 @@ const _desktopScreens = [
   ['Compte courant', 'Manage the account', 'Rename the account'],
   ['Compte courant', 'Reconcile'],
   ['Prêt auto'],
+  ['Restaurants', 'See all'],
   ['Visa Premier', 'Le Petit Bistrot', 'See the detail'],
   ['Compte courant', 'Enough to last until money next comes in.'],
   ['Compte courant', 'Import a file', 'Browse…', 'Continue', 'See the preview'],
@@ -324,7 +329,10 @@ void _sweep(
               await seedDemoBudget(repo);
               await connectBank(repo);
               if (path.contains('Prêt auto')) await addLoan(repo);
-              if (path.contains('Le Petit Bistrot')) await addHistory(repo);
+              if (path.contains('Le Petit Bistrot') ||
+                  const ['Details', 'See all'].contains(path.lastOrNull)) {
+                await addHistory(repo);
+              }
               if (path.contains('Livret bleu') ||
                   path.contains('Assurance vie')) {
                 await addSavings(repo);

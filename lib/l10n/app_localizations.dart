@@ -2781,23 +2781,11 @@ abstract class AppLocalizations {
   /// **'Un objectif indique combien attribuer chaque mois.'**
   String get budgetNoGoalHint;
 
-  /// No description provided for @budgetHistory.
-  ///
-  /// In fr, this message translates to:
-  /// **'6 derniers mois'**
-  String get budgetHistory;
-
   /// No description provided for @budgetAssigned.
   ///
   /// In fr, this message translates to:
   /// **'Attribué'**
   String get budgetAssigned;
-
-  /// No description provided for @budgetHistoryLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Attribué et dépensé par mois, de {first} à {last}. {note}'**
-  String budgetHistoryLabel(String first, String last, String note);
 
   /// No description provided for @budgetMonthActivity.
   ///
@@ -3824,18 +3812,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L’objectif et la note sont supprimés.'**
   String get budgetRemoveGoal;
-
-  /// No description provided for @budgetHistoryAverage.
-  ///
-  /// In fr, this message translates to:
-  /// **'En moyenne, {spent} dépensés et {assigned} attribués par mois.'**
-  String budgetHistoryAverage(String spent, String assigned);
-
-  /// No description provided for @budgetHistoryNoSpending.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune dépense en six mois — {assigned} mis de côté par mois en moyenne.'**
-  String budgetHistoryNoSpending(String assigned);
 
   /// No description provided for @budgetAssignAmount.
   ///
@@ -12162,6 +12138,162 @@ abstract class AppLocalizations {
     String start,
     String end,
   );
+
+  /// No description provided for @categoryOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =0{Dépassée, au dernier jour du mois.} one{Dépassée, à {days} jour de la fin du mois.} other{Dépassée, à {days} jours de la fin du mois.}}'**
+  String categoryOver(int days);
+
+  /// No description provided for @categoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus rien à dépenser d’ici au {day}.'**
+  String categoryEmpty(String day);
+
+  /// No description provided for @categoryPlannedAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les opérations à venir prendront tout ce qui reste.'**
+  String get categoryPlannedAll;
+
+  /// No description provided for @categoryRunsOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'À ce rythme, plus rien vers le {day}.'**
+  String categoryRunsOut(String day);
+
+  /// No description provided for @categoryTooFast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous dépensez {pace} par jour en moyenne. Pour tenir jusqu’au {day}, ce serait {allowed}.'**
+  String categoryTooFast(String pace, String allowed, String day);
+
+  /// No description provided for @categoryLastDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi dépenser {amount} aujourd’hui.'**
+  String categoryLastDay(String amount);
+
+  /// No description provided for @categoryPerDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi dépenser {amount} par jour jusqu’au {day}.'**
+  String categoryPerDay(String amount, String day);
+
+  /// No description provided for @categoryPace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu’ici, vous en êtes à {amount} par jour.'**
+  String categoryPace(String amount);
+
+  /// No description provided for @categoryPlannedCounted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les opérations à venir sont déjà déduites.'**
+  String get categoryPlannedCounted;
+
+  /// No description provided for @categoryToWatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'À surveiller'**
+  String get categoryToWatch;
+
+  /// No description provided for @categoryMonthGone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois écoulé'**
+  String get categoryMonthGone;
+
+  /// No description provided for @categoryBudgetSpent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Budget dépensé'**
+  String get categoryBudgetSpent;
+
+  /// No description provided for @categoryCardAside.
+  ///
+  /// In fr, this message translates to:
+  /// **'De côté pour la carte, à la fin de chaque mois'**
+  String get categoryCardAside;
+
+  /// No description provided for @categoryAssignedIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attribué en {month} : {amount}'**
+  String categoryAssignedIn(String month, String amount);
+
+  /// No description provided for @categoryOverspent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois dépassé'**
+  String get categoryOverspent;
+
+  /// No description provided for @categoryNothingBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de dépensé les mois d’avant.'**
+  String get categoryNothingBefore;
+
+  /// No description provided for @categoryOneMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} dépensés en {month}.'**
+  String categoryOneMonth(String amount, String month);
+
+  /// No description provided for @categoryMoreThanHeld.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est plus que ce qu’elle contenait.'**
+  String get categoryMoreThanHeld;
+
+  /// No description provided for @categoryRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre {low} et {high} dépensés par mois, sur {count} mois.'**
+  String categoryRange(String low, String high, int count);
+
+  /// No description provided for @categoryOvers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépassée {overs} mois sur {count}.'**
+  String categoryOvers(int overs, int count);
+
+  /// No description provided for @categorySteady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Environ {amount} chaque mois.'**
+  String categorySteady(String amount);
+
+  /// No description provided for @categoryVaries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre {low} et {high} par mois.'**
+  String categoryVaries(String low, String high);
+
+  /// No description provided for @categoryAverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} en moyenne, sur {count} mois.'**
+  String categoryAverage(String amount, int count);
+
+  /// No description provided for @categoryWhere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où, ce mois-ci'**
+  String get categoryWhere;
+
+  /// No description provided for @categoryWhereIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où, en {month}'**
+  String categoryWhereIn(String month);
+
+  /// No description provided for @categoryOtherPayees.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} autre} other{{count} autres}}'**
+  String categoryOtherPayees(int count);
 }
 
 class _AppLocalizationsDelegate

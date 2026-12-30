@@ -1038,7 +1038,8 @@ void main() {
       findsOneWidget,
     );
 
-    expect(find.byType(TextField), findsNothing);
+    // The note of the category is one, under the panel.
+    expect(find.byType(TextField).hitTestable(), findsNothing);
     await typeCentsOn(tester, '7500');
     expect(
       find.text(

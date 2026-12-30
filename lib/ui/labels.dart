@@ -393,10 +393,6 @@ abstract final class BudgetLabels {
     l10n.budgetRemoveGoal,
   ].join(' ');
 
-  static String historyNote(int spent, int assigned) => spent > 0
-      ? l10n.budgetHistoryAverage(formatCents(spent), formatCents(assigned))
-      : l10n.budgetHistoryNoSpending(formatCents(assigned));
-
   static String assignOrTake(int delta) => delta > 0
       ? l10n.budgetAssignAmount(formatCents(delta))
       : l10n.budgetTakeAmount(formatCents(-delta));

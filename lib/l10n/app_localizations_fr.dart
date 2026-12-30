@@ -1761,15 +1761,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un objectif indique combien attribuer chaque mois.';
 
   @override
-  String get budgetHistory => '6 derniers mois';
-
-  @override
   String get budgetAssigned => 'Attribué';
-
-  @override
-  String budgetHistoryLabel(String first, String last, String note) {
-    return 'Attribué et dépensé par mois, de $first à $last. $note';
-  }
 
   @override
   String get budgetMonthActivity => 'Activité du mois';
@@ -2432,16 +2424,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get budgetRemoveGoal => 'L’objectif et la note sont supprimés.';
-
-  @override
-  String budgetHistoryAverage(String spent, String assigned) {
-    return 'En moyenne, $spent dépensés et $assigned attribués par mois.';
-  }
-
-  @override
-  String budgetHistoryNoSpending(String assigned) {
-    return 'Aucune dépense en six mois — $assigned mis de côté par mois en moyenne.';
-  }
 
   @override
   String budgetAssignAmount(String amount) {
@@ -8230,5 +8212,131 @@ class AppLocalizationsFr extends AppLocalizations {
     String end,
   ) {
     return 'Solde de $account du $from au $until : $start au début, $end à la fin';
+  }
+
+  @override
+  String categoryOver(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dépassée, à $days jours de la fin du mois.',
+      one: 'Dépassée, à $days jour de la fin du mois.',
+      zero: 'Dépassée, au dernier jour du mois.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryEmpty(String day) {
+    return 'Plus rien à dépenser d’ici au $day.';
+  }
+
+  @override
+  String get categoryPlannedAll =>
+      'Les opérations à venir prendront tout ce qui reste.';
+
+  @override
+  String categoryRunsOut(String day) {
+    return 'À ce rythme, plus rien vers le $day.';
+  }
+
+  @override
+  String categoryTooFast(String pace, String allowed, String day) {
+    return 'Vous dépensez $pace par jour en moyenne. Pour tenir jusqu’au $day, ce serait $allowed.';
+  }
+
+  @override
+  String categoryLastDay(String amount) {
+    return 'De quoi dépenser $amount aujourd’hui.';
+  }
+
+  @override
+  String categoryPerDay(String amount, String day) {
+    return 'De quoi dépenser $amount par jour jusqu’au $day.';
+  }
+
+  @override
+  String categoryPace(String amount) {
+    return 'Jusqu’ici, vous en êtes à $amount par jour.';
+  }
+
+  @override
+  String get categoryPlannedCounted =>
+      'Les opérations à venir sont déjà déduites.';
+
+  @override
+  String get categoryToWatch => 'À surveiller';
+
+  @override
+  String get categoryMonthGone => 'Mois écoulé';
+
+  @override
+  String get categoryBudgetSpent => 'Budget dépensé';
+
+  @override
+  String get categoryCardAside =>
+      'De côté pour la carte, à la fin de chaque mois';
+
+  @override
+  String categoryAssignedIn(String month, String amount) {
+    return 'Attribué en $month : $amount';
+  }
+
+  @override
+  String get categoryOverspent => 'Mois dépassé';
+
+  @override
+  String get categoryNothingBefore => 'Rien de dépensé les mois d’avant.';
+
+  @override
+  String categoryOneMonth(String amount, String month) {
+    return '$amount dépensés en $month.';
+  }
+
+  @override
+  String get categoryMoreThanHeld => 'C’est plus que ce qu’elle contenait.';
+
+  @override
+  String categoryRange(String low, String high, int count) {
+    return 'Entre $low et $high dépensés par mois, sur $count mois.';
+  }
+
+  @override
+  String categoryOvers(int overs, int count) {
+    return 'Dépassée $overs mois sur $count.';
+  }
+
+  @override
+  String categorySteady(String amount) {
+    return 'Environ $amount chaque mois.';
+  }
+
+  @override
+  String categoryVaries(String low, String high) {
+    return 'Entre $low et $high par mois.';
+  }
+
+  @override
+  String categoryAverage(String amount, int count) {
+    return '$amount en moyenne, sur $count mois.';
+  }
+
+  @override
+  String get categoryWhere => 'Où, ce mois-ci';
+
+  @override
+  String categoryWhereIn(String month) {
+    return 'Où, en $month';
+  }
+
+  @override
+  String categoryOtherPayees(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres',
+      one: '$count autre',
+    );
+    return '$_temp0';
   }
 }

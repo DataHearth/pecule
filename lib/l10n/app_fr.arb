@@ -1173,22 +1173,7 @@
   "budgetDetails": "Détails",
   "budgetDetail": "Détail du disponible",
   "budgetNoGoalHint": "Un objectif indique combien attribuer chaque mois.",
-  "budgetHistory": "6 derniers mois",
   "budgetAssigned": "Attribué",
-  "budgetHistoryLabel": "Attribué et dépensé par mois, de {first} à {last}. {note}",
-  "@budgetHistoryLabel": {
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "last": {
-        "type": "String"
-      },
-      "note": {
-        "type": "String"
-      }
-    }
-  },
   "budgetMonthActivity": "Activité du mois",
   "budgetNoActivity": "Aucune dépense dans cette catégorie ce mois-ci.",
   "budgetPending": "En attente de validation · {account}",
@@ -1758,25 +1743,6 @@
     }
   },
   "budgetRemoveGoal": "L’objectif et la note sont supprimés.",
-  "budgetHistoryAverage": "En moyenne, {spent} dépensés et {assigned} attribués par mois.",
-  "@budgetHistoryAverage": {
-    "placeholders": {
-      "spent": {
-        "type": "String"
-      },
-      "assigned": {
-        "type": "String"
-      }
-    }
-  },
-  "budgetHistoryNoSpending": "Aucune dépense en six mois — {assigned} mis de côté par mois en moyenne.",
-  "@budgetHistoryNoSpending": {
-    "placeholders": {
-      "assigned": {
-        "type": "String"
-      }
-    }
-  },
   "budgetAssignAmount": "Attribuer {amount}",
   "@budgetAssignAmount": {
     "placeholders": {
@@ -6203,6 +6169,174 @@
       },
       "end": {
         "type": "String"
+      }
+    }
+  },
+  "categoryOver": "{days, plural, =0{Dépassée, au dernier jour du mois.} one{Dépassée, à {days} jour de la fin du mois.} other{Dépassée, à {days} jours de la fin du mois.}}",
+  "@categoryOver": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryEmpty": "Plus rien à dépenser d’ici au {day}.",
+  "@categoryEmpty": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryPlannedAll": "Les opérations à venir prendront tout ce qui reste.",
+  "categoryRunsOut": "À ce rythme, plus rien vers le {day}.",
+  "@categoryRunsOut": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryTooFast": "Vous dépensez {pace} par jour en moyenne. Pour tenir jusqu’au {day}, ce serait {allowed}.",
+  "@categoryTooFast": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      },
+      "allowed": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryLastDay": "De quoi dépenser {amount} aujourd’hui.",
+  "@categoryLastDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryPerDay": "De quoi dépenser {amount} par jour jusqu’au {day}.",
+  "@categoryPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryPace": "Jusqu’ici, vous en êtes à {amount} par jour.",
+  "@categoryPace": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryPlannedCounted": "Les opérations à venir sont déjà déduites.",
+  "categoryToWatch": "À surveiller",
+  "categoryMonthGone": "Mois écoulé",
+  "categoryBudgetSpent": "Budget dépensé",
+  "categoryCardAside": "De côté pour la carte, à la fin de chaque mois",
+  "categoryAssignedIn": "Attribué en {month} : {amount}",
+  "@categoryAssignedIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryOverspent": "Mois dépassé",
+  "categoryNothingBefore": "Rien de dépensé les mois d’avant.",
+  "categoryOneMonth": "{amount} dépensés en {month}.",
+  "@categoryOneMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryMoreThanHeld": "C’est plus que ce qu’elle contenait.",
+  "categoryRange": "Entre {low} et {high} dépensés par mois, sur {count} mois.",
+  "@categoryRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryOvers": "Dépassée {overs} mois sur {count}.",
+  "@categoryOvers": {
+    "placeholders": {
+      "overs": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categorySteady": "Environ {amount} chaque mois.",
+  "@categorySteady": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryVaries": "Entre {low} et {high} par mois.",
+  "@categoryVaries": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryAverage": "{amount} en moyenne, sur {count} mois.",
+  "@categoryAverage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryWhere": "Où, ce mois-ci",
+  "categoryWhereIn": "Où, en {month}",
+  "@categoryWhereIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryOtherPayees": "{count, plural, one{{count} autre} other{{count} autres}}",
+  "@categoryOtherPayees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

@@ -4,10 +4,14 @@ import 'package:pecule/core/money.dart';
 import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/ui/accounts/transaction_detail.dart';
+import 'package:pecule/ui/labels.dart';
+import 'package:pecule/ui/stats/charts.dart';
 
 import 'harness.dart';
+import 'stats_history.dart';
 
 const _phone = Size(390, 844);
+const _tall = Size(390, 2400);
 const _desktop = Size(1280, 824);
 
 Finder get _options => find.bySemanticsLabel('Options de la catégorie');
@@ -22,38 +26,83 @@ void main() {
       expect(find.text(formatCents(17793)), findsNWidgets(2));
       expect(find.text(formatCents(38000, plus: true)), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('6 DERNIERS MOIS'), 100);
+      await tester.scrollUntilVisible(find.text('déc.'), 100);
       for (final month in ['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']) {
         expect(find.text(month), findsOneWidget);
       }
-      expect(find.text('Attribué'), findsOneWidget);
-      expect(find.text('Dépensé'), findsOneWidget);
+      expect(
+        find.text(l10n.categorySteady(formatEuros(36352))),
+        findsOneWidget,
+      );
       expect(
         find.text(
-          'En moyenne, ${formatCents(3368)} dépensés et '
-          '${formatCents(6333)} attribués par mois.',
+          l10n.categoryRange(formatEuros(33430), formatEuros(39300), 5),
         ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.categoryAssignedIn('décembre', formatEuros(38000))),
         findsOneWidget,
       );
       expect(
         find.bySemanticsLabel(
-          RegExp('^Attribué et dépensé par mois, de juillet à décembre'),
+          'Novembre 2026 : Dépensé : ${formatCents(39300)}, '
+          'Attribué : ${formatCents(39300)}',
         ),
         findsOneWidget,
       );
     },
+    prepare: addHistory,
   );
+
+  testApp('a category spent every day tells what is left for each', _tall, (
+    tester,
+  ) async {
+    await openCategory(tester, 'Courses');
+    // 177,93 over the eleven days after the 20th.
+    expect(
+      find.text(l10n.categoryPerDay(formatEuros(1618), '31 décembre')),
+      findsOneWidget,
+    );
+    expect(find.text(percent0(65)), findsOneWidget);
+    expect(find.text(percent0(53)), findsOneWidget);
+    expect(find.text(l10n.categoryWhere), findsOneWidget);
+    // Nothing came before: there are no months to compare.
+    expect(find.byType(ColumnChart), findsNothing);
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonBackToBudget));
+
+    await openCategory(tester, 'Restaurants');
+    expect(find.text(l10n.categoryOver(11)), findsOneWidget);
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonBackToBudget));
+
+    // A bill is not spread over the days of the month.
+    await openCategory(tester, 'Électricité');
+    expect(find.text(l10n.categoryMonthGone), findsNothing);
+  });
+
+  testApp('savings are told by what piled up', _tall, (tester) async {
+    await openCategory(tester, 'Vacances');
+    expect(
+      find.text(l10n.accountUp(formatEuros(124000), l10n.accountMonths(5))),
+      findsOneWidget,
+    );
+    expect(
+      find.text(l10n.commonLabelValue(l10n.commonGoal, formatEuros(150000))),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.categoryMonthGone), findsNothing);
+  }, prepare: addHistory);
 
   testApp('the activity opens its transactions and adds one', _phone, (
     tester,
   ) async {
     await openCategory(tester, 'Courses');
-    await tester.scrollUntilVisible(find.text('Lidl'), 200);
-    expect(
+    await tester.scrollUntilVisible(
       find.text('En attente de validation · Compte courant'),
-      findsOneWidget,
+      200,
     );
-    await tapOn(tester, find.text('Lidl'));
+    // Named among the payees, then among the transactions.
+    await tapOn(tester, find.text('Lidl').last);
     expect(find.byType(TransactionDetail), findsOneWidget);
     await tester.binding.handlePopRoute();
     await settle(tester);
@@ -202,12 +251,12 @@ void main() {
         tester,
         find.bySemanticsLabel('Catégorie suivante : Restaurants'),
       );
-      expect(find.text('La Table du Canal'), findsOneWidget);
+      expect(find.text('La Table du Canal'), findsNWidgets(2));
       await tapOn(
         tester,
         find.bySemanticsLabel('Catégorie précédente : Courses'),
       );
-      expect(find.text('Biocoop'), findsOneWidget);
+      expect(find.text('Biocoop'), findsWidgets);
 
       await tester.enterText(
         find.bySemanticsLabel('Nom de la catégorie'),
@@ -279,7 +328,11 @@ void main() {
 
     await scrollToTop(tester);
     expect(find.text('À compléter'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Modifier'), 100);
+    await tester.scrollUntilVisible(
+      find.text('Modifier'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tapOn(tester, find.text('Modifier'));
     expect(
       find.bySemanticsLabel(RegExp('Mettre en pause ce mois-ci')),
