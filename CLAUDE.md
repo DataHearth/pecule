@@ -61,6 +61,12 @@ lib/ui        screens, one folder per area
 - **In the background, a device only answers the others**, and only on Android,
   where `BackgroundService.kt` keeps the process running
   (`lib/app/background.dart`). It dies with the activity, as the Dart side does.
+- **Banks are read ahead in the background, never brought in.** On Android,
+  `BankLook.kt` wakes the app up every hour, or runs `lookInBackground`
+  (`lib/main.dart`) in an engine without screens when it is gone.
+  `BankSync.readAhead` only holds the lines in `meta`, for `BankSync.ifDue` to
+  bring in after `DeviceSync.catchUp`. `lib/app/news.dart` decides what to
+  notify of, and `lib/app/notices.dart` shows it, on Android and Linux.
 - **Two devices only sync on the same `schemaVersion`**, and never change the
   wire format without changing its version: other devices may run an older app.
 - **One database per budget, one budget open at a time.** `Budgets`

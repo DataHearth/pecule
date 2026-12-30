@@ -7933,4 +7933,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateAutoDesc =>
       'Once a day, Pécule asks GitHub which version is the latest. Nothing of your budget is sent.';
+
+  @override
+  String get noticesTitle => 'Notifications';
+
+  @override
+  String get noticesSummary => 'Transactions to review and banks';
+
+  @override
+  String get noticesWhat => 'Notify me';
+
+  @override
+  String get noticesReviewDesc =>
+      'When bank lines arrive while Pécule is not on screen.';
+
+  @override
+  String get noticesBanks => 'Bank access';
+
+  @override
+  String get noticesBanksDesc =>
+      'When a consent is about to end, on the device that reads the bank.';
+
+  @override
+  String get noticesWhenClosed =>
+      'Pécule reads your banks even when closed, as often as you chose for each and at most once an hour. Android may space these checks out to save battery.';
+
+  @override
+  String get noticesWhenOpen =>
+      'As long as Pécule is open, even with its window out of sight.';
+
+  @override
+  String get noticesBlocked => 'Blocked by the system';
+
+  @override
+  String get noticesBlockedDesc =>
+      'Allow the notifications of Pécule in the settings of the device.';
+
+  @override
+  String get noticesAllow => 'Allow';
+
+  @override
+  String noticesReviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new transactions to review',
+      one: '$count new transaction to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticesBankTitle(String bank) {
+    return '$bank: access to renew';
+  }
+
+  @override
+  String noticesBankSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'It ends in $days days. Its transactions will stop coming in then.',
+      one: 'It ends tomorrow. Its transactions will stop coming in then.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticesBankOver =>
+      'It has ended: its transactions no longer come in.';
 }

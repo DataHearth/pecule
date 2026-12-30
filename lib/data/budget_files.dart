@@ -14,8 +14,10 @@ class BudgetFiles {
   // without xdg-user-dirs does not even have.
   QueryExecutor open(String id) => driftDatabase(
     name: id,
-    native: const DriftNativeOptions(
+    native: DriftNativeOptions(
       databaseDirectory: getApplicationSupportDirectory,
+      // The app may open while `lookAtBanks` still reads the same file.
+      setup: (db) => db.execute('PRAGMA busy_timeout = 5000'),
     ),
   );
 

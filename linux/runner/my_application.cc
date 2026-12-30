@@ -7,6 +7,7 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  FlMethodChannel* window_channel;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -62,6 +63,23 @@ static void scale_factor_changed_cb(GtkWidget* view) {
   g_idle_add(rebuild_subsurface_cb, g_object_ref(view));
 }
 
+// Answers lib/app/notices.dart, which brings the window up when a notification
+// is clicked. The argument is the token that lets it take the focus, or null.
+static void window_call_cb(FlMethodChannel* channel, FlMethodCall* call,
+                           gpointer user_data) {
+  if (strcmp(fl_method_call_get_name(call), "present") != 0) {
+    fl_method_call_respond_not_implemented(call, nullptr);
+    return;
+  }
+  GtkWindow* window = GTK_WINDOW(user_data);
+  FlValue* token = fl_method_call_get_args(call);
+  if (token != nullptr && fl_value_get_type(token) == FL_VALUE_TYPE_STRING) {
+    gtk_window_set_startup_id(window, fl_value_get_string(token));
+  }
+  gtk_window_present(window);
+  fl_method_call_respond_success(call, nullptr, nullptr);
+}
+
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
 
@@ -89,6 +107,14 @@ static void my_application_activate(GApplication* application) {
                    G_CALLBACK(scale_factor_changed_cb), nullptr);
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->window_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "io.github.datahearth.pecule/window", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->window_channel, window_call_cb, g_object_ref(window),
+      g_object_unref);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -123,6 +149,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->window_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

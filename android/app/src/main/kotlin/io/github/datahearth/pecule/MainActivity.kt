@@ -1,5 +1,6 @@
 package io.github.datahearth.pecule
 
+import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
@@ -8,6 +9,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
+    private var own: Notices? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
@@ -34,6 +37,28 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler(AppUpdates(this))
         MethodChannel(messenger, "io.github.datahearth.pecule/background")
             .setMethodCallHandler(BackgroundService.Handler(applicationContext))
+        own = Notices(applicationContext, messenger, this).also { it.opened(intent) }
+        notices = own
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        // Android may create the next activity before it destroys this one.
+        if (notices === own) notices = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        own?.opened(intent)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == Notices.REQUEST) own?.answered()
     }
 
     // The Flutter engine goes with the activity: nothing is left to answer the other devices.
@@ -56,5 +81,11 @@ class MainActivity : FlutterFragmentActivity() {
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
+    }
+
+    companion object {
+        /** Those of the app while it runs, for BankLook. */
+        var notices: Notices? = null
+            private set
     }
 }

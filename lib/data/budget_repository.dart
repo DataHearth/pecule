@@ -2678,6 +2678,8 @@ class BudgetRepository {
   static const _bankLog = 'bank.log';
   static const _bankKeyAsked = 'bank.key_asked';
   static String _bankTimes(String connectionId) => 'bank.times|$connectionId';
+  static String _bankHold(String connectionId) => 'bank.held|$connectionId';
+  static String _bankTold(String connectionId) => 'bank.told|$connectionId';
 
   /// How many syncs the log of this device remembers.
   static const bankLogLength = 30;
@@ -2858,6 +2860,30 @@ class BudgetRepository {
       await _setMeta(_bankLog, jsonEncode([for (final e in log) e.toJson()]));
     });
   }
+
+  /// What [connectionId] answered in the background, which the budget does not
+  /// hold yet.
+  Future<BankHold?> bankHold(String connectionId) async => switch (await _meta(
+    _bankHold(connectionId),
+  )) {
+    final text? => BankHold.fromJson(jsonDecode(text) as Map<String, Object?>),
+    null => null,
+  };
+
+  Future<void> holdBank(String connectionId, BankHold hold) =>
+      _setMeta(_bankHold(connectionId), jsonEncode(hold.toJson()));
+
+  Future<void> dropBankHold(String connectionId) => (_db.delete(
+    _db.meta,
+  )..where((m) => m.key.equals(_bankHold(connectionId)))).go();
+
+  /// Whether the user was already told [what] of [connectionId] on this
+  /// device. Only the last thing told is remembered.
+  Future<bool> wasTold(String connectionId, String what) async =>
+      await _meta(_bankTold(connectionId)) == what;
+
+  Future<void> setTold(String connectionId, String what) =>
+      _setMeta(_bankTold(connectionId), what);
 
   /// Records the consent given to [bank] through [session] and links the
   /// accounts of [plans], creating those meant for a new account, as a
