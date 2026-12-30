@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/bank_sync.dart';
 import '../../app/providers.dart';
+import '../../budget/account_trend.dart';
+import '../../budget/account_types.dart';
 import '../../budget/budget_math.dart';
+import '../../budget/loan_plan.dart';
 import '../../budget/schedule.dart';
 import '../../budget/stored_names.dart';
 import '../../core/month.dart';
@@ -15,8 +18,10 @@ import '../labels.dart';
 import '../panel.dart';
 import '../transactions/transaction_form.dart';
 import '../widgets.dart';
+import 'account_card.dart';
 import 'account_widgets.dart';
 import 'add_account.dart';
+import 'loan_cards.dart';
 import 'register_screen.dart';
 
 export 'account_widgets.dart' show accountFamilies, accountType;
@@ -61,7 +66,20 @@ class AccountsScreen extends ConsumerStatefulWidget {
 
 class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   String? _selected;
+  final _trends = AccountTrendCache();
   var _closedOpen = false;
+
+  /// What heads the page of an account, for the preview of a tablet.
+  AccountReading _reading(BudgetData data, AccountFacts facts, DateTime now) {
+    final account = facts.account;
+    if (account.type == loanType) {
+      final plan = LoanPlan.of(data, account, now);
+      // One that owes nothing yet reads as any account.
+      final owing = plan.most > 0 && facts.balance <= 0;
+      return (plan: owing ? plan : null, trend: null);
+    }
+    return (plan: null, trend: _trends.of(data, account, now));
+  }
 
   Future<void> _reopen(AccountRow account) async =>
       (await ref.read(repositoryProvider.future)).reopenAccount(account);
@@ -215,7 +233,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             facts: selected,
             data: data,
             now: now,
-            tablet: !widget.desktop,
+            reading: widget.desktop ? null : _reading(data, selected, now),
             onOpen: () => widget.onOpen(selected.account.id),
             onReconcile: () => widget.onReconcile(selected.account.id),
             onImport: () => widget.onImport(selected.account.id),
@@ -1297,6 +1315,10 @@ class _Tables extends StatelessWidget {
   }
 }
 
+/// Where a loan stands, or any other account; both null when there is nothing
+/// to tell.
+typedef AccountReading = ({LoanPlan? plan, AccountTrend? trend});
+
 /// The account selected in a wide layout: its figures, what can be done
 /// with it, and its latest transactions.
 class _Preview extends StatelessWidget {
@@ -1305,7 +1327,7 @@ class _Preview extends StatelessWidget {
     required this.facts,
     required this.data,
     required this.now,
-    required this.tablet,
+    required this.reading,
     required this.onOpen,
     required this.onReconcile,
     required this.onImport,
@@ -1315,7 +1337,9 @@ class _Preview extends StatelessWidget {
   final AccountFacts facts;
   final BudgetData data;
   final DateTime now;
-  final bool tablet;
+
+  /// Null on a desktop, where the preview is too narrow for it.
+  final AccountReading? reading;
   final VoidCallback onOpen;
   final VoidCallback onReconcile;
   final VoidCallback onImport;
@@ -1332,6 +1356,68 @@ class _Preview extends StatelessWidget {
         if (!t.deleted && t.accountId == account.id) t,
     ]..sort(newestFirst);
     final linked = facts.linked;
+    final plan = reading?.plan;
+    final figures = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (plan != null) ...[
+          FactRow(l10n.loanStart, '', amount: plan.most),
+          FactRow(l10n.loanPaidBack, '', amount: plan.most - plan.owed),
+        ] else ...[
+          FactRow(l10n.accountsCleared, '', amount: facts.cleared),
+          FactRow(l10n.commonUncleared, '', amount: facts.uncleared),
+        ],
+        FactRow(
+          l10n.accountsLastSync,
+          linked ? facts.syncShort(now) : l10n.commonManualAccount,
+        ),
+        FactRow(
+          l10n.accountsLastReconcile,
+          AccountLabels.reconciledDay(account.reconciledOn, now),
+        ),
+        FactRow(
+          l10n.accountsInBudget,
+          tracked ? l10n.accountsTrackedOnly : l10n.accountsCounted,
+        ),
+      ],
+    );
+    final actions = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        ToolButton(
+          label: l10n.accountsOpen,
+          icon: PcIcons.chevR,
+          trailing: true,
+          kind: ToolKind.primary,
+          height: m.controlHeight + 6,
+          onTap: onOpen,
+        ),
+        Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: ToolButton(
+                label: l10n.commonReconcileShort,
+                icon: PcIcons.lock,
+                padding: 8,
+                onTap: onReconcile,
+              ),
+            ),
+            // A file goes into an account of the budget.
+            if (!tracked)
+              Expanded(
+                child: ToolButton(
+                  label: l10n.commonImport,
+                  icon: PcIcons.upload,
+                  padding: 8,
+                  onTap: onImport,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
     // The dates line up in a column that grows with the text.
     final dateWidth = MediaQuery.textScalerOf(context).scale(52);
     return Column(
@@ -1395,74 +1481,26 @@ class _Preview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 2,
             children: [
-              CapsLabel(l10n.commonCurrentBalance),
+              CapsLabel(
+                plan == null ? l10n.commonCurrentBalance : l10n.loanOwed,
+              ),
               Amount(
-                facts.balance,
+                plan?.owed ?? facts.balance,
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w600,
-                  color: facts.balance < 0 ? c.bad : c.text,
+                  color: plan == null && facts.balance < 0 ? c.bad : c.text,
                 ),
               ),
             ],
           ),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FactRow(l10n.accountsCleared, '', amount: facts.cleared),
-            FactRow(l10n.commonUncleared, '', amount: facts.uncleared),
-            FactRow(
-              l10n.accountsLastSync,
-              linked ? facts.syncShort(now) : l10n.commonManualAccount,
-            ),
-            FactRow(
-              l10n.accountsLastReconcile,
-              AccountLabels.reconciledDay(account.reconciledOn, now),
-            ),
-            FactRow(
-              l10n.accountsInBudget,
-              tracked ? l10n.accountsTrackedOnly : l10n.accountsCounted,
-            ),
-          ],
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            ToolButton(
-              label: l10n.accountsOpen,
-              icon: PcIcons.chevR,
-              trailing: true,
-              kind: ToolKind.primary,
-              height: m.controlHeight + 6,
-              onTap: onOpen,
-            ),
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: ToolButton(
-                    label: l10n.commonReconcileShort,
-                    icon: PcIcons.lock,
-                    padding: 8,
-                    onTap: onReconcile,
-                  ),
-                ),
-                // A file goes into an account of the budget.
-                if (!tracked)
-                  Expanded(
-                    child: ToolButton(
-                      label: l10n.commonImport,
-                      icon: PcIcons.upload,
-                      padding: 8,
-                      onTap: onImport,
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
+        if (reading case (:final plan, :final trend))
+          if (plan != null)
+            LoanCards(plan, brief: true)
+          else if (trend != null)
+            AccountCard(trend, wide: false),
+        ...reading == null ? [figures, actions] : [actions, figures],
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 4,

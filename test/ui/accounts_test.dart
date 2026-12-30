@@ -5,12 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecule/app/providers.dart';
 import 'package:pecule/budget/loans.dart';
 import 'package:pecule/core/money.dart';
+import 'package:pecule/core/month.dart';
 import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/l10n/l10n.dart';
+import 'package:pecule/ui/accounts/account_card.dart';
 import 'package:pecule/ui/accounts/account_widgets.dart';
+import 'package:pecule/ui/accounts/loan_cards.dart';
+import 'package:pecule/ui/labels.dart';
 import 'package:pecule/ui/panel.dart';
 
 import 'harness.dart';
+import 'loan_history.dart';
 
 const _phone = Size(390, 844);
 const _tallPhone = Size(390, 1400);
@@ -203,6 +208,34 @@ void main() {
     expect(find.text('Nouvelle opération'), findsOneWidget);
     expect(find.text('La Table du Canal'), findsOneWidget);
   });
+
+  testApp('the preview tells where the account stands', _tablet, (
+    tester,
+  ) async {
+    await tapOn(tester, find.text('Comptes'));
+    expect(find.byType(AccountCard), findsOneWidget);
+    // What is done with the account stays in reach under the card.
+    expect(
+      tester.getTopLeft(find.text('Ouvrir les opérations')).dy,
+      lessThan(tester.getTopLeft(find.text('Solde pointé')).dy),
+    );
+
+    // Nothing to tell yet.
+    await tapOn(tester, find.text('Livret A'));
+    expect(find.byType(AccountCard), findsNothing);
+
+    await tapOn(tester, find.text('Prêt auto'));
+    expect(find.byType(LoanCards), findsOneWidget);
+    expect(
+      find.text(l10n.loanLeft(32, monthYear(const Month(2029, 8)))),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.loanSplit), findsNothing);
+    expect(find.text(l10n.loanStepNext), findsNothing);
+    expect(find.text(l10n.loanOwed.toUpperCase()), findsOneWidget);
+    expect(find.text(formatCents(714286)), findsOneWidget);
+    expect(find.text(formatCents(127714)), findsOneWidget);
+  }, prepare: addLoan);
 
   for (final size in const [Size(820, 1180), Size(768, 1024)]) {
     testApp('a narrow tablet keeps the header in its width', size, (

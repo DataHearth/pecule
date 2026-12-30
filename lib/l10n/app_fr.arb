@@ -5755,6 +5755,52 @@
   "loanPrincipal": "Dette remboursée",
   "loanNoRate": "Aucun taux indiqué : la date de fin ne compte pas d’intérêts.",
   "loanGiveRate": "Indiquer le taux",
+  "loanSteps": "Les étapes",
+  "loanStepNext": "Prochaine étape",
+  "loanStepIn": "{share} remboursés en {month}.",
+  "@loanStepIn": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepPaid": "{count, plural, =0{Aucune mensualité payée} one{{count} mensualité payée} other{{count} mensualités payées}}",
+  "@loanStepPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loanStepWas": "Il restait {amount}",
+  "@loanStepWas": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepLeft": "Plus que {amount}",
+  "@loanStepLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepLast": "Une dernière mensualité de {amount}",
+  "@loanStepLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanStepNothing": "Plus rien à rembourser",
   "loanWhatIf": "Et si vous payiez plus ?",
   "loanTeaser": "{extra} de plus par mois : fini {time} plus tôt.",
   "@loanTeaser": {

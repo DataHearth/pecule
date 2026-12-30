@@ -18,9 +18,12 @@ import 'loan_fields.dart';
 /// Where a loan stands, above its transactions: the payments made and those
 /// left, what the last one was spent on, and what paying more would change.
 class LoanCards extends StatefulWidget {
-  const LoanCards(this.plan, {super.key});
+  const LoanCards(this.plan, {super.key, this.brief = false});
 
   final LoanPlan plan;
+
+  /// Only the payments made and those left, for a preview of the loan.
+  final bool brief;
 
   @override
   State<LoanCards> createState() => _LoanCardsState();
@@ -30,7 +33,10 @@ class _LoanCardsState extends State<LoanCards> {
   /// The simulator, folded where the transactions are right under it.
   var _open = false;
 
-  /// What is tried in it; null until a slider is moved.
+  /// The steps, folded to the next one.
+  var _stepsOpen = false;
+
+  /// What is tried in the simulator; null until a slider is moved.
   int? _extra;
   var _once = 0;
 
@@ -44,8 +50,11 @@ class _LoanCardsState extends State<LoanCards> {
         return CardColumns(
           cards: [
             _book(context, plan),
-            ?_split(context, plan),
-            ?_whatIf(context, plan, open: _open || two),
+            if (!widget.brief) ...[
+              ?_split(context, plan),
+              ?_steps(context, plan),
+              ?_whatIf(context, plan, open: _open || two),
+            ],
           ],
           width: width,
           gap: 14,
@@ -184,6 +193,59 @@ class _LoanCardsState extends State<LoanCards> {
               ],
             ),
       foot: hint,
+    );
+  }
+
+  StatCard? _steps(BuildContext context, LoanPlan plan) {
+    final run = plan.run();
+    final steps = plan.steps(run);
+    if (steps.isEmpty) return null;
+    final next = steps.where((s) => !s.done).firstOrNull;
+    if (next != null && !_stepsOpen) {
+      return StatCard(
+        id: 'loan-steps',
+        question: l10n.loanStepNext,
+        title: l10n.loanStepIn(
+          percent0(next.share.toDouble()),
+          monthYear(next.month),
+        ),
+        onTap: () => setState(() => _stepsOpen = true),
+      );
+    }
+    return StatCard(
+      id: 'loan-steps',
+      title: l10n.loanSteps,
+      // Alone with where the last payment went once the loan is over.
+      right: plan.over,
+      chart: (_) => _Steps([
+        for (final s in steps)
+          if (s.done)
+            (
+              title: monthTitle(s.month),
+              say: s.left == 0
+                  ? l10n.loanStepNothing
+                  : l10n.loanStepWas(formatEuros(s.left)),
+              share: s.share,
+              reached: true,
+            ),
+        if (!plan.over)
+          (
+            title: l10n.commonToday,
+            say: l10n.loanStepPaid(plan.months.length),
+            share: plan.repaid,
+            reached: true,
+          ),
+        for (final s in steps)
+          if (!s.done)
+            (
+              title: monthTitle(s.month),
+              say: s.left == 0
+                  ? l10n.loanStepLast(formatEuros(plan.lastPayment(run!)))
+                  : l10n.loanStepLeft(formatEuros(s.left)),
+              share: s.share,
+              reached: false,
+            ),
+      ]),
     );
   }
 
@@ -477,6 +539,91 @@ class _Grid extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+typedef _StepLine = ({String title, String say, int share, bool reached});
+
+/// The way of a loan from top to bottom, a dot for each step.
+class _Steps extends StatelessWidget {
+  const _Steps(this.lines);
+
+  final List<_StepLine> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    const strong = TextStyle(
+      fontSize: 14,
+      height: 1.35,
+      fontWeight: FontWeight.w600,
+    );
+    // The dots stand in the middle of the first line, whatever its size.
+    final first = MediaQuery.textScalerOf(context).scale(14) * 1.35;
+    return Column(
+      children: [
+        for (final (i, l) in lines.indexed)
+          MergeSemantics(
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  Column(
+                    children: [
+                      SizedBox(
+                        height: first,
+                        child: Center(
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: l.reached ? c.accent : null,
+                              border: Border.all(color: c.accent, width: 2),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (i + 1 < lines.length)
+                        Expanded(
+                          child: Container(
+                            width: 2,
+                            color: lines[i + 1].reached
+                                ? c.accent
+                                : c.accentSoft,
+                          ),
+                        ),
+                    ],
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        bottom: i + 1 < lines.length ? 14 : 0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.title, style: strong),
+                          StatText(
+                            l.say,
+                            style: TextStyle(
+                              fontSize: 13,
+                              height: 1.4,
+                              color: c.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  StatText(percent0(l.share.toDouble()), style: strong),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -240,7 +240,7 @@ int? repaidShare(BudgetData data, String accountId, DateTime day) {
     lowest = math.min(lowest, balance);
   }
   if (balance >= 0 || balance == lowest) return null;
-  return (100 * (lowest - balance) / lowest).round();
+  return 100 * (lowest - balance) ~/ lowest;
 }
 
 /// The day a month is looked at: its last day, or [today] for the month in

@@ -29,6 +29,10 @@ extension LoanRunLength on LoanRun {
   int get months => owed.length - 1;
 }
 
+/// A share of a loan paid back, in percent: the month it was or will be
+/// reached in, and what is then left.
+typedef LoanStep = ({int share, Month month, int left, bool done});
+
 /// Longer than any loan is given for: past it, the debt is said not to end.
 const _longest = 600;
 
@@ -159,8 +163,50 @@ class LoanPlan {
 
   bool get over => owed == 0 && most > 0;
 
-  /// The share of the debt paid back, in percent.
-  int get repaid => most == 0 ? 0 : (100 * (most - owed) / most).round();
+  /// The share of the debt paid back, in percent, never ahead of a step not
+  /// yet reached.
+  int get repaid => most == 0 ? 0 : 100 * (most - owed) ~/ most;
+
+  /// The quarters of the debt, those reached first, then those [run] leads to.
+  /// Of several reached in the same month, the last stands for all.
+  List<LoanStep> steps(LoanRun? run) {
+    final steps = <LoanStep>[];
+    for (final share in const [25, 50, 75, 100]) {
+      final target = most * (100 - share) ~/ 100;
+      LoanStep? step;
+      if (owed <= target) {
+        // Money borrowed again meanwhile puts the step off.
+        for (final (month, left) in balances.reversed) {
+          if (left > target) break;
+          step = (share: share, month: month, left: left, done: true);
+        }
+      } else if (run != null) {
+        final at = run.owed.indexWhere((left) => left <= target);
+        step = (
+          share: share,
+          month: endOf(at),
+          left: run.owed[at],
+          done: false,
+        );
+      }
+      if (step == null) continue;
+      if (steps.lastOrNull case final last?
+          when last.done == step.done && last.month == step.month) {
+        steps.removeLast();
+      }
+      steps.add(step);
+    }
+    return steps;
+  }
+
+  /// What the last payment of [run] comes to, most often less than the others.
+  int lastPayment(LoanRun run) {
+    final left = run.owed[run.months - 1];
+    return left +
+        monthlyInterest(left, loan.loanRate ?? 0) +
+        (loan.loanInsurance ?? 0) +
+        (loan.loanOther ?? 0);
+  }
 
   /// What is left to pay from the next payment on, with [extra] on top of each
   /// and [once] paid today; null when the debt never ends, or when nothing

@@ -7902,6 +7902,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loanGiveRate => 'Indiquer le taux';
 
   @override
+  String get loanSteps => 'Les étapes';
+
+  @override
+  String get loanStepNext => 'Prochaine étape';
+
+  @override
+  String loanStepIn(String share, String month) {
+    return '$share remboursés en $month.';
+  }
+
+  @override
+  String loanStepPaid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensualités payées',
+      one: '$count mensualité payée',
+      zero: 'Aucune mensualité payée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanStepWas(String amount) {
+    return 'Il restait $amount';
+  }
+
+  @override
+  String loanStepLeft(String amount) {
+    return 'Plus que $amount';
+  }
+
+  @override
+  String loanStepLast(String amount) {
+    return 'Une dernière mensualité de $amount';
+  }
+
+  @override
+  String get loanStepNothing => 'Plus rien à rembourser';
+
+  @override
   String get loanWhatIf => 'Et si vous payiez plus ?';
 
   @override

@@ -219,4 +219,77 @@ void main() {
     ]);
     expect(plan.months, isEmpty);
   });
+
+  group('steps', () {
+    List<(int, Month, int, bool)> steps(LoanPlan plan) => [
+      for (final s in plan.steps(plan.run()))
+        (s.share, s.month, s.left, s.done),
+    ];
+
+    test('come from what was owed, then from what is planned', () {
+      // 1 000,00 paid back 100,00 a month from July.
+      final plan = _plan([
+        _line('2026-06-15', -100000, payee: openingPayee),
+        for (var m = 7; m <= 12; m++)
+          _line('2026-${'$m'.padLeft(2, '0')}-05', 10000),
+      ]);
+      expect(steps(plan), [
+        (25, const Month(2026, 9), 70000, true),
+        (50, const Month(2026, 11), 50000, true),
+        (75, const Month(2027, 2), 20000, false),
+        (100, const Month(2027, 4), 0, false),
+      ]);
+      expect(plan.lastPayment(plan.run()!), 10000);
+    });
+
+    test('money borrowed again puts them off', () {
+      final plan = _plan([
+        _line('2026-08-15', -100000, payee: openingPayee),
+        _line('2026-09-05', 60000),
+        _line('2026-10-05', -50000),
+        _line('2026-11-05', 30000),
+        _line('2026-12-05', 1000),
+      ]);
+      expect(steps(plan).first, (25, const Month(2026, 11), 60000, true));
+      expect(steps(plan).where((s) => s.$4), hasLength(1));
+    });
+
+    test('several in the same month count as the last', () {
+      final plan = _plan([
+        _line('2026-11-15', -100000, payee: openingPayee),
+        _line('2026-12-05', 80000),
+      ]);
+      expect(steps(plan), [
+        (75, const Month(2026, 12), 20000, true),
+        (100, const Month(2027, 1), 0, false),
+      ]);
+    });
+
+    test('a share is never told before it is reached', () {
+      final plan = _plan([
+        _line('2026-11-15', -100000, payee: openingPayee),
+        _line('2026-12-05', 24900),
+      ]);
+      expect(plan.repaid, 24);
+      expect(steps(plan).first.$4, isFalse);
+    });
+
+    test('nothing tells those to come without an end', () {
+      final plan = _plan([
+        _line('2026-01-15', -100000, payee: openingPayee),
+        _line('2026-02-05', 30000),
+      ]);
+      expect(plan.run(), isNull);
+      expect(steps(plan), [(25, const Month(2026, 2), 70000, true)]);
+    });
+
+    test('the last payment bears its interest and its charges', () {
+      final plan = _plan([
+        _line('2026-11-15', -30000, payee: openingPayee),
+        _line('2026-12-05', 20000),
+      ], loan: _loan(rate: 12000, insurance: 500));
+      final run = plan.run()!;
+      expect((run.months, plan.lastPayment(run)), (1, 10600));
+    });
+  });
 }

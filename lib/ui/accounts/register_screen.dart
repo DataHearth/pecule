@@ -115,23 +115,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   /// The transactions ticked, to act on them together.
   final _checked = <String>{};
 
-  /// What the card was last worked out from, and what came of it: ticking a
-  /// line or typing changes nothing of it, and it reads the whole budget.
-  ({BudgetData data, String account, DateTime today, AccountTrend? trend})?
-  _trend;
-
-  AccountTrend? _trendOf(BudgetData data, AccountRow account, DateTime today) {
-    final held = _trend;
-    if (held != null &&
-        identical(held.data, data) &&
-        held.account == account.id &&
-        held.today == today) {
-      return held.trend;
-    }
-    final trend = AccountTrend.of(data, account, today);
-    _trend = (data: data, account: account.id, today: today, trend: trend);
-    return trend;
-  }
+  final _trends = AccountTrendCache();
 
   @override
   void initState() {
@@ -264,7 +248,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ? LoanCards(owing)
         : account == null
         ? null
-        : switch (_trendOf(data, account, today)) {
+        : switch (_trends.of(data, account, today)) {
             final trend? => AccountCard(trend, wide: wide),
             null => null,
           };

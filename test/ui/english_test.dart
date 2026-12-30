@@ -33,6 +33,7 @@ import 'sync_fake.dart';
 
 const _phone = Size(390, 844);
 const _narrow = Size(320, 640);
+const _tablet = Size(768, 1024);
 const _desktop = Size(1280, 824);
 
 const _csv = '''
@@ -77,6 +78,7 @@ const _phoneScreens = [
   ['Accounts', 'Compte courant', 'Upcoming', 'Propriétaire'],
   ['Accounts', 'Compte courant', 'Actions for Carrefour City', 'Select'],
   ['Accounts', 'Prêt auto', 'What if you paid more?'],
+  ['Accounts', 'Prêt auto', 'Next step'],
   ['Accounts', 'Visa Premier', 'Le Petit Bistrot'],
   ['Accounts', 'Livret bleu'],
   ['Accounts', 'Assurance vie'],
@@ -172,6 +174,14 @@ const _desktopScreens = [
   ['Settings', 'Security'],
   ['Settings', 'Import and export'],
   ['Settings', 'About'],
+];
+
+/// What only a tablet lays out its own way: the account beside the list.
+const _tabletScreens = [
+  ['Accounts', 'Compte courant'],
+  ['Accounts', 'Visa Premier'],
+  ['Accounts', 'Prêt auto'],
+  ['Accounts', 'Livret bleu'],
 ];
 
 const _setUpScreens = [
@@ -406,6 +416,7 @@ Future<void> connectBank(BudgetRepository repo) async {
 void main() {
   _sweep('phone', _phone, _phoneScreens);
   _sweep('small phone, large text', _narrow, _phoneScreens, textScale: 1.3);
+  _sweep('tablet, large text', _tablet, _tabletScreens, textScale: 1.3);
   _sweep('desktop', _desktop, _desktopScreens, platform: TargetPlatform.linux);
   _sweep('new phone', _narrow, _setUpScreens, textScale: 1.3, demo: false);
   _sweep(

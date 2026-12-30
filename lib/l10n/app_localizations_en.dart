@@ -7847,6 +7847,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loanGiveRate => 'Give the rate';
 
   @override
+  String get loanSteps => 'Step by step';
+
+  @override
+  String get loanStepNext => 'Next step';
+
+  @override
+  String loanStepIn(String share, String month) {
+    return '$share paid back in $month.';
+  }
+
+  @override
+  String loanStepPaid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments made',
+      one: '$count payment made',
+      zero: 'No payment made',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanStepWas(String amount) {
+    return '$amount was left';
+  }
+
+  @override
+  String loanStepLeft(String amount) {
+    return 'Only $amount left';
+  }
+
+  @override
+  String loanStepLast(String amount) {
+    return 'One last payment of $amount';
+  }
+
+  @override
+  String get loanStepNothing => 'Nothing left to pay back';
+
+  @override
   String get loanWhatIf => 'What if you paid more?';
 
   @override

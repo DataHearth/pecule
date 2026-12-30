@@ -11755,6 +11755,54 @@ abstract class AppLocalizations {
   /// **'Indiquer le taux'**
   String get loanGiveRate;
 
+  /// No description provided for @loanSteps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les étapes'**
+  String get loanSteps;
+
+  /// No description provided for @loanStepNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine étape'**
+  String get loanStepNext;
+
+  /// No description provided for @loanStepIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'{share} remboursés en {month}.'**
+  String loanStepIn(String share, String month);
+
+  /// No description provided for @loanStepPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune mensualité payée} one{{count} mensualité payée} other{{count} mensualités payées}}'**
+  String loanStepPaid(int count);
+
+  /// No description provided for @loanStepWas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il restait {amount}'**
+  String loanStepWas(String amount);
+
+  /// No description provided for @loanStepLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus que {amount}'**
+  String loanStepLeft(String amount);
+
+  /// No description provided for @loanStepLast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une dernière mensualité de {amount}'**
+  String loanStepLast(String amount);
+
+  /// No description provided for @loanStepNothing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus rien à rembourser'**
+  String get loanStepNothing;
+
   /// No description provided for @loanWhatIf.
   ///
   /// In fr, this message translates to:

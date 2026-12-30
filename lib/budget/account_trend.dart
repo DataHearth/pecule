@@ -16,6 +16,26 @@ const _paceDays = 90;
 /// What came in and went out of an account over some days.
 typedef Flow = ({int inflow, int outflow});
 
+/// The last trend worked out, kept while nothing it depends on changes: it
+/// reads the whole budget, and most of what redraws a screen changes nothing
+/// of it.
+class AccountTrendCache {
+  ({BudgetData data, String account, DateTime day, AccountTrend? trend})? _held;
+
+  AccountTrend? of(BudgetData data, AccountRow account, DateTime now) {
+    final day = DateTime(now.year, now.month, now.day);
+    if (_held case final held?
+        when identical(held.data, data) &&
+            held.account == account.id &&
+            held.day == day) {
+      return held.trend;
+    }
+    final trend = AccountTrend.of(data, account, now);
+    _held = (data: data, account: account.id, day: day, trend: trend);
+    return trend;
+  }
+}
+
 /// Where an account comes from, and where it goes.
 class AccountTrend {
   const AccountTrend({

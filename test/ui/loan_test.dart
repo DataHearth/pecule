@@ -77,6 +77,51 @@ void main() {
     expect(find.text(formatCents(714286)), findsOneWidget);
   }, prepare: addLoan);
 
+  testApp('the steps unfold from the next one', _phone, (tester) async {
+    await _open(tester);
+    expect(find.text(l10n.loanSteps), findsNothing);
+    await tapOn(
+      tester,
+      find.text(l10n.loanStepIn(percent0(25), monthYear(const Month(2027, 4)))),
+    );
+    expect(find.text(l10n.loanSteps), findsOneWidget);
+    expect(find.text(l10n.loanStepPaid(6)), findsOneWidget);
+    expect(find.text(percent0(15)), findsOneWidget);
+    for (final month in const [
+      Month(2027, 4),
+      Month(2028, 2),
+      Month(2028, 11),
+      Month(2029, 8),
+    ]) {
+      expect(find.text(monthTitle(month)), findsOneWidget);
+    }
+    expect(find.text(l10n.loanStepLast(formatEuros(14037))), findsOneWidget);
+  }, prepare: addLoan);
+
+  testApp(
+    'a loan paid off shows the steps it went through',
+    _phone,
+    (tester) async {
+      await _open(tester);
+      expect(find.text(l10n.loanOver), findsOneWidget);
+      expect(find.text(l10n.loanSteps), findsOneWidget);
+      expect(find.text(l10n.loanStepNothing), findsOneWidget);
+      expect(find.text(l10n.commonToday), findsNothing);
+    },
+    prepare: (repo) async {
+      final id = await addLoan(repo);
+      await repo.saveTransaction(
+        TransactionInput(
+          accountId: id,
+          date: '2026-12-10',
+          amount: 714286,
+          payee: 'Solde',
+          cleared: true,
+        ),
+      );
+    },
+  );
+
   testApp('looking for a transaction leaves the list alone', _phone, (
     tester,
   ) async {
