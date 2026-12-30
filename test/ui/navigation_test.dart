@@ -420,6 +420,10 @@ void main() {
 
       await tapOn(tester, find.text(l10n.navStatsShort));
       at(StatsScreen);
+      await tapOn(tester, find.text(l10n.statsWhere));
+      await back(tester);
+      at(StatsScreen);
+      expect(find.text(l10n.commonStatistics), findsOneWidget);
       await back(tester);
       at(BudgetScreen);
 

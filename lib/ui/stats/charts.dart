@@ -4,12 +4,24 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../theme/pecule_theme.dart';
 import '../widgets.dart';
 
 /// [color] blended into the muted surface, at [percent] of its strength.
 Color softColor(PeculeColors c, Color color, num percent) =>
     Color.lerp(c.surfaceMuted, color, percent / 100)!;
+
+/// Whichever of the darkest and the lightest ink reads best on [fill].
+Color readableOn(Color fill, PeculeColors c) {
+  double contrast(Color ink) {
+    final a = fill.computeLuminance() + 0.05;
+    final b = ink.computeLuminance() + 0.05;
+    return a > b ? a / b : b / a;
+  }
+
+  return contrast(c.text) >= contrast(c.background) ? c.text : c.background;
+}
 
 /// A number of a chart: in the amount face, and hidden with the amounts.
 class Figure extends StatelessWidget {
@@ -23,6 +35,26 @@ class Figure extends StatelessWidget {
     final base = DefaultTextStyle.of(context).style.merge(style);
     return Amount.text(text, style: base.amount);
   }
+}
+
+/// The width the widest of [texts] takes as a [Figure].
+double widestFigure(
+  BuildContext context,
+  Iterable<String> texts,
+  TextStyle style,
+) {
+  final base = DefaultTextStyle.of(context).style.merge(style).amount;
+  final scaler = MediaQuery.textScalerOf(context);
+  return texts.fold(0.0, (widest, text) {
+    final painter = TextPainter(
+      text: TextSpan(children: [amountSpan(text)], style: base),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return math.max(widest, width);
+  });
 }
 
 /// One line of a chart's tooltip: a key, a value and what it is.
@@ -186,16 +218,18 @@ class TipBox extends StatelessWidget {
 
 /// Places [child] at the fraction [f] of [span]:
 /// from its left edge near the start, from its right edge near the end,
-/// centred in between, so that it never runs out of the plot.
+/// centred in between, so that it never runs out of the plot. [near] is how
+/// far from an end is near.
 Widget _anchored(
   double f,
   double span,
   double offset, {
+  double near = 0.22,
   double? top,
   double? bottom,
   required Widget child,
 }) {
-  if (f < 0.22) {
+  if (f < near) {
     return Positioned(
       left: offset + f * span,
       top: top,
@@ -203,7 +237,7 @@ Widget _anchored(
       child: child,
     );
   }
-  if (f > 0.78) {
+  if (f > 1 - near) {
     return Positioned(
       right: (1 - f) * span,
       top: top,
@@ -236,17 +270,14 @@ class LineSpec {
     this.min = 0,
     this.solid = const [],
     this.dashed = const [],
-    this.ghost = const [],
     this.low = const [],
     this.high = const [],
-    this.area = false,
+    this.zero = false,
     this.reference,
     this.ticks = const [],
     this.xs = const [],
     this.marks = const [],
     this.tip,
-    this.initial,
-    this.color,
   });
 
   final int n;
@@ -260,28 +291,22 @@ class LineSpec {
   /// What is expected, dashed.
   final List<LinePoint> dashed;
 
-  /// A line to compare with, in the neutral colour.
-  final List<LinePoint> ghost;
-
   /// The range around [dashed], from [low] to [high].
   final List<LinePoint> low;
   final List<LinePoint> high;
 
-  /// Fills under [solid].
-  final bool area;
+  /// Draws where zero is, for values on both sides of it.
+  final bool zero;
   final ({double value, String label})? reference;
 
   /// Grid lines, with their labels in a gutter on the left.
   final List<(double, String)> ticks;
   final List<(int, String)> xs;
   final List<LineMark> marks;
+
+  /// What a position reads when pointed at; without it, the chart is a
+  /// picture and leaves taps to what holds it.
   final ChartTip Function(int i)? tip;
-
-  /// The position whose tooltip shows before the user points at another.
-  final int? initial;
-
-  /// Defaults to the accent.
-  final Color? color;
 }
 
 const _gutter = 50.0;
@@ -321,8 +346,7 @@ class _LineChartState extends State<LineChart> {
 
   int get _index {
     final picked = _picked;
-    if (picked != null) return math.min(picked, _spec.n - 1);
-    return _spec.initial ?? -1;
+    return picked == null ? -1 : math.min(picked, _spec.n - 1);
   }
 
   double get _gut => _spec.ticks.isEmpty ? 0 : _gutter;
@@ -336,6 +360,10 @@ class _LineChartState extends State<LineChart> {
     return ((v - _spec.min) / (span == 0 ? 1 : span)).clamp(0, 1).toDouble();
   }
 
+  /// Whether the line goes up from [i], where it starts.
+  bool _rises(int i) =>
+      i == 0 && _spec.solid.length > 1 && _spec.solid[1].$2 > _spec.solid[0].$2;
+
   void _pick(double dx) {
     if (_spec.n < 1) return;
     final f = (dx / _plotWidth).clamp(0, 1);
@@ -344,7 +372,11 @@ class _LineChartState extends State<LineChart> {
   }
 
   void _lift() {
-    if (_finger && _picked != null) setState(() => _picked = null);
+    if (_finger) _leave();
+  }
+
+  void _leave() {
+    if (_picked != null) setState(() => _picked = null);
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
@@ -358,7 +390,9 @@ class _LineChartState extends State<LineChart> {
     };
     if (step == 0) return KeyEventResult.ignored;
     setState(
-      () => _picked = (math.max(0, _index) + step).clamp(0, _spec.n - 1),
+      () => _picked = _index < 0
+          ? (step > 0 ? 0 : _spec.n - 1)
+          : (_index + step).clamp(0, _spec.n - 1),
     );
     return KeyEventResult.handled;
   }
@@ -370,7 +404,7 @@ class _LineChartState extends State<LineChart> {
     final h = widget.height;
     final w = _plotWidth;
     final gut = _gut;
-    final color = spec.color ?? c.accent;
+    final color = c.accent;
     final index = _index;
     final tip = spec.tip != null && index >= 0 ? spec.tip!(index) : null;
     final x = _x(math.max(0, index)) * w;
@@ -393,6 +427,20 @@ class _LineChartState extends State<LineChart> {
             bottom: _y(ref.value) * h,
             child: _DashedRule(color: c.textSecondary, label: ref.label),
           ),
+        if (spec.zero)
+          Positioned(
+            left: gut,
+            right: 0,
+            top: h - _y(0) * h,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 2,
+              children: [
+                Container(height: 1, color: c.textTertiary),
+                Figure(formatEuros(0), style: tickStyle),
+              ],
+            ),
+          ),
         Positioned(
           left: gut,
           top: 0,
@@ -404,13 +452,7 @@ class _LineChartState extends State<LineChart> {
             builder: (context, fade, child) =>
                 Opacity(opacity: fade, child: child),
             child: CustomPaint(
-              painter: _LinePainter(
-                spec: spec,
-                color: color,
-                ghost: c.chartOther,
-                x: _x,
-                y: _y,
-              ),
+              painter: _LinePainter(spec: spec, color: color, x: _x, y: _y),
             ),
           ),
         ),
@@ -441,7 +483,8 @@ class _LineChartState extends State<LineChart> {
               _x(m.i),
               w,
               gut,
-              bottom: _y(m.v) * h + 10,
+              // The line would cross the label of a start it rises from.
+              bottom: _y(m.v) * h + (_rises(m.i) ? -24 : 10),
               child: Amount.text(
                 m.text!,
                 style: TextStyle(
@@ -469,43 +512,47 @@ class _LineChartState extends State<LineChart> {
           height: h,
           child: Semantics(
             label: spec.semantics,
-            child: Focus(
-              focusNode: _focus,
-              onKeyEvent: _key,
-              onFocusChange: (on) => setState(() => _focused = on),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.precise,
-                onHover: (e) => _pick(e.localPosition.dx),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) {
-                    _finger = d.kind != PointerDeviceKind.mouse;
-                    _focus.requestFocus();
-                    _pick(d.localPosition.dx);
-                  },
-                  onTapUp: (_) => _lift(),
-                  onTapCancel: _lift,
-                  onHorizontalDragStart: (d) {
-                    _finger = d.kind != PointerDeviceKind.mouse;
-                    _pick(d.localPosition.dx);
-                  },
-                  onHorizontalDragUpdate: (d) => _pick(d.localPosition.dx),
-                  onHorizontalDragEnd: (_) => _lift(),
-                  onHorizontalDragCancel: _lift,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border:
-                          _focused &&
-                              FocusManager.instance.highlightMode ==
-                                  FocusHighlightMode.traditional
-                          ? Border.all(color: c.accent, width: 2)
-                          : null,
-                      borderRadius: BorderRadius.circular(4),
+            child: spec.tip == null
+                ? null
+                : Focus(
+                    focusNode: _focus,
+                    onKeyEvent: _key,
+                    onFocusChange: (on) => setState(() => _focused = on),
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.precise,
+                      onHover: (e) => _pick(e.localPosition.dx),
+                      onExit: (_) => _leave(),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: (d) {
+                          _finger = d.kind != PointerDeviceKind.mouse;
+                          _focus.requestFocus();
+                          _pick(d.localPosition.dx);
+                        },
+                        onTapUp: (_) => _lift(),
+                        onTapCancel: _lift,
+                        onHorizontalDragStart: (d) {
+                          _finger = d.kind != PointerDeviceKind.mouse;
+                          _pick(d.localPosition.dx);
+                        },
+                        onHorizontalDragUpdate: (d) =>
+                            _pick(d.localPosition.dx),
+                        onHorizontalDragEnd: (_) => _lift(),
+                        onHorizontalDragCancel: _lift,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border:
+                                _focused &&
+                                    FocusManager.instance.highlightMode ==
+                                        FocusHighlightMode.traditional
+                                ? Border.all(color: c.accent, width: 2)
+                                : null,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ),
           ),
         ),
       ],
@@ -528,6 +575,7 @@ class _LineChartState extends State<LineChart> {
                       _x(i),
                       w,
                       gut,
+                      near: 0.04,
                       top: 6,
                       child: Text(
                         label,
@@ -568,18 +616,12 @@ class _Tick extends StatelessWidget {
   }
 }
 
-/// A dashed horizontal rule with a label sitting on it, at its [left] or
-/// right end.
+/// A dashed horizontal rule with a label sitting on its left end.
 class _DashedRule extends StatelessWidget {
-  const _DashedRule({
-    required this.color,
-    required this.label,
-    this.left = true,
-  });
+  const _DashedRule({required this.color, required this.label});
 
   final Color color;
   final String label;
-  final bool left;
 
   @override
   Widget build(BuildContext context) {
@@ -591,8 +633,7 @@ class _DashedRule extends StatelessWidget {
         children: [
           Positioned.fill(child: CustomPaint(painter: _RulePainter(color))),
           Positioned(
-            left: left ? 0 : null,
-            right: left ? null : 0,
+            left: 0,
             bottom: 4,
             child: Container(
               color: c.surface,
@@ -636,14 +677,12 @@ class _LinePainter extends CustomPainter {
   const _LinePainter({
     required this.spec,
     required this.color,
-    required this.ghost,
     required this.x,
     required this.y,
   });
 
   final LineSpec spec;
   final Color color;
-  final Color ghost;
   final double Function(int) x;
   final double Function(double) y;
 
@@ -677,16 +716,6 @@ class _LinePainter extends CustomPainter {
       band.close();
       canvas.drawPath(band, Paint()..color = color.withValues(alpha: 0.14));
     }
-    if (spec.area && spec.solid.isNotEmpty) {
-      final area = _path(spec.solid, size)
-        ..lineTo(_at(spec.solid.last, size).dx, size.height)
-        ..lineTo(_at(spec.solid.first, size).dx, size.height)
-        ..close();
-      canvas.drawPath(area, Paint()..color = color.withValues(alpha: 0.10));
-    }
-    if (spec.ghost.length > 1) {
-      canvas.drawPath(_path(spec.ghost, size), _stroke(ghost, 1.5));
-    }
     if (spec.solid.length > 1) {
       canvas.drawPath(_path(spec.solid, size), _stroke(color, 2));
     }
@@ -716,7 +745,6 @@ class ColumnItem {
     required this.semantics,
     this.b,
     this.colorB,
-    this.value,
     this.tip,
   });
 
@@ -726,8 +754,6 @@ class ColumnItem {
   final double? b;
   final Color? colorB;
 
-  /// Printed above the bars.
-  final String? value;
   final String semantics;
   final ChartTip? tip;
 }
@@ -737,27 +763,15 @@ class ColumnSpec {
     required this.items,
     required this.max,
     this.ticks = const [],
-    this.reference,
-    this.line,
-    this.initial,
-    this.dim = false,
-    this.tipRoom = false,
+    this.current,
   });
 
   final List<ColumnItem> items;
   final double max;
   final List<(double, String)> ticks;
-  final ({double value, String label})? reference;
 
-  /// A line over the columns, one value per slot.
-  final List<double>? line;
-  final int? initial;
-
-  /// Softens the bars that are not picked.
-  final bool dim;
-
-  /// Leaves room above the plot for the tooltip.
-  final bool tipRoom;
+  /// The slot that stands out: the month in progress.
+  final int? current;
 }
 
 class ColumnChart extends StatefulWidget {
@@ -779,7 +793,7 @@ class ColumnChart extends StatefulWidget {
 class _ColumnChartState extends State<ColumnChart> {
   int? _picked;
 
-  void _pick(int i) {
+  void _pick(int? i) {
     if (_picked != i) setState(() => _picked = i);
   }
 
@@ -793,8 +807,25 @@ class _ColumnChartState extends State<ColumnChart> {
     final h = widget.height;
     final plotRoom = h - MediaQuery.textScalerOf(context).scale(22);
     final slot = w / math.max(1, n);
-    final selected = _picked ?? spec.initial ?? -1;
-    final room = spec.tipRoom ? _tipRoom : 0.0;
+    final selected = _picked ?? -1;
+    final strong = _picked ?? spec.current ?? -1;
+    final live = spec.items.any((item) => item.tip != null);
+    final room = live ? _tipRoom : 0.0;
+    final gap = math.min(2.0, slot * 0.1);
+    // As many labels as fit side by side, counted from the last one.
+    final widest = spec.items
+        .map(
+          (item) => (TextPainter(
+            text: TextSpan(
+              text: item.label,
+              style: DefaultTextStyle.of(context).style.merge(_strongLabel),
+            ),
+            textDirection: TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout()).width,
+        )
+        .fold(0.0, math.max);
+    final every = math.max(1, ((widest + 6) / slot).ceil());
     double y(double v) =>
         (math.max(0, v) / (spec.max == 0 ? 1 : spec.max)) * plotRoom;
     final tickStyle = TextStyle(fontSize: 10.5, color: c.textTertiary);
@@ -828,17 +859,6 @@ class _ColumnChartState extends State<ColumnChart> {
               bottom: y(value),
               child: _Tick(label: label, style: tickStyle),
             ),
-          if (spec.reference case final ref?)
-            Positioned(
-              left: gut,
-              right: 0,
-              bottom: y(ref.value),
-              child: _DashedRule(
-                color: c.textSecondary,
-                label: ref.label,
-                left: false,
-              ),
-            ),
           for (final (i, item) in spec.items.indexed)
             Positioned(
               left: gut + i * slot,
@@ -846,38 +866,29 @@ class _ColumnChartState extends State<ColumnChart> {
               top: 0,
               bottom: 0,
               child: Semantics(
-                button: true,
-                selected: i == selected,
+                button: live,
+                selected: live ? i == selected : null,
                 label: item.semantics,
                 excludeSemantics: true,
                 child: MouseRegion(
-                  onEnter: (_) => _pick(i),
+                  onEnter: live ? (_) => _pick(i) : null,
+                  onExit: live ? (_) => _pick(null) : null,
                   child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _pick(i),
+                    behavior: live
+                        ? HitTestBehavior.opaque
+                        : HitTestBehavior.translucent,
+                    onTap: live ? () => _pick(i) : null,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
-                      spacing: 3,
                       children: [
-                        if (item.value != null &&
-                            !(i == selected && item.tip != null))
-                          Figure(
-                            item.value!,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.end,
-                          spacing: 2,
+                          spacing: gap,
                           children: [
                             bar(
                               item.a,
-                              spec.dim && selected >= 0 && i != selected
-                                  ? softColor(c, item.colorA, 42)
-                                  : item.colorA,
+                              item.colorA,
                               i,
                               math.min(
                                 24,
@@ -901,41 +912,6 @@ class _ColumnChartState extends State<ColumnChart> {
                 ),
               ),
             ),
-          if (spec.line case final line?) ...[
-            Positioned(
-              left: gut,
-              width: w,
-              top: 0,
-              bottom: 0,
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _OverlayLinePainter(
-                    points: [
-                      for (final (i, v) in line.indexed)
-                        Offset((i + 0.5) * slot, h - y(v) * grow),
-                    ],
-                    color: c.text,
-                  ),
-                ),
-              ),
-            ),
-            for (final (i, v) in line.indexed)
-              Positioned(
-                left: gut + (i + 0.5) * slot - 5,
-                bottom: y(v) * grow - 5,
-                child: IgnorePointer(
-                  child: Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: c.text,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: c.surface, width: 2),
-                    ),
-                  ),
-                ),
-              ),
-          ],
           if (tipItem?.tip case final tip?)
             Positioned(
               left: gut,
@@ -979,26 +955,31 @@ class _ColumnChartState extends State<ColumnChart> {
           Padding(
             padding: EdgeInsets.only(left: gut, top: 6),
             child: ExcludeSemantics(
-              child: Row(
-                children: [
-                  for (final (i, item) in spec.items.indexed)
-                    Expanded(
-                      child: Text(
-                        item.label,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: i == selected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: i == selected ? c.text : c.textTertiary,
+              child: SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(18),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    for (final (i, item) in spec.items.indexed)
+                      if ((n - 1 - i) % every == 0)
+                        Positioned(
+                          left: (i + 0.5) * slot - widest / 2 - 4,
+                          width: widest + 8,
+                          child: Text(
+                            item.label,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: i == strong
+                                ? _strongLabel.copyWith(color: c.text)
+                                : TextStyle(
+                                    fontSize: 11.5,
+                                    color: c.textTertiary,
+                                  ),
+                          ),
                         ),
-                      ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -1008,7 +989,9 @@ class _ColumnChartState extends State<ColumnChart> {
   }
 }
 
-const _tipRoom = 40.0;
+const _tipRoom = 12.0;
+
+const _strongLabel = TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600);
 
 /// Puts a tooltip [above] the bottom of its box, at [x]: by its left edge
 /// for [align] -1, its right edge for 1, its middle for 0. A tooltip taller
@@ -1043,191 +1026,58 @@ class _TipLayout extends SingleChildLayoutDelegate {
       old.x != x || old.align != align || old.above != above;
 }
 
-class _OverlayLinePainter extends CustomPainter {
-  const _OverlayLinePainter({required this.points, required this.color});
+/// How a category went month after month, small enough for a table: the last
+/// point stands out.
+class Sparkline extends StatelessWidget {
+  const Sparkline(this.values, {super.key});
 
-  final List<Offset> points;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.length < 2) return;
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final p in points.skip(1)) {
-      path.lineTo(p.dx, p.dy);
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = color
-        ..strokeWidth = 2
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_OverlayLinePainter old) => true;
-}
-
-typedef DonutSlice = ({Color color, int value});
-
-/// A ring split into [slices], the picked one standing out.
-class DonutChart extends StatelessWidget {
-  const DonutChart({
-    super.key,
-    required this.slices,
-    required this.selected,
-    required this.onTap,
-    required this.label,
-    required this.value,
-  });
-
-  final List<DonutSlice> slices;
-  final int? selected;
-  final ValueChanged<int> onTap;
-
-  /// Shown in the middle: what [value] is.
-  final String label;
-  final String value;
-
-  static const size = 136.0;
-
-  void _tap(Offset at) {
-    const scale = size / 120;
-    final d = at - const Offset(size / 2, size / 2);
-    final r = d.distance / scale;
-    if (r < 34 || r > 61) return;
-    var angle = math.atan2(d.dx, -d.dy) / (2 * math.pi);
-    if (angle < 0) angle += 1;
-    final total = slices.fold(0, (sum, s) => sum + s.value);
-    if (total <= 0) return;
-    var from = 0.0;
-    for (final (i, s) in slices.indexed) {
-      final to = from + s.value / total;
-      if (angle >= from && angle < to) {
-        onTap(i);
-        return;
-      }
-      from = to;
-    }
-  }
+  final List<int> values;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return ExcludeSemantics(
-      child: GestureDetector(
-        onTapUp: (d) => _tap(d.localPosition),
-        child: SizedBox.square(
-          dimension: size,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.6, end: 1),
-                  duration: const Duration(milliseconds: 400),
-                  curve: peculeCurve,
-                  builder: (context, t, _) => Opacity(
-                    opacity: ((t - 0.6) / 0.4).clamp(0, 1),
-                    child: CustomPaint(
-                      painter: _DonutPainter(
-                        slices: slices,
-                        selected: selected,
-                        gap: c.surface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 1,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 72),
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11, color: c.textTertiary),
-                      ),
-                    ),
-                    Figure(
-                      value,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+      child: CustomPaint(
+        size: const Size(double.infinity, 22),
+        painter: _SparkPainter(values, line: c.chartOther, dot: c.accent),
       ),
     );
   }
 }
 
-class _DonutPainter extends CustomPainter {
-  const _DonutPainter({
-    required this.slices,
-    required this.selected,
-    required this.gap,
-  });
+class _SparkPainter extends CustomPainter {
+  const _SparkPainter(this.values, {required this.line, required this.dot});
 
-  final List<DonutSlice> slices;
-  final int? selected;
-  final Color gap;
+  final List<int> values;
+  final Color line;
+  final Color dot;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final total = slices.fold(0, (sum, s) => sum + s.value);
-    if (total <= 0) return;
-    canvas.scale(size.width / 120);
-    const center = Offset(60, 60);
-    var from = 0.0;
-    for (final (i, s) in slices.indexed) {
-      final share = s.value / total;
-      final on = i == selected;
-      final outer = on ? 59.0 : 56.0;
-      const inner = 36.0;
-      final sweep = math.min(share, 0.9999) * 2 * math.pi;
-      final start = from * 2 * math.pi - math.pi / 2;
-      final path = Path()
-        ..arcTo(
-          Rect.fromCircle(center: center, radius: outer),
-          start,
-          sweep,
-          true,
-        )
-        ..arcTo(
-          Rect.fromCircle(center: center, radius: inner),
-          start + sweep,
-          -sweep,
-          false,
-        )
-        ..close();
-      final faded = selected != null && !on;
-      canvas.drawPath(
-        path,
-        Paint()..color = s.color.withValues(alpha: faded ? 0.45 : 1),
-      );
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = gap,
-      );
-      from += share;
+    if (values.isEmpty) return;
+    const r = 3.5;
+    final top = values.fold(1, math.max);
+    Offset at(int i) => Offset(
+      r +
+          (size.width - 2 * r) *
+              (values.length < 2 ? 1 : i / (values.length - 1)),
+      size.height - r - (size.height - 2 * r) * math.max(0, values[i]) / top,
+    );
+    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < values.length; i++) {
+      path.lineTo(at(i).dx, at(i).dy);
     }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..color = line
+        ..strokeWidth = 1.5
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawCircle(at(values.length - 1), r, Paint()..color = dot);
   }
 
   @override
-  bool shouldRepaint(_DonutPainter old) => true;
+  bool shouldRepaint(_SparkPainter old) => true;
 }

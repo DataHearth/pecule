@@ -3,21 +3,19 @@ import 'dart:io';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pecule/app/providers.dart';
-import 'package:pecule/budget/budget_math.dart';
+import 'package:pecule/budget/account_types.dart';
+import 'package:pecule/budget/period.dart';
 import 'package:pecule/budget/settings.dart';
 import 'package:pecule/core/money.dart';
 import 'package:pecule/core/month.dart';
-import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/ui/labels.dart';
 import 'package:pecule/ui/stats/charts.dart';
 import 'package:pecule/ui/stats/stats_cards.dart';
 import 'package:pecule/ui/stats/stats_export.dart';
-import 'package:pecule/ui/stats/stats_screen.dart';
+import 'package:pecule/ui/stats/stats_period.dart';
 
 import 'harness.dart';
 import 'stats_history.dart';
@@ -30,8 +28,27 @@ const _december = Month(2026, 12);
 Future<void> _openStats(WidgetTester tester, {bool desktop = false}) =>
     tapOn(tester, find.text(desktop ? 'Statistiques' : 'Stats').first);
 
-Future<void> _advanced(WidgetTester tester) =>
-    tapOn(tester, find.text(l10n.statsAdvanced));
+Future<void> _ask(WidgetTester tester, String question) =>
+    tapOn(tester, find.text(question));
+
+/// Opens the « ⋯ » menu and takes [option].
+Future<void> _option(WidgetTester tester, String option) async {
+  await tapOn(tester, _label(l10n.statsOptions));
+  await tapOn(tester, find.text(option));
+}
+
+/// Picks a period in the list the bar opens, by its name.
+Future<void> _period(WidgetTester tester, String name) async {
+  await tapOn(
+    tester,
+    find.descendant(of: find.byType(PeriodBar), matching: find.byType(Text)),
+  );
+  await tapOn(tester, find.text(name));
+}
+
+/// What the bar says of the months [from] to [to] of 2026.
+String _months(int from, int to) =>
+    Stats.range(MonthRange(Month(2026, from), Month(2026, to)));
 
 Finder _label(String label) => find.bySemanticsLabel(label);
 
@@ -41,7 +58,7 @@ Finder _inCard(String text) =>
 /// Scrolls the cards from top to bottom, so that every one is laid out.
 Future<void> _scrollThrough(WidgetTester tester) async {
   final body = find.byWidgetPredicate(
-    (w) => w is ListView && w.key is PageStorageKey<String>,
+    (w) => w is SingleChildScrollView && w.key is PageStorageKey<String>,
   );
   final position = tester
       .state<ScrollableState>(
@@ -68,239 +85,164 @@ Future<TestGesture> _mouse(WidgetTester tester) async {
   return mouse;
 }
 
-late BudgetRepository statsRepo;
-
 void main() {
-  testApp('the simple view sums up the month from the journal', _phone, (
+  testApp('four questions, each answered from the journal', _phone, (
     tester,
   ) async {
     await _openStats(tester);
-
     expect(find.text(l10n.commonStatistics), findsOneWidget);
+    expect(_inCard(l10n.statsAskHold), findsOneWidget);
+    // Spent so far, the pace of the days gone by and the charges to come.
     expect(
-      find.text(l10n.statsNowSay(formatEuros(158722), formatEuros(295000))),
+      _inCard(l10n.statsHoldNo(formatEuros(25100), dayOfMonth(31))),
       findsOneWidget,
     );
-    expect(find.text(l10n.statsWhere), findsOneWidget);
-    for (final title in [
-      l10n.statsPace,
-      l10n.statsHeld,
-      l10n.statsHabits,
-      l10n.statsFixedCharges,
-      l10n.statsBuffer,
-      l10n.statsWorth,
-      l10n.commonGoals,
-    ]) {
-      await tester.scrollUntilVisible(find.text(title), 300);
-      expect(find.text(title), findsOneWidget);
-    }
-    // Advanced figures stay out of the simple view.
-    expect(find.text(l10n.statsExportView), findsNothing);
-    expect(_label(l10n.statsExportView), findsNothing);
+    expect(_inCard(l10n.statsSpentTotal(formatEuros(158722))), findsOneWidget);
+    await _scrollThrough(tester);
+    expect(find.text(l10n.statsAskUnusual), findsOneWidget);
+    expect(find.text(l10n.statsAskWorth), findsOneWidget);
   }, prepare: addHistory);
 
-  testApp(
-    'what categories hold is read in the budget month of today',
-    _phone,
-    (tester) async {
-      final data = (await tester.runAsync(statsRepo.load))!;
-      String held(Month month) {
-        final budget = computeBudget(data, month);
-        return Stats.heldSay(budget.overspent.length, budget.categories.length);
-      }
-
-      // From the 18th, today is in January, where nothing is overspent yet.
-      expect(held(const Month(2027, 1)), isNot(held(_december)));
-      await _openStats(tester);
-      await tester.scrollUntilVisible(find.text(l10n.statsHeld), 300);
-      expect(_inCard(held(const Month(2027, 1))), findsOneWidget);
-      expect(_inCard(held(_december)), findsNothing);
-    },
-    prepare: (repo) async {
-      statsRepo = repo;
-      await repo.setSetting(SettingKey.monthStart, 'payday:18', label: 'Mois');
-    },
-  );
-
-  testApp('a slice of the ring is picked from its line', _phone, (
+  testApp('a question opens, and back leads to the four of them', _phone, (
     tester,
   ) async {
     await _openStats(tester);
-    expect(find.text(l10n.statsTotal), findsOneWidget);
-    expect(find.text(formatEuros(22760)), findsOneWidget);
-
-    await tapOn(tester, find.text('Restaurants'));
-    expect(find.text(l10n.statsTotal), findsNothing);
-    expect(find.text('Restaurants'), findsNWidgets(2));
-    expect(find.text(formatEuros(22760)), findsNWidgets(2));
-
-    await tapOn(tester, find.text('Restaurants').last);
-    expect(find.text(l10n.statsTotal), findsOneWidget);
-
-    await tapOn(tester, find.text(l10n.statsGroups).first);
-    expect(find.text('Charges fixes'), findsWidgets);
-    expect(find.text('Restaurants'), findsNothing);
-  }, prepare: addHistory);
-
-  testApp('« Voir le détail » opens the matching section', _phone, (
-    tester,
-  ) async {
-    await _openStats(tester);
-    await tapOn(tester, find.text(l10n.statsMore).at(1));
-    expect(find.text(l10n.statsBreakdown), findsOneWidget);
-    expect(find.text(l10n.statsAdvanced), findsOneWidget);
-
-    await tapOn(tester, find.text(l10n.statsSimple));
-    await tester.scrollUntilVisible(find.text(l10n.statsWorth), 300);
-    await tapOn(
-      tester,
-      find.descendant(
-        of: find.ancestor(
-          of: find.text(l10n.statsWorth),
-          matching: find.byType(StatCardView),
-        ),
-        matching: find.text(l10n.statsMore),
-      ),
+    await _ask(tester, l10n.statsWhere);
+    expect(find.text(l10n.commonStatistics), findsNothing);
+    expect(
+      _inCard(l10n.statsCascadeLeft(formatEuros(136278), formatEuros(295000))),
+      findsOneWidget,
     );
-    expect(find.text(l10n.statsWorthTitle), findsOneWidget);
+    await tapOn(tester, _label(l10n.commonBack));
+    expect(find.text(l10n.commonStatistics), findsOneWidget);
+
+    await _ask(tester, l10n.statsWhere);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(l10n.commonStatistics), findsOneWidget);
+
+    await _ask(tester, l10n.statsWhere);
+    await _openStats(tester);
+    expect(find.text(l10n.commonStatistics), findsOneWidget);
+  }, prepare: addHistory);
+
+  testApp('the period chosen holds for the whole page', _phone, (tester) async {
+    await _openStats(tester);
+    expect(find.text('Décembre 2026'), findsOneWidget);
+
+    await _period(tester, l10n.statsLastMonths(3));
+    expect(find.text(_months(10, 12)), findsOneWidget);
+    expect(_inCard(l10n.statsAskBudget), findsOneWidget);
+    await _ask(tester, l10n.statsWhere);
+    expect(find.text(_months(10, 12)), findsOneWidget);
+    expect(
+      _inCard(l10n.statsCascadeLeft(formatEuros(415407), formatEuros(885000))),
+      findsOneWidget,
+    );
+
+    await tapOn(tester, _label(l10n.statsPreviousPeriod));
+    expect(find.text(_months(7, 9)), findsOneWidget);
+    await tapOn(tester, _label(l10n.statsNextPeriod));
+    expect(find.text(_months(10, 12)), findsOneWidget);
+    await _period(tester, l10n.commonThisMonth);
+    expect(find.text('Décembre 2026'), findsOneWidget);
+  }, prepare: addHistory);
+
+  testApp('a period goes from one month to another', _phone, (tester) async {
+    await _openStats(tester);
+    await _period(tester, l10n.statsCustom);
+    // No month from before the budget.
+    await tester.tap(_label('Mars 2026'), warnIfMissed: false);
+    await settle(tester);
+    // The last month first: they are put back in order.
+    await tapOn(tester, _label('Novembre 2026'));
+    await tapOn(tester, _label('Août 2026'));
+    await tapOn(tester, find.text(l10n.statsShowPeriod(_months(8, 11))));
+    expect(find.text(_months(8, 11)), findsOneWidget);
+    expect(_inCard(l10n.statsAskBudget), findsOneWidget);
+  }, prepare: addHistory);
+
+  testApp('a month gone by is told in the past, without estimates', _phone, (
+    tester,
+  ) async {
+    await _openStats(tester);
+    await tapOn(tester, _label(l10n.statsPreviousPeriod));
+    expect(find.text('Novembre 2026'), findsOneWidget);
+    await _ask(tester, l10n.statsAskHeld);
+    await _scrollThrough(tester);
+    expect(find.byType(Slider), findsNothing);
+    expect(find.text(l10n.statsEstimate), findsNothing);
+    expect(find.text(l10n.statsCash), findsNothing);
   }, prepare: addHistory);
 
   testApp('the view is kept when coming back to the screen', _phone, (
     tester,
   ) async {
     await _openStats(tester);
-    await _advanced(tester);
-    // The picked section is brought to the middle of the row.
-    await tapOn(tester, find.text('Patrimoine'));
-    expect(tester.getCenter(find.text('Patrimoine')).dx, closeTo(195, 25));
-    await tapOn(tester, find.text('Habitudes'));
-    expect(find.text(l10n.statsHeat), findsOneWidget);
-
+    await _period(tester, l10n.statsLastMonths(6));
+    await _ask(tester, l10n.statsAskUnusual);
     await tapOn(tester, find.text('Budget'));
-    expect(find.text(l10n.statsHeat), findsNothing);
     await _openStats(tester);
-    expect(find.text(l10n.statsHeat), findsOneWidget);
+    expect(find.text(l10n.statsAskUnusual), findsOneWidget);
+    expect(find.text(_months(7, 12)), findsOneWidget);
   }, prepare: addHistory);
 
-  testApp(
-    'on a desktop the sections are listed beside the cards',
-    _desktop,
-    (tester) async {
-      await _openStats(tester, desktop: true);
-      expect(find.text(l10n.statsExport), findsNothing);
-      await _advanced(tester);
-
-      expect(find.text(l10n.statsExport), findsOneWidget);
-      for (final (_, label, desc) in Stats.tabs) {
-        expect(find.text(label), findsOneWidget);
-        expect(find.text(desc), findsOneWidget);
-      }
-      await tapOn(tester, find.text('Revenus et épargne'));
-      expect(find.text(l10n.statsIncomeTitle), findsOneWidget);
-      expect(find.text(l10n.statsSavingRate.toUpperCase()), findsOneWidget);
-    },
-    platform: TargetPlatform.linux,
-    prepare: addHistory,
-  );
-
-  testApp(
-    'a desktop filter opens a menu that a click outside closes',
-    _desktop,
-    (tester) async {
-      await _openStats(tester, desktop: true);
-      await _advanced(tester);
-      expect(find.text('Loyer'), findsOneWidget);
-
-      await tapOn(tester, find.text(l10n.statsAllCategoriesShort));
-      expect(find.text(l10n.statsAllCategories), findsOneWidget);
-      await tester.tapAt(const Offset(1200, 700));
-      await settle(tester);
-      expect(find.text(l10n.statsAllCategories), findsNothing);
-
-      await tapOn(tester, find.text(l10n.statsAllCategoriesShort));
-      await tapOn(tester, find.text('Quotidien').last);
-      expect(find.text(l10n.statsAllCategories), findsNothing);
-      expect(
-        _label(l10n.commonLabelValue(l10n.commonCategories, 'Quotidien')),
-        findsOneWidget,
-      );
-      expect(find.text('Loyer'), findsNothing);
-      expect(find.text('Restaurants'), findsWidgets);
-
-      await tapOn(tester, find.text('Décembre 2026'));
-      await tapOn(tester, find.text(l10n.statsYear).last);
-      expect(find.text(l10n.statsYear), findsNWidgets(2));
-    },
-    platform: TargetPlatform.linux,
-    prepare: addHistory,
-  );
-
-  testApp('a phone filter opens a sheet', _phone, (tester) async {
-    await _openStats(tester);
-    await _advanced(tester);
-    await tapOn(tester, find.text(l10n.statsAllAccountsShort));
-    expect(find.text(l10n.commonAllAccounts), findsOneWidget);
-    await tapOn(tester, find.text('Visa Premier').last);
-
-    expect(find.text(l10n.commonAllAccounts), findsNothing);
-    expect(
-      _label(l10n.commonLabelValue(l10n.commonAccounts, 'Visa Premier')),
-      findsOneWidget,
-    );
-    // Only what was paid by card is left.
-    expect(find.text('Loyer'), findsNothing);
-    expect(find.text('Restaurants'), findsWidgets);
-  }, prepare: addHistory);
-
-  testApp('a card switches between its chart and its table', _tablet, (
+  testApp('a line of the spending shows its categories', _phone, (
     tester,
   ) async {
     await _openStats(tester);
-    await _advanced(tester);
-    expect(find.text(l10n.commonAmount), findsNothing);
+    await _ask(tester, l10n.statsWhere);
+    expect(_inCard('Restaurants'), findsNothing);
+    await tapOn(tester, _inCard('Quotidien'));
+    expect(_inCard('Restaurants'), findsOneWidget);
+    expect(_inCard(formatEuros(22760)), findsOneWidget);
+    await tapOn(tester, _inCard('Quotidien'));
+    expect(_inCard('Restaurants'), findsNothing);
+  }, prepare: addHistory);
 
-    await tapOn(tester, find.text(l10n.statsShowTable).first);
-    expect(find.text(l10n.commonAmount.toUpperCase()), findsOneWidget);
-    // Rounded to the euro, as every table off a desktop.
-    expect(find.text(formatEuros(72000)), findsOneWidget);
+  testApp('the spending of one account', _phone, (tester) async {
+    await _openStats(tester);
+    await _ask(tester, l10n.statsWhere);
+    expect(_inCard('Propriétaire'), findsOneWidget);
+    await _option(tester, l10n.commonAccount);
+    await tapOn(tester, find.text('Visa Premier'));
+    expect(_inCard('Propriétaire'), findsNothing);
+    expect(find.textContaining('Visa Premier'), findsWidgets);
+  }, prepare: addHistory);
 
-    await tapOn(tester, find.text(l10n.statsShowChart));
-    expect(find.text(l10n.commonAmount.toUpperCase()), findsNothing);
+  testApp('the charts give way to their tables', _tablet, (tester) async {
+    await _openStats(tester);
+    await _ask(tester, l10n.statsAskHold);
+    expect(find.byType(LineChart), findsWidgets);
+    await _option(tester, l10n.statsAsTables);
+    expect(find.byType(LineChart), findsNothing);
+    expect(find.byType(TableView), findsWidgets);
+    await _option(tester, l10n.statsAsCharts);
+    expect(find.byType(TableView), findsNothing);
+  }, prepare: addHistory);
+
+  testApp('spending less a day changes the end of the month', _phone, (
+    tester,
+  ) async {
+    await _openStats(tester);
+    await _ask(tester, l10n.statsAskHold);
+    final no = l10n.statsHoldNo(formatEuros(25100), dayOfMonth(31));
+    expect(_inCard(no), findsOneWidget);
+    final slider = find.byType(Slider);
+    await reveal(tester, slider);
+    await tester.drag(slider, const Offset(-400, 0));
+    await settle(tester);
+    expect(_inCard(no), findsNothing);
+    expect(find.textContaining('de marge'), findsOneWidget);
   }, prepare: addHistory);
 
   testApp(
-    'the hypotheses of a projection can be changed',
-    _desktop,
-    (tester) async {
-      await _openStats(tester, desktop: true);
-      await _advanced(tester);
-      await tapOn(tester, find.text('Projections'));
-
-      expect(find.text(formatCents(3607)), findsNWidgets(2));
-      await tapOn(
-        tester,
-        _label(l10n.statsIncrease(l10n.statsDailySpendingLower)).first,
-      );
-      expect(find.text(formatCents(3607)), findsNothing);
-      expect(find.text(formatCents(4107)), findsNWidgets(2));
-
-      expect(find.text(l10n.statsAlertAt(formatEuros(50000))), findsOneWidget);
-      await tapOn(tester, _label(l10n.statsDecrease(l10n.statsAlertLower)));
-      expect(find.text(l10n.statsAlertAt(formatEuros(40000))), findsOneWidget);
-    },
-    platform: TargetPlatform.linux,
-    prepare: addHistory,
-  );
-
-  testApp(
-    'the habits start their weeks on the day the budget says',
+    'the calendar starts its weeks on the day the budget says',
     _phone,
     (tester) async {
       await _openStats(tester);
-      await _advanced(tester);
-      await tapOn(tester, find.text('Habitudes'));
+      await _ask(tester, l10n.statsAskHold);
       double x(Finder f) => tester.getTopLeft(f).dx;
-      expect(x(find.text('D').first), lessThan(x(find.text('L').first)));
       // 1 December 2026 is a Tuesday: third column once weeks start on Sunday.
       final first = find.bySemanticsLabel(RegExp('^Mardi 1er'));
       final third = find.bySemanticsLabel(RegExp('^Mardi 8'));
@@ -309,35 +251,6 @@ void main() {
       final monday = x(find.bySemanticsLabel(RegExp('^Lundi 7')));
       expect(sunday, lessThan(monday));
       expect(x(first) - sunday, closeTo(2 * (monday - sunday), 1));
-      await tester.scrollUntilVisible(
-        find.text(l10n.statsByWeekday),
-        300,
-        scrollable: find
-            .descendant(
-              of: find.byWidgetPredicate(
-                (w) => w is ListView && w.key is PageStorageKey<String>,
-              ),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      expect(
-        x(find.bySemanticsLabel(RegExp('^Dimanche : '))),
-        lessThan(x(find.bySemanticsLabel(RegExp('^Lundi : ')))),
-      );
-
-      final card = find.ancestor(
-        of: find.text(l10n.statsByWeekday),
-        matching: find.byType(StatCardView),
-      );
-      await tapOn(
-        tester,
-        find.descendant(of: card, matching: find.text(l10n.statsShowTable)),
-      );
-      double y(String day) => tester
-          .getTopLeft(find.descendant(of: card, matching: find.text(day)))
-          .dy;
-      expect(y('Dimanche'), lessThan(y('Lundi')));
     },
     prepare: (repo) async {
       await addHistory(repo);
@@ -349,14 +262,12 @@ void main() {
     tester,
   ) async {
     await _openStats(tester);
-    await _advanced(tester);
-    await tapOn(tester, find.text('Habitudes'));
+    await _ask(tester, l10n.statsAskHold);
     final fifth = DateTime(2026, 12, 5);
     expect(
       find.text(Stats.heatRead(DateTime(2026, 12, 20), formatCents(0), 0)),
       findsOneWidget,
     );
-
     await tapOn(tester, _label(Stats.heatAria(fifth, formatCents(77800))));
     expect(
       find.text(Stats.heatRead(fifth, formatCents(77800), 2)),
@@ -364,23 +275,47 @@ void main() {
     );
   }, prepare: addHistory);
 
+  testApp(
+    'a net worth that went below zero is drawn on both sides',
+    _phone,
+    (tester) async {
+      await _openStats(tester);
+      await _ask(tester, l10n.statsAskWorth);
+      final spec = tester.widget<LineChart>(find.byType(LineChart).first).spec;
+      expect(spec.solid.first.$2, lessThan(0));
+      expect(spec.min, lessThan(spec.solid.first.$2));
+      expect(spec.zero, isTrue);
+    },
+    prepare: (repo) async {
+      await addHistory(repo);
+      await repo.createAccount(
+        'Prêt auto',
+        kind: 'tracking',
+        type: loanType,
+        balance: -842000,
+        today: DateTime(2026, 7, 1),
+        loan: (rate: 3900, insurance: 650, other: null),
+      );
+    },
+  );
+
   final saved = <(String, String)>[];
   testApp(
-    'the advanced view is exported as a CSV file',
+    'a question is exported as a CSV file',
     _phone,
     (tester) async {
       saved.clear();
       await _openStats(tester);
-      await _advanced(tester);
-      await tapOn(tester, _label(l10n.statsExportView));
+      await _ask(tester, l10n.statsWhere);
+      await _option(tester, l10n.statsExport);
 
       final name = l10n.statsFile('depenses', _december.key);
       expect(saved.single.$1, name);
       expect(find.text(l10n.statsFileSaved(name)), findsOneWidget);
       final csv = saved.single.$2;
-      expect(csv, startsWith('\uFEFF${l10n.statsBreakdown}\r\n'));
-      expect(csv, contains('\r\nLoyer;720,00;45,4\u00A0%\r\n'));
-      expect(csv, contains('\r\n${l10n.statsChanged}\r\n'));
+      expect(csv, startsWith('\uFEFF'));
+      expect(csv, contains('\r\nLoyer;720,00;720,00\r\n'));
+      expect(csv, contains('\r\n${l10n.statsWho}\r\n'));
 
       await tester.pump(const Duration(seconds: 3));
       await settle(tester);
@@ -400,8 +335,7 @@ void main() {
     _phone,
     (tester) async {
       await _openStats(tester);
-      await _advanced(tester);
-      await tapOn(tester, _label(l10n.statsExportView));
+      await _option(tester, l10n.statsExport);
       expect(find.textContaining('enregistré'), findsNothing);
       expect(find.text(l10n.commonExportFailed), findsNothing);
     },
@@ -415,8 +349,7 @@ void main() {
     _phone,
     (tester) async {
       await _openStats(tester);
-      await _advanced(tester);
-      await tapOn(tester, _label(l10n.statsExportView));
+      await _option(tester, l10n.statsExport);
       expect(find.text(l10n.commonExportFailed), findsOneWidget);
     },
     overrides: [
@@ -430,71 +363,69 @@ void main() {
     'an empty budget says what is missing instead of drawing',
     _phone,
     (tester) async {
-      await _openStats(tester);
-      expect(find.text(l10n.commonNoSpending), findsOneWidget);
-      for (final text in [
-        l10n.statsNoFixed,
-        l10n.statsNoBuffer,
-        l10n.statsNoGoals,
-      ]) {
-        await tester.scrollUntilVisible(find.text(text), 300);
-        expect(find.text(text), findsOneWidget);
+      Future<void> says(List<String> texts) async {
+        await _scrollThrough(tester);
+        for (final text in texts) {
+          expect(find.text(text), findsWidgets, reason: text);
+        }
+        expect(find.byType(LineChart), findsNothing);
+        expect(find.byType(ColumnChart), findsNothing);
+        await scrollToTop(tester);
       }
 
-      await scrollToTop(tester);
-      await _advanced(tester);
-      expect(find.text(l10n.statsNoMatch), findsOneWidget);
-      expect(find.text(l10n.statsNoHistory), findsOneWidget);
-      await tapOn(tester, find.text('Revenus'));
-      expect(find.text(l10n.statsNoIncome), findsOneWidget);
-      expect(find.byType(ColumnChart), findsNothing);
-      await tapOn(tester, find.text('Patrimoine'));
-      expect(find.text(l10n.statsNoWorth), findsNWidgets(2));
-      expect(find.byType(ColumnChart), findsNothing);
-      await tapOn(tester, find.text('Projections'));
-      expect(find.text(l10n.commonNoSpending), findsOneWidget);
-      expect(find.text(l10n.statsNoCash), findsOneWidget);
-      await _scrollThrough(tester);
-      expect(find.text(l10n.statsNoWorth), findsOneWidget);
-      expect(find.byType(LineChart), findsNothing);
-      await scrollToTop(tester);
-      await tapOn(tester, find.text('Habitudes'));
-      expect(find.text(l10n.statsNoPayees), findsOneWidget);
+      await _openStats(tester);
+      await says([l10n.statsNoSpending, l10n.statsNoWorth]);
+      for (final (question, texts) in [
+        (l10n.statsAskHold, [l10n.statsNoCash]),
+        (l10n.statsWhere, [l10n.statsNoFixed]),
+        (l10n.statsAskUnusual, [l10n.statsNoHistory, l10n.statsNoIncome]),
+        (l10n.statsAskWorth, [l10n.statsNoGoals, l10n.statsNoBuffer]),
+      ]) {
+        await _ask(tester, question);
+        await says(texts);
+        await tapOn(tester, _label(l10n.commonBack));
+      }
     },
     seed: false,
     prepare: (repo) => repo.finishSetup(['Courant']),
   );
 
-  testApp('every view fits a 320 px wide phone', const Size(320, 640), (
+  testApp('every question fits a 320 px wide phone', const Size(320, 640), (
     tester,
   ) async {
     await _openStats(tester);
-    await _scrollThrough(tester);
-    await scrollToTop(tester);
-    await _advanced(tester);
-    for (final (chip, _, _) in Stats.tabs) {
-      await tapOn(tester, find.text(chip).first);
+    for (final kind in [l10n.commonThisMonth, l10n.statsLastMonths(6)]) {
+      await _period(tester, kind);
       await _scrollThrough(tester);
-      while (find.text(l10n.statsShowTable).evaluate().isNotEmpty) {
-        await tapOn(tester, find.text(l10n.statsShowTable).first);
-      }
-      await _scrollThrough(tester);
-      // Names may end in an ellipsis; a figure or a heading is never cut.
-      final cells = tester.renderObjectList<RenderParagraph>(
-        find.descendant(
-          of: find.byType(TableView),
-          matching: find.byType(RichText),
-        ),
-      );
-      for (final cell in cells) {
-        if (cell.overflow == TextOverflow.ellipsis) continue;
-        expect(
-          cell.getMinIntrinsicWidth(double.infinity),
-          lessThanOrEqualTo(cell.size.width + 0.5),
-          reason: cell.text.toPlainText(),
-        );
-      }
       await scrollToTop(tester);
+      for (final question in [
+        kind == l10n.commonThisMonth ? l10n.statsAskHold : l10n.statsAskBudget,
+        l10n.statsWhere,
+        l10n.statsAskUnusual,
+        l10n.statsAskWorth,
+      ]) {
+        await _ask(tester, question);
+        await _scrollThrough(tester);
+        await _option(tester, l10n.statsAsTables);
+        await _scrollThrough(tester);
+        // Names may end in an ellipsis; a figure or a heading is never cut.
+        final cells = tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+            of: find.byType(TableView),
+            matching: find.byType(RichText),
+          ),
+        );
+        for (final cell in cells) {
+          if (cell.overflow == TextOverflow.ellipsis) continue;
+          expect(
+            cell.getMinIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(cell.size.width + 0.5),
+            reason: cell.text.toPlainText(),
+          );
+        }
+        await _option(tester, l10n.statsAsCharts);
+        await tapOn(tester, _label(l10n.commonBack));
+      }
     }
   }, prepare: addHistory);
 
@@ -503,18 +434,15 @@ void main() {
     _desktop,
     (tester) async {
       await _openStats(tester, desktop: true);
-      await _advanced(tester);
-      await tapOn(tester, find.text('Projections'));
-      expect(find.text(l10n.statsEstimateAt(31)), findsOneWidget);
+      await _ask(tester, l10n.statsAskHold);
+      expect(find.byType(TipBox), findsNothing);
 
-      // The plot starts after a 50 px gutter of amounts.
       final chart = tester.getRect(find.byType(LineChart).first);
-      final start = Offset(chart.left + 51, chart.top + 60);
+      final start = Offset(chart.left + 1, chart.top + 60);
       final mouse = await _mouse(tester);
       await mouse.moveTo(start);
       await settle(tester);
       expect(find.text(l10n.statsAtDay(dayOfMonth(1))), findsOneWidget);
-      expect(find.text(l10n.statsEstimateAt(31)), findsNothing);
 
       await mouse.down(start);
       await mouse.up();
@@ -533,6 +461,7 @@ void main() {
 
   testApp('a finger dragged along a chart reads it', _phone, (tester) async {
     await _openStats(tester);
+    await _ask(tester, l10n.statsAskHold);
     await tester.ensureVisible(find.byType(LineChart).first);
     await settle(tester);
     expect(find.byType(TipBox), findsNothing);
@@ -560,6 +489,7 @@ void main() {
     tester,
   ) async {
     await _openStats(tester);
+    await _ask(tester, l10n.statsAskHold);
     await tester.ensureVisible(find.byType(LineChart).first);
     await settle(tester);
 
@@ -573,7 +503,11 @@ void main() {
       await finger.moveTo(at(day));
       await settle(tester);
       expect(
-        find.text(l10n.statsAtDay(dayOfMonth(day))),
+        find.text(
+          day > 20
+              ? l10n.statsEstimateAt(day)
+              : l10n.statsAtDay(dayOfMonth(day)),
+        ),
         findsOneWidget,
         reason: '$day',
       );
@@ -586,10 +520,8 @@ void main() {
     _desktop,
     (tester) async {
       await _openStats(tester, desktop: true);
-      await _advanced(tester);
-      await tapOn(tester, find.text('Habitudes'));
+      await _ask(tester, l10n.statsAskHold);
       final mouse = await _mouse(tester);
-
       final fifth = DateTime(2026, 12, 5);
       await mouse.moveTo(
         tester.getCenter(_label(Stats.heatAria(fifth, formatCents(77800)))),
@@ -600,132 +532,30 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.ensureVisible(find.byType(ColumnChart));
+      await tapOn(tester, _label(l10n.commonBack));
+      await _ask(tester, l10n.statsAskUnusual);
+      await reveal(tester, find.byType(ColumnChart));
       await settle(tester);
-      expect(find.text(Stats.weekday(1)), findsOneWidget);
+      expect(find.byType(TipBox), findsNothing);
       final columns = tester.getRect(find.byType(ColumnChart));
-      await mouse.moveTo(
-        Offset(columns.left + columns.width / 14, columns.bottom - 50),
-      );
-      await settle(tester);
-      expect(find.text(Stats.weekday(0)), findsOneWidget);
-      expect(find.text(Stats.weekday(1)), findsNothing);
-    },
-    platform: TargetPlatform.linux,
-    prepare: addHistory,
-  );
-
-  testApp('a tooltip over columns stays under the legend', _phone, (
-    tester,
-  ) async {
-    await _openStats(tester);
-    await _advanced(tester);
-    await tapOn(tester, find.text('Revenus'));
-    await tester.ensureVisible(find.byType(ColumnChart));
-    await settle(tester);
-
-    final legend = tester.getRect(_inCard(l10n.statsExpenses));
-    expect(
-      tester.getRect(find.byType(TipBox)).top,
-      greaterThanOrEqualTo(legend.bottom),
-    );
-    // The grid steps by a round thousand, up to the largest it holds.
-    expect(_inCard(formatEuros(100000)), findsOneWidget);
-    expect(_inCard(formatEuros(200000)), findsOneWidget);
-    expect(_inCard(formatEuros(50000)), findsNothing);
-  }, prepare: addHistory);
-
-  testApp(
-    'a label under the tooltip of its point is left to the tooltip',
-    _desktop,
-    (tester) async {
-      await _openStats(tester, desktop: true);
-      await _advanced(tester);
-      await tapOn(tester, find.text('Projections'));
-      final cash = find.byType(LineChart).at(1);
-      await tester.ensureVisible(cash);
-      await settle(tester);
-      expect(find.text(l10n.statsLowPoint), findsNothing);
-      expect(find.textContaining(l10n.statsLowPointLower), findsOneWidget);
-
-      final chart = tester.getRect(cash);
-      final mouse = await _mouse(tester);
-      await mouse.moveTo(Offset(chart.left + 51, chart.top + 100));
-      await settle(tester);
-      expect(find.text(l10n.statsLowPoint), findsOneWidget);
-      expect(find.textContaining(l10n.statsLowPointLower), findsNothing);
-    },
-    platform: TargetPlatform.linux,
-    prepare: addHistory,
-  );
-
-  testApp('a month without a month before it compares with nothing', _phone, (
-    tester,
-  ) async {
-    await _openStats(tester);
-    expect(
-      find.text(l10n.statsNoComparison(monthName(const Month(2026, 11)))),
-      findsNWidgets(2),
-    );
-    await tester.ensureVisible(find.text(l10n.statsPace));
-    await settle(tester);
-    expect(find.text(l10n.commonThisMonth), findsWidgets);
-    expect(find.text('Novembre'), findsNothing);
-  });
-
-  testApp(
-    'the section chips scroll under a mouse drag',
-    _phone,
-    (tester) async {
-      await _openStats(tester);
-      await _advanced(tester);
-      final before = tester.getTopLeft(find.text('Habitudes')).dx;
-
-      await tester.dragFrom(
-        tester.getCenter(find.text('Revenus')),
-        const Offset(-150, 0),
-        kind: PointerDeviceKind.mouse,
-      );
+      await mouse.moveTo(Offset(columns.right - 20, columns.bottom - 50));
       await settle(tester);
       expect(
-        tester.getTopLeft(find.text('Habitudes')).dx,
-        lessThan(before - 100),
+        find.descendant(
+          of: find.byType(TipBox),
+          matching: find.text('Décembre 2026'),
+        ),
+        findsOneWidget,
       );
-      // A drag picks nothing.
-      expect(find.text(l10n.statsBreakdown), findsOneWidget);
     },
     platform: TargetPlatform.linux,
     prepare: addHistory,
   );
 
-  testApp(
-    'a filter on a group that is then deleted no longer narrows anything',
-    _desktop,
-    (tester) async {
-      await _openStats(tester, desktop: true);
-      await _advanced(tester);
-      await tapOn(tester, find.text(l10n.statsAllCategoriesShort));
-      expect(_label(l10n.statsCloseFilter), findsOneWidget);
-      await tapOn(tester, find.text('Loisirs').last);
-      expect(find.text('Loyer'), findsNothing);
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(StatsScreen)),
-      );
-      await tester.runAsync(() async {
-        final repo = await container.read(repositoryProvider.future);
-        final data = await repo.watch().first;
-        final group = data.groups.firstWhere((g) => g.name == 'Loisirs');
-        await repo.deleteGroup(group, [
-          for (final c in data.categories)
-            if (c.groupId == group.id) c,
-        ]);
-      });
-      await settle(tester);
-      expect(find.text(l10n.statsAllCategoriesShort), findsOneWidget);
-      expect(find.text('Loyer'), findsOneWidget);
-    },
-    platform: TargetPlatform.linux,
-    prepare: addHistory,
-  );
+  testApp('the charts of the home open their question', _phone, (tester) async {
+    await _openStats(tester);
+    await tapOn(tester, find.byType(LineChart).first);
+    expect(find.text(l10n.commonStatistics), findsNothing);
+    expect(find.byType(Slider), findsOneWidget);
+  }, prepare: addHistory);
 }
