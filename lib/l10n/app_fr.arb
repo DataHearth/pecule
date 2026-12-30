@@ -5703,5 +5703,180 @@
   "updateChecking": "Recherche en cours…",
   "updateCheckFailed": "La vérification a échoué. Réessayez plus tard.",
   "updateAuto": "Vérifier automatiquement",
-  "updateAutoDesc": "Une fois par jour, Pécule demande à GitHub quelle est la dernière version. Rien de votre budget n’est envoyé."
+  "updateAutoDesc": "Une fois par jour, Pécule demande à GitHub quelle est la dernière version. Rien de votre budget n’est envoyé.",
+  "loanOwed": "Il reste à rembourser",
+  "loanStart": "Au départ",
+  "loanPaidBack": "Déjà remboursé",
+  "loanLeft": "Encore {count, plural, one{{count} mensualité} other{{count} mensualités}} : fini en {end}.",
+  "@loanLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanOver": "Prêt remboursé.",
+  "loanSquares": "Un carré, une mensualité. {count, plural, =0{Aucune payée pour l’instant.} one{{count} payée, soit {share} de la dette de départ.} other{{count} payées, soit {share} de la dette de départ.}}",
+  "@loanSquares": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "loanNoPayment": "Pas encore de mensualité.",
+  "loanNoPaymentText": "La date de fin s’affichera dès la première, ou dès que vous la planifierez.",
+  "loanIrregular": "Des versements trop espacés pour prévoir la fin.",
+  "loanIrregularText": "Planifiez la mensualité pour voir la date de fin.",
+  "loanEndless": "À ce rythme, la dette ne baisse pas.",
+  "loanEndlessText": "{payment} par mois ne couvrent que les intérêts et les frais.",
+  "@loanEndlessText": {
+    "placeholders": {
+      "payment": {
+        "type": "String"
+      }
+    }
+  },
+  "loanPaid": "Payée",
+  "loanNext": "Prochaine",
+  "loanNextOn": "Prochaine, le {date}",
+  "@loanNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loanToCome": "À venir",
+  "loanMissed": "Sans versement",
+  "loanGridAria": "{paid, plural, =0{Aucune mensualité payée} one{{paid} mensualité payée} other{{paid} mensualités payées}}, {left, plural, one{{left} à venir} other{{left} à venir}}",
+  "@loanGridAria": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "loanSplit": "Où va votre mensualité",
+  "loanSplitText": "Sur {paid}, {principal} font vraiment baisser la dette.",
+  "@loanSplitText": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "principal": {
+        "type": "String"
+      }
+    }
+  },
+  "loanSplitNone": "Sur {paid}, rien ne fait baisser la dette : tout part en intérêts et en frais.",
+  "@loanSplitNone": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "loanPrincipal": "Dette remboursée",
+  "loanNoRate": "Aucun taux indiqué : la date de fin ne compte pas d’intérêts.",
+  "loanGiveRate": "Indiquer le taux",
+  "loanWhatIf": "Et si vous payiez plus ?",
+  "loanTeaser": "{extra} de plus par mois : fini {time} plus tôt.",
+  "@loanTeaser": {
+    "placeholders": {
+      "extra": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "loanExtra": "En plus chaque mois",
+  "loanOnce": "En une fois, maintenant",
+  "loanDoneIn": "Fini en {end}.",
+  "@loanDoneIn": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanDoneNow": "Remboursé dès maintenant.",
+  "loanOtherwise": "Sans rien changer, ce serait en {end}.",
+  "@loanOtherwise": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanWith": "Avec",
+  "loanWithout": "Sans rien changer",
+  "loanSooner": "Terminé plus tôt de",
+  "loanLessInterest": "Intérêts en moins",
+  "loanPenalty": "Hors indemnité de remboursement anticipé : à vérifier avec votre banque.",
+  "loanChartAria": "Dette restante, finie en {end}",
+  "@loanChartAria": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanYears": "{years, plural, one{{years} an} other{{years} ans}}",
+  "@loanYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "loanMonths": "{months, plural, one{{months} mois} other{{months} mois}}",
+  "@loanMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "loanYearsMonths": "{years} et {months}",
+  "@loanYearsMonths": {
+    "placeholders": {
+      "years": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRepaidEnd": "Remboursé à {share}, fini en {end}",
+  "@statsRepaidEnd": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "loanRateYearly": "{rate} % par an",
+  "@loanRateYearly": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  }
 }

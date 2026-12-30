@@ -28,10 +28,6 @@ List<(int, String)> monthTicks(List<Month> months, {int most = 6}) {
   ];
 }
 
-List<(double, String)> moneyTicks(int max) => [
-  for (final v in niceTicks(max)) (v.toDouble(), formatEuros(v)),
-];
-
 /// Whether the months looked at keep within what they were given. With
 /// [onTap], the card of the home, whose chart does not answer the pointer.
 StatCard monthAnswer(StatsPen p, {VoidCallback? onTap}) {
@@ -309,41 +305,13 @@ class _WhatIf extends StatelessWidget {
       children: [
         Container(height: 1, color: c.line),
         const SizedBox(height: 12),
-        Row(
-          spacing: 12,
-          children: [
-            Expanded(
-              child: Text(
-                l10n.statsWhatIfDaily,
-                style: const TextStyle(fontSize: 14),
-              ),
-            ),
-            Figure(
-              formatEuros(value * 100),
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 6,
-            activeTrackColor: c.accent,
-            inactiveTrackColor: c.accentSoft,
-            activeTickMarkColor: Colors.transparent,
-            inactiveTickMarkColor: Colors.transparent,
-            thumbColor: c.accent,
-            overlayColor: c.accent.withValues(alpha: 0.12),
-            showValueIndicator: ShowValueIndicator.never,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          ),
-          child: Slider(
-            value: value.toDouble(),
-            max: top.toDouble(),
-            divisions: top,
-            semanticFormatterCallback: (v) => formatEuros(v.round() * 100),
-            onChanged: (v) =>
-                p.change((view) => view.copyWith(perDay: v.round() * 100)),
-          ),
+        AmountSlider(
+          label: l10n.statsWhatIfDaily,
+          value: value * 100,
+          max: top * 100,
+          step: 100,
+          onChanged: (cents) =>
+              p.change((view) => view.copyWith(perDay: cents)),
         ),
       ],
     );

@@ -7756,4 +7756,196 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateAutoDesc =>
       'Once a day, Pécule asks GitHub which version is the latest. Nothing of your budget is sent.';
+
+  @override
+  String get loanOwed => 'Left to pay back';
+
+  @override
+  String get loanStart => 'At the start';
+
+  @override
+  String get loanPaidBack => 'Paid back';
+
+  @override
+  String loanLeft(int count, String end) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '$count payment',
+    );
+    return '$_temp0 to go: done in $end.';
+  }
+
+  @override
+  String get loanOver => 'Loan paid off.';
+
+  @override
+  String loanSquares(int count, String share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count made, or $share of the debt at the start.',
+      zero: 'None made yet.',
+    );
+    return 'One square, one payment. $_temp0';
+  }
+
+  @override
+  String get loanNoPayment => 'No payment yet.';
+
+  @override
+  String get loanNoPaymentText =>
+      'The end date shows with the first one, or as soon as you schedule it.';
+
+  @override
+  String get loanIrregular => 'Payments too far apart to tell when it ends.';
+
+  @override
+  String get loanIrregularText =>
+      'Schedule the monthly payment to see the end date.';
+
+  @override
+  String get loanEndless => 'At this pace, the debt does not go down.';
+
+  @override
+  String loanEndlessText(String payment) {
+    return '$payment a month only covers the interest and the charges.';
+  }
+
+  @override
+  String get loanPaid => 'Paid';
+
+  @override
+  String get loanNext => 'Next';
+
+  @override
+  String loanNextOn(String date) {
+    return 'Next, on $date';
+  }
+
+  @override
+  String get loanToCome => 'To come';
+
+  @override
+  String get loanMissed => 'Without a payment';
+
+  @override
+  String loanGridAria(int paid, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      paid,
+      locale: localeName,
+      other: '$paid payments made',
+      one: '$paid payment made',
+      zero: 'No payment made',
+    );
+    return '$_temp0, $left to come';
+  }
+
+  @override
+  String get loanSplit => 'Where your payment goes';
+
+  @override
+  String loanSplitText(String paid, String principal) {
+    return 'Out of $paid, $principal really brings the debt down.';
+  }
+
+  @override
+  String loanSplitNone(String paid) {
+    return 'Out of $paid, nothing brings the debt down: it all goes to interest and charges.';
+  }
+
+  @override
+  String get loanPrincipal => 'Debt paid back';
+
+  @override
+  String get loanNoRate => 'No rate given: the end date leaves interest out.';
+
+  @override
+  String get loanGiveRate => 'Give the rate';
+
+  @override
+  String get loanWhatIf => 'What if you paid more?';
+
+  @override
+  String loanTeaser(String extra, String time) {
+    return '$extra more a month: done $time sooner.';
+  }
+
+  @override
+  String get loanExtra => 'On top each month';
+
+  @override
+  String get loanOnce => 'All at once, now';
+
+  @override
+  String loanDoneIn(String end) {
+    return 'Done in $end.';
+  }
+
+  @override
+  String get loanDoneNow => 'Paid off right away.';
+
+  @override
+  String loanOtherwise(String end) {
+    return 'Changing nothing, it would be in $end.';
+  }
+
+  @override
+  String get loanWith => 'With it';
+
+  @override
+  String get loanWithout => 'Changing nothing';
+
+  @override
+  String get loanSooner => 'Done sooner by';
+
+  @override
+  String get loanLessInterest => 'Less interest';
+
+  @override
+  String get loanPenalty =>
+      'Leaves out any early repayment fee: check with your bank.';
+
+  @override
+  String loanChartAria(String end) {
+    return 'Debt left, done in $end';
+  }
+
+  @override
+  String loanYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '$years year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanMonths(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '$months month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanYearsMonths(String years, String months) {
+    return '$years and $months';
+  }
+
+  @override
+  String statsRepaidEnd(String share, String end) {
+    return '$share paid back, done in $end';
+  }
+
+  @override
+  String loanRateYearly(String rate) {
+    return '$rate% a year';
+  }
 }

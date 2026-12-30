@@ -11634,6 +11634,258 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une fois par jour, Pécule demande à GitHub quelle est la dernière version. Rien de votre budget n’est envoyé.'**
   String get updateAutoDesc;
+
+  /// No description provided for @loanOwed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste à rembourser'**
+  String get loanOwed;
+
+  /// No description provided for @loanStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au départ'**
+  String get loanStart;
+
+  /// No description provided for @loanPaidBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà remboursé'**
+  String get loanPaidBack;
+
+  /// No description provided for @loanLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore {count, plural, one{{count} mensualité} other{{count} mensualités}} : fini en {end}.'**
+  String loanLeft(int count, String end);
+
+  /// No description provided for @loanOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt remboursé.'**
+  String get loanOver;
+
+  /// No description provided for @loanSquares.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un carré, une mensualité. {count, plural, =0{Aucune payée pour l’instant.} one{{count} payée, soit {share} de la dette de départ.} other{{count} payées, soit {share} de la dette de départ.}}'**
+  String loanSquares(int count, String share);
+
+  /// No description provided for @loanNoPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de mensualité.'**
+  String get loanNoPayment;
+
+  /// No description provided for @loanNoPaymentText.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date de fin s’affichera dès la première, ou dès que vous la planifierez.'**
+  String get loanNoPaymentText;
+
+  /// No description provided for @loanIrregular.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des versements trop espacés pour prévoir la fin.'**
+  String get loanIrregular;
+
+  /// No description provided for @loanIrregularText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Planifiez la mensualité pour voir la date de fin.'**
+  String get loanIrregularText;
+
+  /// No description provided for @loanEndless.
+  ///
+  /// In fr, this message translates to:
+  /// **'À ce rythme, la dette ne baisse pas.'**
+  String get loanEndless;
+
+  /// No description provided for @loanEndlessText.
+  ///
+  /// In fr, this message translates to:
+  /// **'{payment} par mois ne couvrent que les intérêts et les frais.'**
+  String loanEndlessText(String payment);
+
+  /// No description provided for @loanPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get loanPaid;
+
+  /// No description provided for @loanNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine'**
+  String get loanNext;
+
+  /// No description provided for @loanNextOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine, le {date}'**
+  String loanNextOn(String date);
+
+  /// No description provided for @loanToCome.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get loanToCome;
+
+  /// No description provided for @loanMissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans versement'**
+  String get loanMissed;
+
+  /// No description provided for @loanGridAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'{paid, plural, =0{Aucune mensualité payée} one{{paid} mensualité payée} other{{paid} mensualités payées}}, {left, plural, one{{left} à venir} other{{left} à venir}}'**
+  String loanGridAria(int paid, int left);
+
+  /// No description provided for @loanSplit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où va votre mensualité'**
+  String get loanSplit;
+
+  /// No description provided for @loanSplitText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur {paid}, {principal} font vraiment baisser la dette.'**
+  String loanSplitText(String paid, String principal);
+
+  /// No description provided for @loanSplitNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur {paid}, rien ne fait baisser la dette : tout part en intérêts et en frais.'**
+  String loanSplitNone(String paid);
+
+  /// No description provided for @loanPrincipal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dette remboursée'**
+  String get loanPrincipal;
+
+  /// No description provided for @loanNoRate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun taux indiqué : la date de fin ne compte pas d’intérêts.'**
+  String get loanNoRate;
+
+  /// No description provided for @loanGiveRate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquer le taux'**
+  String get loanGiveRate;
+
+  /// No description provided for @loanWhatIf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Et si vous payiez plus ?'**
+  String get loanWhatIf;
+
+  /// No description provided for @loanTeaser.
+  ///
+  /// In fr, this message translates to:
+  /// **'{extra} de plus par mois : fini {time} plus tôt.'**
+  String loanTeaser(String extra, String time);
+
+  /// No description provided for @loanExtra.
+  ///
+  /// In fr, this message translates to:
+  /// **'En plus chaque mois'**
+  String get loanExtra;
+
+  /// No description provided for @loanOnce.
+  ///
+  /// In fr, this message translates to:
+  /// **'En une fois, maintenant'**
+  String get loanOnce;
+
+  /// No description provided for @loanDoneIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fini en {end}.'**
+  String loanDoneIn(String end);
+
+  /// No description provided for @loanDoneNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé dès maintenant.'**
+  String get loanDoneNow;
+
+  /// No description provided for @loanOtherwise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans rien changer, ce serait en {end}.'**
+  String loanOtherwise(String end);
+
+  /// No description provided for @loanWith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec'**
+  String get loanWith;
+
+  /// No description provided for @loanWithout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans rien changer'**
+  String get loanWithout;
+
+  /// No description provided for @loanSooner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé plus tôt de'**
+  String get loanSooner;
+
+  /// No description provided for @loanLessInterest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intérêts en moins'**
+  String get loanLessInterest;
+
+  /// No description provided for @loanPenalty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors indemnité de remboursement anticipé : à vérifier avec votre banque.'**
+  String get loanPenalty;
+
+  /// No description provided for @loanChartAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dette restante, finie en {end}'**
+  String loanChartAria(String end);
+
+  /// No description provided for @loanYears.
+  ///
+  /// In fr, this message translates to:
+  /// **'{years, plural, one{{years} an} other{{years} ans}}'**
+  String loanYears(int years);
+
+  /// No description provided for @loanMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{months, plural, one{{months} mois} other{{months} mois}}'**
+  String loanMonths(int months);
+
+  /// No description provided for @loanYearsMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{years} et {months}'**
+  String loanYearsMonths(String years, String months);
+
+  /// No description provided for @statsRepaidEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé à {share}, fini en {end}'**
+  String statsRepaidEnd(String share, String end);
+
+  /// No description provided for @loanRateYearly.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rate} % par an'**
+  String loanRateYearly(String rate);
 }
 
 class _AppLocalizationsDelegate

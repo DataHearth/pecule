@@ -47,7 +47,7 @@ StatCard spendingAnswer(StatsPen p, {required VoidCallback onTap}) {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
             children: [
-              _ShareBar([
+              ShareBar([
                 for (final s in shares)
                   (color: _groupColor(f, c, s.id), share: s.amount / total),
               ], width: w),
@@ -73,51 +73,6 @@ String _total(Figures f, int spent) => f.single
         formatEuros(spent),
         formatEuros((spent / f.range.count).round()),
       );
-
-/// Shares of a whole side by side; the widest say theirs.
-class _ShareBar extends StatelessWidget {
-  const _ShareBar(this.shares, {required this.width});
-
-  final List<({Color color, double share})> shares;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final room = width - 2 * (shares.length - 1);
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: 28,
-        child: Row(
-          spacing: 2,
-          children: [
-            for (final s in shares)
-              Container(
-                width: room * s.share,
-                alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.only(left: 8),
-                clipBehavior: Clip.hardEdge,
-                decoration: BoxDecoration(
-                  color: s.color,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: room * s.share < 56
-                    ? null
-                    : Figure(
-                        percent0(100 * s.share),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: readableOn(s.color, c),
-                        ),
-                      ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// The key a line without a category goes by when opened.
 const _loose = '';

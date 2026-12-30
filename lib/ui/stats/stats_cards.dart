@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../budget/stats.dart' show niceTicks;
 import '../../core/money.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../icons.dart';
+import '../labels.dart';
 import '../widgets.dart';
 import 'charts.dart';
 import 'stats_export.dart';
@@ -533,6 +535,129 @@ class StepRow extends StatelessWidget {
           ),
         ),
         step(PcIcons.plus, l10n.statsIncrease(what), plus),
+      ],
+    );
+  }
+}
+
+List<(double, String)> moneyTicks(int max) => [
+  for (final v in niceTicks(max)) (v.toDouble(), formatEuros(v)),
+];
+
+/// Shares of a whole side by side; the widest say theirs.
+class ShareBar extends StatelessWidget {
+  const ShareBar(this.shares, {super.key, required this.width});
+
+  final List<({Color color, double share})> shares;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final room = width - 2 * (shares.length - 1);
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 28,
+        child: Row(
+          spacing: 2,
+          children: [
+            for (final s in shares)
+              Container(
+                width: room * s.share,
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.only(left: 8),
+                clipBehavior: Clip.hardEdge,
+                decoration: BoxDecoration(
+                  color: s.color,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: room * s.share < 56
+                    ? null
+                    : Figure(
+                        percent0(100 * s.share),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: readableOn(s.color, c),
+                        ),
+                      ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An amount to try, from nothing to [max], [step] by step.
+class AmountSlider extends StatelessWidget {
+  const AmountSlider({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.max,
+    required this.step,
+    required this.onChanged,
+    this.plus = false,
+  });
+
+  final String label;
+  final int value;
+  final int max;
+  final int step;
+  final ValueChanged<int> onChanged;
+
+  /// The amount comes on top of another.
+  final bool plus;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    String text(int cents) =>
+        '${plus && cents > 0 ? '+' : ''}${formatEuros(cents)}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Text(label, style: const TextStyle(fontSize: 14)),
+              ),
+              Figure(
+                text(value),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SliderTheme(
+          data: SliderThemeData(
+            trackHeight: 6,
+            activeTrackColor: c.accent,
+            inactiveTrackColor: c.accentSoft,
+            activeTickMarkColor: Colors.transparent,
+            inactiveTickMarkColor: Colors.transparent,
+            thumbColor: c.accent,
+            overlayColor: c.accent.withValues(alpha: 0.12),
+            showValueIndicator: ShowValueIndicator.never,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          ),
+          child: Semantics(
+            label: label,
+            child: Slider(
+              value: value.toDouble(),
+              max: max.toDouble(),
+              divisions: max ~/ step,
+              semanticFormatterCallback: (v) => text(v.round()),
+              onChanged: (v) => onChanged((v / step).round() * step),
+            ),
+          ),
+        ),
       ],
     );
   }

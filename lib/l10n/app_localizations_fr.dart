@@ -7802,4 +7802,205 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get updateAutoDesc =>
       'Une fois par jour, Pécule demande à GitHub quelle est la dernière version. Rien de votre budget n’est envoyé.';
+
+  @override
+  String get loanOwed => 'Il reste à rembourser';
+
+  @override
+  String get loanStart => 'Au départ';
+
+  @override
+  String get loanPaidBack => 'Déjà remboursé';
+
+  @override
+  String loanLeft(int count, String end) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensualités',
+      one: '$count mensualité',
+    );
+    return 'Encore $_temp0 : fini en $end.';
+  }
+
+  @override
+  String get loanOver => 'Prêt remboursé.';
+
+  @override
+  String loanSquares(int count, String share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payées, soit $share de la dette de départ.',
+      one: '$count payée, soit $share de la dette de départ.',
+      zero: 'Aucune payée pour l’instant.',
+    );
+    return 'Un carré, une mensualité. $_temp0';
+  }
+
+  @override
+  String get loanNoPayment => 'Pas encore de mensualité.';
+
+  @override
+  String get loanNoPaymentText =>
+      'La date de fin s’affichera dès la première, ou dès que vous la planifierez.';
+
+  @override
+  String get loanIrregular =>
+      'Des versements trop espacés pour prévoir la fin.';
+
+  @override
+  String get loanIrregularText =>
+      'Planifiez la mensualité pour voir la date de fin.';
+
+  @override
+  String get loanEndless => 'À ce rythme, la dette ne baisse pas.';
+
+  @override
+  String loanEndlessText(String payment) {
+    return '$payment par mois ne couvrent que les intérêts et les frais.';
+  }
+
+  @override
+  String get loanPaid => 'Payée';
+
+  @override
+  String get loanNext => 'Prochaine';
+
+  @override
+  String loanNextOn(String date) {
+    return 'Prochaine, le $date';
+  }
+
+  @override
+  String get loanToCome => 'À venir';
+
+  @override
+  String get loanMissed => 'Sans versement';
+
+  @override
+  String loanGridAria(int paid, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      paid,
+      locale: localeName,
+      other: '$paid mensualités payées',
+      one: '$paid mensualité payée',
+      zero: 'Aucune mensualité payée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left à venir',
+      one: '$left à venir',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get loanSplit => 'Où va votre mensualité';
+
+  @override
+  String loanSplitText(String paid, String principal) {
+    return 'Sur $paid, $principal font vraiment baisser la dette.';
+  }
+
+  @override
+  String loanSplitNone(String paid) {
+    return 'Sur $paid, rien ne fait baisser la dette : tout part en intérêts et en frais.';
+  }
+
+  @override
+  String get loanPrincipal => 'Dette remboursée';
+
+  @override
+  String get loanNoRate =>
+      'Aucun taux indiqué : la date de fin ne compte pas d’intérêts.';
+
+  @override
+  String get loanGiveRate => 'Indiquer le taux';
+
+  @override
+  String get loanWhatIf => 'Et si vous payiez plus ?';
+
+  @override
+  String loanTeaser(String extra, String time) {
+    return '$extra de plus par mois : fini $time plus tôt.';
+  }
+
+  @override
+  String get loanExtra => 'En plus chaque mois';
+
+  @override
+  String get loanOnce => 'En une fois, maintenant';
+
+  @override
+  String loanDoneIn(String end) {
+    return 'Fini en $end.';
+  }
+
+  @override
+  String get loanDoneNow => 'Remboursé dès maintenant.';
+
+  @override
+  String loanOtherwise(String end) {
+    return 'Sans rien changer, ce serait en $end.';
+  }
+
+  @override
+  String get loanWith => 'Avec';
+
+  @override
+  String get loanWithout => 'Sans rien changer';
+
+  @override
+  String get loanSooner => 'Terminé plus tôt de';
+
+  @override
+  String get loanLessInterest => 'Intérêts en moins';
+
+  @override
+  String get loanPenalty =>
+      'Hors indemnité de remboursement anticipé : à vérifier avec votre banque.';
+
+  @override
+  String loanChartAria(String end) {
+    return 'Dette restante, finie en $end';
+  }
+
+  @override
+  String loanYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years ans',
+      one: '$years an',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanMonths(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months mois',
+      one: '$months mois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loanYearsMonths(String years, String months) {
+    return '$years et $months';
+  }
+
+  @override
+  String statsRepaidEnd(String share, String end) {
+    return 'Remboursé à $share, fini en $end';
+  }
+
+  @override
+  String loanRateYearly(String rate) {
+    return '$rate % par an';
+  }
 }

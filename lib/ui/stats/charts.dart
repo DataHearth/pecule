@@ -270,6 +270,7 @@ class LineSpec {
     this.min = 0,
     this.solid = const [],
     this.dashed = const [],
+    this.other = const [],
     this.low = const [],
     this.high = const [],
     this.zero = false,
@@ -290,6 +291,9 @@ class LineSpec {
 
   /// What is expected, dashed.
   final List<LinePoint> dashed;
+
+  /// What [dashed] is compared with, dashed too, in the colour of the others.
+  final List<LinePoint> other;
 
   /// The range around [dashed], from [low] to [high].
   final List<LinePoint> low;
@@ -452,7 +456,13 @@ class _LineChartState extends State<LineChart> {
             builder: (context, fade, child) =>
                 Opacity(opacity: fade, child: child),
             child: CustomPaint(
-              painter: _LinePainter(spec: spec, color: color, x: _x, y: _y),
+              painter: _LinePainter(
+                spec: spec,
+                color: color,
+                otherColor: c.chartOther,
+                x: _x,
+                y: _y,
+              ),
             ),
           ),
         ),
@@ -677,12 +687,14 @@ class _LinePainter extends CustomPainter {
   const _LinePainter({
     required this.spec,
     required this.color,
+    required this.otherColor,
     required this.x,
     required this.y,
   });
 
   final LineSpec spec;
   final Color color;
+  final Color otherColor;
   final double Function(int) x;
   final double Function(double) y;
 
@@ -719,9 +731,13 @@ class _LinePainter extends CustomPainter {
     if (spec.solid.length > 1) {
       canvas.drawPath(_path(spec.solid, size), _stroke(color, 2));
     }
-    if (spec.dashed.length > 1) {
+    for (final (points, color) in [
+      (spec.other, otherColor),
+      (spec.dashed, color),
+    ]) {
+      if (points.length < 2) continue;
       final paint = _stroke(color, 2)..strokeCap = StrokeCap.butt;
-      for (final metric in _path(spec.dashed, size).computeMetrics()) {
+      for (final metric in _path(points, size).computeMetrics()) {
         for (var d = 0.0; d < metric.length; d += 10) {
           canvas.drawPath(
             metric.extractPath(d, math.min(d + 6, metric.length)),

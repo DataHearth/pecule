@@ -26,6 +26,7 @@ import '../demo_seed.dart';
 import '../bank_fake.dart';
 import '../update_fake.dart';
 import 'harness.dart';
+import 'loan_history.dart';
 import 'sync_fake.dart';
 
 const _phone = Size(390, 844);
@@ -69,6 +70,7 @@ const _phoneScreens = [
   ['Accounts', 'Compte courant', 'Upcoming'],
   ['Accounts', 'Compte courant', 'Upcoming', 'Propriétaire'],
   ['Accounts', 'Compte courant', 'Actions for Carrefour City', 'Select'],
+  ['Accounts', 'Prêt auto', 'What if you paid more?'],
   ['Accounts', 'Import a file', 'Browse', 'Continue', 'Point (23.60)'],
   [
     'Accounts',
@@ -144,6 +146,7 @@ const _desktopScreens = [
   ['Scheduled', 'Schedule a transaction'],
   ['Compte courant', 'Manage the account', 'Rename the account'],
   ['Compte courant', 'Reconcile'],
+  ['Prêt auto'],
   ['Compte courant', 'Import a file', 'Browse…', 'Continue', 'See the preview'],
   ['Bank sync'],
   ['Bank sync', 'Change account', 'Livret A'],
@@ -264,9 +267,12 @@ Future<void> _tapLabel(WidgetTester tester, String label) async {
   final text = find.text(label);
   final named = find.bySemanticsLabel(label);
   if (text.evaluate().isEmpty && named.evaluate().isEmpty) {
-    // A list only builds what is close to the screen.
+    // A list only builds what is close to the screen, and a card that is a
+    // button reads all of its lines at once.
     await tester.scrollUntilVisible(
-      named,
+      find.bySemanticsLabel(
+        RegExp('^${RegExp.escape(label)}\$', multiLine: true),
+      ),
       200,
       scrollable: find
           .byWidgetPredicate(
@@ -310,6 +316,7 @@ void _sweep(
               l10n = AppLocalizationsEn();
               await seedDemoBudget(repo);
               await connectBank(repo);
+              if (path.contains('Prêt auto')) await addLoan(repo);
               data = _names(await repo.load());
             },
       overrides: [

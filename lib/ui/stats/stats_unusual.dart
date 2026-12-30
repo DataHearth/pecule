@@ -11,7 +11,6 @@ import '../labels.dart';
 import 'charts.dart';
 import 'stats_cards.dart';
 import 'stats_figures.dart';
-import 'stats_month.dart' show moneyTicks;
 
 /// What strays from the usual level, on both sides of it.
 StatCard unusualAnswer(StatsPen p, {VoidCallback? onTap}) {

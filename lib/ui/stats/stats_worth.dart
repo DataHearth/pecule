@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../budget/account_types.dart';
+import '../../budget/loan_plan.dart';
 import '../../budget/stats.dart';
 import '../../core/money.dart';
 import '../../core/month.dart';
@@ -121,11 +123,19 @@ StatCard _accounts(StatsPen p) {
   int sum(List<({AccountRow account, int balance})> list) =>
       list.fold(0, (sum, a) => sum + a.balance.abs());
 
+  Month? loanEnd(AccountRow account) {
+    if (account.type != loanType) return null;
+    final plan = LoanPlan.of(f.data, account, f.today);
+    final run = plan.run();
+    return run == null || run.months == 0 ? null : plan.endOf(run.months);
+  }
+
   Widget row(({AccountRow account, int balance}) a) {
     // Only a loan is paid back little by little: a card is, every month.
     final repaid = a.balance < 0 && a.account.kind == 'tracking'
         ? repaidShare(f.data, a.account.id, f.today)
         : null;
+    final end = repaid != null && f.current ? loanEnd(a.account) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -134,7 +144,12 @@ StatCard _accounts(StatsPen p) {
           figure: p.money(a.balance.abs()),
           sub: repaid == null
               ? null
-              : l10n.statsRepaid(percent0(repaid.toDouble())),
+              : end == null
+              ? l10n.statsRepaid(percent0(repaid.toDouble()))
+              : l10n.statsRepaidEnd(
+                  percent0(repaid.toDouble()),
+                  monthYear(end),
+                ),
         ),
         if (repaid != null)
           Padding(
