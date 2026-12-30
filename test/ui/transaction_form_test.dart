@@ -185,6 +185,7 @@ void main() {
       await tapOn(tester, find.text('Comptes'));
       await tapOn(tester, find.text('Compte courant'));
       await tapOn(tester, find.text('Biocoop'));
+      await tapOn(tester, _label(l10n.commonEdit));
       // What it held before this one was spent, then what is left.
       expect(
         find.text('${formatCents(courses + 5412)} → ${formatCents(courses)}'),
@@ -361,6 +362,7 @@ void main() {
     await tapOn(tester, find.text('Comptes'));
     await tapOn(tester, find.text('Compte courant'));
     await tapOn(tester, find.text('Biocoop'));
+    await tapOn(tester, _label(l10n.commonEdit));
     expect(find.text('Modifier l’opération'), findsOneWidget);
     await pickPayee(tester, 'Netflix');
     expect(_row('Netflix'), findsOneWidget);
@@ -374,6 +376,7 @@ void main() {
       await tapOn(tester, find.text('Comptes'));
       await tapOn(tester, find.text('Compte courant'));
       await tapOn(tester, find.text('CB APRR 7741'));
+      await tapOn(tester, _label(l10n.commonEdit));
       expect(find.text('Modifier l’opération'), findsOneWidget);
       expect(_row('Choisir une catégorie'), findsOneWidget);
 
@@ -533,12 +536,14 @@ void main() {
       expect(find.byType(SplitMark), findsOneWidget);
       expect(_label(RegExp(l10n.transactionSplitMark)), findsOneWidget);
       await tapOn(tester, find.text('Carrefour'));
+      await tapOn(tester, _label(l10n.commonEdit));
       expect(_row(l10n.transactionSplitValue(2)), findsOneWidget);
       expect(
         tester.getSemantics(_label(l10n.transactionLineAmountOf('Maison'))),
         isSemantics(value: '10,40 €'),
       );
       await tapOn(tester, _label('Annuler'));
+      await tapOn(tester, _label(l10n.commonBack));
 
       await tapOn(tester, find.text('Budget'));
       await openCategory(tester, 'Maison');
@@ -647,6 +652,7 @@ void main() {
       await tapOn(tester, find.text('Comptes'));
       await tapOn(tester, find.text('Compte courant'));
       await tapOn(tester, find.textContaining('Livret A → Compte courant'));
+      await tapOn(tester, _label(l10n.commonEdit));
       expect(_row('Virement depuis Livret A'), findsOneWidget);
       expect(_row('Compte courant'), findsOneWidget);
       await tapOn(tester, find.text('Sortie'));

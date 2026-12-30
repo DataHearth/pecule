@@ -132,10 +132,13 @@ void main() {
       await tapOn(tester, find.text('Accounts'));
       await tapOn(tester, find.text('Compte courant').first);
       await tapOn(tester, find.text('Reconciliation adjustment'));
+      await tapOn(tester, find.bySemanticsLabel('Edit'));
       await tapOn(tester, find.text('Save'));
       expect(await _payees(tester), before);
+      await tapOn(tester, find.bySemanticsLabel('Back'));
 
       await tapOn(tester, find.text('EDF'));
+      await tapOn(tester, find.bySemanticsLabel('Edit'));
       await tapOn(
         tester,
         find.descendant(

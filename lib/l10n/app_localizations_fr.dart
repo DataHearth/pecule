@@ -8003,4 +8003,86 @@ class AppLocalizationsFr extends AppLocalizations {
   String loanRateYearly(String rate) {
     return '$rate % par an';
   }
+
+  @override
+  String get detailFirst => 'Première opération avec ce tiers';
+
+  @override
+  String get detailSecond => 'Deuxième opération avec ce tiers';
+
+  @override
+  String detailHabit(String habit) {
+    String _temp0 = intl.Intl.selectLogic(habit, {
+      'muchLess': 'Bien moins que d’habitude',
+      'less': 'Un peu moins que d’habitude',
+      'same': 'Comme d’habitude',
+      'more': 'Un peu plus que d’habitude',
+      'other': 'Bien plus que d’habitude',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String detailYear(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opérations',
+      one: '$count opération',
+    );
+    return '$_temp0 en 12 mois, $total au total.';
+  }
+
+  @override
+  String detailUsual(int count, String amount) {
+    return 'Moyenne des $count précédentes : $amount';
+  }
+
+  @override
+  String get detailThis => 'Cette opération';
+
+  @override
+  String detailVisitAria(String date, String amount) {
+    return '$date : $amount';
+  }
+
+  @override
+  String detailCategoryIn(String category, String month) {
+    return '$category en $month';
+  }
+
+  @override
+  String detailWeight(String share, String spent) {
+    return 'Cette opération pèse $share des $spent dépensés.';
+  }
+
+  @override
+  String detailAlone(String spent) {
+    return 'C’est la seule dépense de la catégorie : $spent.';
+  }
+
+  @override
+  String detailLeft(String amount) {
+    return 'Il reste $amount.';
+  }
+
+  @override
+  String get detailNoneLeft => 'Il ne reste rien.';
+
+  @override
+  String detailShort(String amount) {
+    return 'Il manque $amount.';
+  }
+
+  @override
+  String get detailOthers => 'Autres dépenses';
+
+  @override
+  String get detailRest => 'Reste';
+
+  @override
+  String get detailAddNote => 'Ajouter une note';
+
+  @override
+  String get detailOpen => 'Voir le détail';
 }

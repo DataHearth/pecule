@@ -134,12 +134,13 @@ void main() {
   ) async {
     await _openAccount(tester, 'Compte courant');
     await tapOn(tester, find.text('EDF'));
+    await tapOn(tester, find.bySemanticsLabel('Modifier'));
     expect(find.text('Modifier l’opération'), findsOneWidget);
     await typeAmount(tester, '5');
     await tapOn(tester, find.text('Enregistrer'));
     expect(find.text(formatCents(-500)), findsOneWidget);
 
-    await tapOn(tester, find.text('EDF'));
+    await tapOn(tester, find.bySemanticsLabel('Modifier'));
     await tapOn(tester, find.text('Supprimer l’opération'));
     expect(find.text('Supprimer cette opération ?'), findsOneWidget);
     await tapOn(tester, find.text('Conserver'));

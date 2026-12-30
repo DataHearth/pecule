@@ -5878,5 +5878,100 @@
         "type": "String"
       }
     }
-  }
+  },
+  "detailFirst": "Première opération avec ce tiers",
+  "detailSecond": "Deuxième opération avec ce tiers",
+  "detailHabit": "{habit, select, muchLess{Bien moins que d’habitude} less{Un peu moins que d’habitude} same{Comme d’habitude} more{Un peu plus que d’habitude} other{Bien plus que d’habitude}}",
+  "@detailHabit": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "detailYear": "{count, plural, one{{count} opération} other{{count} opérations}} en 12 mois, {total} au total.",
+  "@detailYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "detailUsual": "Moyenne des {count} précédentes : {amount}",
+  "@detailUsual": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailThis": "Cette opération",
+  "detailVisitAria": "{date} : {amount}",
+  "@detailVisitAria": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCategoryIn": "{category} en {month}",
+  "@detailCategoryIn": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "detailWeight": "Cette opération pèse {share} des {spent} dépensés.",
+  "@detailWeight": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "detailAlone": "C’est la seule dépense de la catégorie : {spent}.",
+  "@detailAlone": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
+  "detailLeft": "Il reste {amount}.",
+  "@detailLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailNoneLeft": "Il ne reste rien.",
+  "detailShort": "Il manque {amount}.",
+  "@detailShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailOthers": "Autres dépenses",
+  "detailRest": "Reste",
+  "detailAddNote": "Ajouter une note",
+  "detailOpen": "Voir le détail"
 }

@@ -372,9 +372,14 @@ class StatCardView extends StatelessWidget {
                     spacing: 6,
                     children: [
                       key,
-                      Text(
-                        label,
-                        style: TextStyle(fontSize: 12, color: c.textSecondary),
+                      Flexible(
+                        child: StatText(
+                          label,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: c.textSecondary,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -546,10 +551,18 @@ List<(double, String)> moneyTicks(int max) => [
 
 /// Shares of a whole side by side; the widest say theirs.
 class ShareBar extends StatelessWidget {
-  const ShareBar(this.shares, {super.key, required this.width});
+  const ShareBar(
+    this.shares, {
+    super.key,
+    required this.width,
+    this.labels = true,
+  });
 
   final List<({Color color, double share})> shares;
   final double width;
+
+  /// Writes on the widest what they are of the whole.
+  final bool labels;
 
   @override
   Widget build(BuildContext context) {
@@ -571,7 +584,7 @@ class ShareBar extends StatelessWidget {
                   color: s.color,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: room * s.share < 56
+                child: !labels || room * s.share < 56
                     ? null
                     : Figure(
                         percent0(100 * s.share),

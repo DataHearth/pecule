@@ -11886,6 +11886,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{rate} % par an'**
   String loanRateYearly(String rate);
+
+  /// No description provided for @detailFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première opération avec ce tiers'**
+  String get detailFirst;
+
+  /// No description provided for @detailSecond.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deuxième opération avec ce tiers'**
+  String get detailSecond;
+
+  /// No description provided for @detailHabit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{habit, select, muchLess{Bien moins que d’habitude} less{Un peu moins que d’habitude} same{Comme d’habitude} more{Un peu plus que d’habitude} other{Bien plus que d’habitude}}'**
+  String detailHabit(String habit);
+
+  /// No description provided for @detailYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} opération} other{{count} opérations}} en 12 mois, {total} au total.'**
+  String detailYear(int count, String total);
+
+  /// No description provided for @detailUsual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne des {count} précédentes : {amount}'**
+  String detailUsual(int count, String amount);
+
+  /// No description provided for @detailThis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette opération'**
+  String get detailThis;
+
+  /// No description provided for @detailVisitAria.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} : {amount}'**
+  String detailVisitAria(String date, String amount);
+
+  /// No description provided for @detailCategoryIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'{category} en {month}'**
+  String detailCategoryIn(String category, String month);
+
+  /// No description provided for @detailWeight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette opération pèse {share} des {spent} dépensés.'**
+  String detailWeight(String share, String spent);
+
+  /// No description provided for @detailAlone.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est la seule dépense de la catégorie : {spent}.'**
+  String detailAlone(String spent);
+
+  /// No description provided for @detailLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {amount}.'**
+  String detailLeft(String amount);
+
+  /// No description provided for @detailNoneLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne reste rien.'**
+  String get detailNoneLeft;
+
+  /// No description provided for @detailShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manque {amount}.'**
+  String detailShort(String amount);
+
+  /// No description provided for @detailOthers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres dépenses'**
+  String get detailOthers;
+
+  /// No description provided for @detailRest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste'**
+  String get detailRest;
+
+  /// No description provided for @detailAddNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une note'**
+  String get detailAddNote;
+
+  /// No description provided for @detailOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le détail'**
+  String get detailOpen;
 }
 
 class _AppLocalizationsDelegate

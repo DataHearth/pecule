@@ -7948,4 +7948,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String loanRateYearly(String rate) {
     return '$rate% a year';
   }
+
+  @override
+  String get detailFirst => 'First transaction with this payee';
+
+  @override
+  String get detailSecond => 'Second transaction with this payee';
+
+  @override
+  String detailHabit(String habit) {
+    String _temp0 = intl.Intl.selectLogic(habit, {
+      'muchLess': 'Much less than usual',
+      'less': 'A little less than usual',
+      'same': 'Same as usual',
+      'more': 'A little more than usual',
+      'other': 'Much more than usual',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String detailYear(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '$count transaction',
+    );
+    return '$_temp0 in 12 months, $total in total.';
+  }
+
+  @override
+  String detailUsual(int count, String amount) {
+    return 'Average of the $count before: $amount';
+  }
+
+  @override
+  String get detailThis => 'This transaction';
+
+  @override
+  String detailVisitAria(String date, String amount) {
+    return '$date: $amount';
+  }
+
+  @override
+  String detailCategoryIn(String category, String month) {
+    return '$category in $month';
+  }
+
+  @override
+  String detailWeight(String share, String spent) {
+    return 'This transaction is $share of the $spent spent.';
+  }
+
+  @override
+  String detailAlone(String spent) {
+    return 'It is the only spending in the category: $spent.';
+  }
+
+  @override
+  String detailLeft(String amount) {
+    return '$amount left.';
+  }
+
+  @override
+  String get detailNoneLeft => 'Nothing is left.';
+
+  @override
+  String detailShort(String amount) {
+    return '$amount short.';
+  }
+
+  @override
+  String get detailOthers => 'Other spending';
+
+  @override
+  String get detailRest => 'Left';
+
+  @override
+  String get detailAddNote => 'Add a note';
+
+  @override
+  String get detailOpen => 'See the detail';
 }

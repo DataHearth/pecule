@@ -780,6 +780,7 @@ class ColumnSpec {
     required this.max,
     this.ticks = const [],
     this.current,
+    this.reference,
   });
 
   final List<ColumnItem> items;
@@ -788,6 +789,9 @@ class ColumnSpec {
 
   /// The slot that stands out: the month in progress.
   final int? current;
+
+  /// A value the columns are compared with, as a dashed line over them.
+  final double? reference;
 }
 
 class ColumnChart extends StatefulWidget {
@@ -926,6 +930,16 @@ class _ColumnChartState extends State<ColumnChart> {
                     ),
                   ),
                 ),
+              ),
+            ),
+          if (spec.reference case final reference?)
+            Positioned(
+              left: gut,
+              right: 0,
+              bottom: y(reference),
+              height: 1.5,
+              child: IgnorePointer(
+                child: CustomPaint(painter: _RulePainter(c.textSecondary)),
               ),
             ),
           if (tipItem?.tip case final tip?)

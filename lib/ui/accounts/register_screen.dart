@@ -13,13 +13,11 @@ import '../../budget/stored_names.dart';
 import '../../core/month.dart';
 import '../../core/search.dart';
 import '../../data/database.dart';
-import '../../import/rules.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../icons.dart';
 import '../labels.dart';
 import '../panel.dart';
-import '../transactions/split_view.dart';
 import '../transactions/transaction_form.dart';
 import '../widgets.dart';
 import 'account_widgets.dart';
@@ -138,19 +136,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     await showReconcile(context, account);
   }
 
-  String _categoryOf(BudgetData data, TransactionRow t) {
-    if (t.transferId != null) return l10n.commonTransfer;
-    final account = data.accounts.where((a) => a.id == t.accountId).firstOrNull;
-    if (account?.kind == 'tracking') return '';
-    if (t.inflow) return l10n.registerInflow;
-    if (splitCategoryLabel(t) case final split?) return split;
-    final category = data.categories
-        .where((c) => c.id == t.categoryId)
-        .firstOrNull;
-    if (category != null) return category.name;
-    return t.payee == openingPayee ? '' : l10n.commonNoCategory;
-  }
-
   void _setFilter(RegisterFilter filter) => setState(() {
     _filter = filter;
     _selected = null;
@@ -209,27 +194,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final names = {for (final a in data.accounts) a.id: a.name};
     RegisterLine lineOf(TransactionRow t) => RegisterLine(
       t: t,
-      category: _categoryOf(data, t),
+      category: registerCategory(data, t),
       account: account == null ? names[t.accountId] : null,
       duplicateOf: entered[t.id],
-      byRule:
-          t.pending &&
-          t.categoryId != null &&
-          payeeFor(
-                t.bankLabel,
-                data.payees,
-                data.payeeRules,
-                amount: t.amount,
-                accountId: t.accountId,
-              )?.categoryId ==
-              t.categoryId,
+      byRule: filedByRule(data, t),
       running: running[t.id],
     );
     final ready = [
       for (final t in all)
         if (t.pending &&
             !entered.containsKey(t.id) &&
-            _categoryOf(data, t) != l10n.commonNoCategory)
+            registerCategory(data, t) != l10n.commonNoCategory)
           t,
     ];
     final toReview = all.where((t) => t.pending).length;
@@ -246,7 +221,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         if (matches(_filter, t) &&
             (query.isEmpty ||
                 matchesSearch(
-                  '${payeeLabel(t.payee)} ${t.memo} ${t.bankLabel} ${_categoryOf(data, t)}',
+                  '${payeeLabel(t.payee)} ${t.memo} ${t.bankLabel} ${registerCategory(data, t)}',
                   query,
                 )))
           lineOf(t),
@@ -709,7 +684,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       for (final line in shown)
                         if (desktop && line.t.id == _selected)
                           InlineEditor(
-                            key: ValueKey(line.t.id),
+                            // Changed from its detail, it starts afresh: saved
+                            // as it was, it would undo the change.
+                            key: ValueKey(line.t),
                             line: line,
                             columns: columns,
                             actions: actions,

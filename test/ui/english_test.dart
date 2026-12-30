@@ -27,6 +27,7 @@ import '../bank_fake.dart';
 import '../update_fake.dart';
 import 'harness.dart';
 import 'loan_history.dart';
+import 'stats_history.dart';
 import 'sync_fake.dart';
 
 const _phone = Size(390, 844);
@@ -71,6 +72,7 @@ const _phoneScreens = [
   ['Accounts', 'Compte courant', 'Upcoming', 'Propriétaire'],
   ['Accounts', 'Compte courant', 'Actions for Carrefour City', 'Select'],
   ['Accounts', 'Prêt auto', 'What if you paid more?'],
+  ['Accounts', 'Visa Premier', 'Le Petit Bistrot'],
   ['Accounts', 'Import a file', 'Browse', 'Continue', 'Point (23.60)'],
   [
     'Accounts',
@@ -147,6 +149,7 @@ const _desktopScreens = [
   ['Compte courant', 'Manage the account', 'Rename the account'],
   ['Compte courant', 'Reconcile'],
   ['Prêt auto'],
+  ['Visa Premier', 'Le Petit Bistrot', 'See the detail'],
   ['Compte courant', 'Import a file', 'Browse…', 'Continue', 'See the preview'],
   ['Bank sync'],
   ['Bank sync', 'Change account', 'Livret A'],
@@ -317,6 +320,7 @@ void _sweep(
               await seedDemoBudget(repo);
               await connectBank(repo);
               if (path.contains('Prêt auto')) await addLoan(repo);
+              if (path.contains('Le Petit Bistrot')) await addHistory(repo);
               data = _names(await repo.load());
             },
       overrides: [

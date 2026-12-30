@@ -15,6 +15,7 @@ import '../../theme/pecule_theme.dart';
 import '../icons.dart';
 import '../labels.dart';
 import '../panel.dart';
+import '../accounts/transaction_detail.dart';
 import '../transactions/split_view.dart';
 import '../transactions/transaction_form.dart';
 import '../widgets.dart';
@@ -650,8 +651,7 @@ class _Activity extends ConsumerWidget {
                         pending: t.pending,
                         amount: t.amount,
                         last: i == transactions.length - 1,
-                        onTap: () =>
-                            showTransactionForm(context, ref, transaction: t),
+                        onTap: () => showTransactionDetail(context, ref, t.id),
                       ),
                   ],
                 ),

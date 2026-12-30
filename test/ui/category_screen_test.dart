@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecule/core/money.dart';
 import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/l10n/l10n.dart';
+import 'package:pecule/ui/accounts/transaction_detail.dart';
 
 import 'harness.dart';
 
@@ -53,7 +54,7 @@ void main() {
       findsOneWidget,
     );
     await tapOn(tester, find.text('Lidl'));
-    expect(find.text('Modifier l’opération'), findsOneWidget);
+    expect(find.byType(TransactionDetail), findsOneWidget);
     await tester.binding.handlePopRoute();
     await settle(tester);
 

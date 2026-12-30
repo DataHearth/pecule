@@ -1962,5 +1962,22 @@
   "loanMonths": "{months, plural, one{{months} month} other{{months} months}}",
   "loanYearsMonths": "{years} and {months}",
   "statsRepaidEnd": "{share} paid back, done in {end}",
-  "loanRateYearly": "{rate}% a year"
+  "loanRateYearly": "{rate}% a year",
+  "detailFirst": "First transaction with this payee",
+  "detailSecond": "Second transaction with this payee",
+  "detailHabit": "{habit, select, muchLess{Much less than usual} less{A little less than usual} same{Same as usual} more{A little more than usual} other{Much more than usual}}",
+  "detailYear": "{count, plural, one{{count} transaction} other{{count} transactions}} in 12 months, {total} in total.",
+  "detailUsual": "Average of the {count} before: {amount}",
+  "detailThis": "This transaction",
+  "detailVisitAria": "{date}: {amount}",
+  "detailCategoryIn": "{category} in {month}",
+  "detailWeight": "This transaction is {share} of the {spent} spent.",
+  "detailAlone": "It is the only spending in the category: {spent}.",
+  "detailLeft": "{amount} left.",
+  "detailNoneLeft": "Nothing is left.",
+  "detailShort": "{amount} short.",
+  "detailOthers": "Other spending",
+  "detailRest": "Left",
+  "detailAddNote": "Add a note",
+  "detailOpen": "See the detail"
 }
