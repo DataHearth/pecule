@@ -12342,6 +12342,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, one{{count} autre} other{{count} autres}}'**
   String categoryOtherPayees(int count);
+
+  /// No description provided for @noticesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get noticesTitle;
+
+  /// No description provided for @noticesSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérations à valider et banques'**
+  String get noticesSummary;
+
+  /// No description provided for @noticesWhat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me prévenir'**
+  String get noticesWhat;
+
+  /// No description provided for @noticesReviewDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand des lignes bancaires arrivent alors que Pécule n’est pas à l’écran.'**
+  String get noticesReviewDesc;
+
+  /// No description provided for @noticesBanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès aux banques'**
+  String get noticesBanks;
+
+  /// No description provided for @noticesBanksDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand un consentement arrive à son terme, sur l’appareil qui interroge la banque.'**
+  String get noticesBanksDesc;
+
+  /// No description provided for @noticesWhenClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pécule interroge vos banques même fermé, à la fréquence choisie pour chacune et au plus une fois par heure. Android peut espacer ces passages pour économiser la batterie.'**
+  String get noticesWhenClosed;
+
+  /// No description provided for @noticesWhenOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tant que Pécule est ouvert, même si sa fenêtre est cachée.'**
+  String get noticesWhenOpen;
+
+  /// No description provided for @noticesBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquées par le système'**
+  String get noticesBlocked;
+
+  /// No description provided for @noticesBlockedDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez les notifications de Pécule dans les réglages de l’appareil.'**
+  String get noticesBlockedDesc;
+
+  /// No description provided for @noticesAllow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser'**
+  String get noticesAllow;
+
+  /// No description provided for @noticesReviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} nouvelle opération à valider} other{{count} nouvelles opérations à valider}}'**
+  String noticesReviewTitle(int count);
+
+  /// No description provided for @noticesBankTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{bank} : accès à renouveler'**
+  String noticesBankTitle(String bank);
+
+  /// No description provided for @noticesBankSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, one{Il se termine demain. Ses opérations n’arriveront plus ensuite.} other{Il se termine dans {days} jours. Ses opérations n’arriveront plus ensuite.}}'**
+  String noticesBankSoon(int days);
+
+  /// No description provided for @noticesBankOver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il est terminé : ses opérations n’arrivent plus.'**
+  String get noticesBankOver;
 }
 
 class _AppLocalizationsDelegate

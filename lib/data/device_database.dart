@@ -60,8 +60,10 @@ class DeviceDatabase extends _$DeviceDatabase {
     : super(
         driftDatabase(
           name: 'device',
-          native: const DriftNativeOptions(
+          native: DriftNativeOptions(
             databaseDirectory: getApplicationSupportDirectory,
+            // As for the budgets, see `BudgetFiles.open`.
+            setup: (db) => db.execute('PRAGMA busy_timeout = 5000'),
           ),
         ),
       );

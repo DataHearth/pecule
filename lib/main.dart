@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app_switcher.dart';
 import 'app/budgets.dart';
+import 'app/news.dart';
+import 'app/notices.dart';
 import 'app/preferences.dart';
 import 'app/providers.dart';
 import 'budget/settings.dart';
@@ -25,6 +27,38 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _launch();
 }
+
+/// What Android runs, without any screen, to read the banks while the app is
+/// gone: see BankLook.kt.
+@pragma('vm:entry-point')
+Future<void> lookInBackground() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    final device = DeviceDatabase.defaults();
+    await lookAtBanks(
+      device,
+      const BudgetFiles(),
+      onPreferences: (prefs) {
+        final system = WidgetsBinding.instance.platformDispatcher.locale;
+        l10n = lookupAppLocalizations(
+          _localeOf(prefs) ??
+              appLocale(system, AppLocalizations.supportedLocales),
+        );
+      },
+    ).whenComplete(device.close).timeout(const Duration(minutes: 5));
+  } catch (error) {
+    debugPrint('Background: $error');
+  } finally {
+    await AndroidNotices.looked();
+  }
+}
+
+/// Null for the one of the system.
+Locale? _localeOf(Preferences prefs) => switch (prefs.language) {
+  Language.system => null,
+  Language.french => const Locale('fr'),
+  Language.english => const Locale('en'),
+};
 
 Future<void> _launch() async {
   final device = DeviceDatabase.defaults();
@@ -124,11 +158,7 @@ class PeculeApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Pécule',
       debugShowCheckedModeBanner: false,
-      locale: switch (prefs.language) {
-        Language.system => null,
-        Language.french => const Locale('fr'),
-        Language.english => const Locale('en'),
-      },
+      locale: _localeOf(prefs),
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: appLocale,

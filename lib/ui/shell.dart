@@ -8,6 +8,8 @@ import '../app/backup.dart';
 import '../app/bank_sync.dart';
 import '../app/budgets.dart';
 import '../app/device_sync.dart';
+import '../app/news.dart';
+import '../app/notices.dart';
 import '../app/preferences.dart';
 import '../app/providers.dart';
 import '../app/updates.dart';
@@ -175,6 +177,8 @@ class _AppShellState extends ConsumerState<AppShell>
   /// open, not only when it starts or comes back to the front.
   Timer? _bankTimer;
 
+  StreamSubscription<NoticeKind>? _opened;
+
   /// Set while the paired devices are given a chance to say what they did.
   var _catchingUp = false;
 
@@ -193,6 +197,16 @@ class _AppShellState extends ConsumerState<AppShell>
     _catchUp();
     _offerUpdate();
     _bankTimer = Timer.periodic(bankCheckEvery, (_) => _syncBanks());
+    ref.read(newsProvider).start();
+    _opened = ref.read(noticesProvider)?.opened.listen((kind) {
+      if (!mounted) return;
+      switch (kind) {
+        case NoticeKind.review:
+          _openReview();
+        case NoticeKind.bank:
+          _openBank();
+      }
+    });
     // What the end of an exchange lets through, see [_catchUp].
     ref.listenManual(deviceSyncProvider.select((s) => s.running), (was, now) {
       if ((was ?? false) && !now && !_catchingUp && !_inBackground) {
@@ -225,6 +239,7 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   void dispose() {
     _bankTimer?.cancel();
+    unawaited(_opened?.cancel());
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -263,6 +278,21 @@ class _AppShellState extends ConsumerState<AppShell>
     _enterDue();
     _syncBanks();
     _tellBankKey();
+    _askNotices();
+  }
+
+  /// Asks the system, once, for the right to notify, as soon as a bank gives a
+  /// reason to. The settings ask again.
+  Future<void> _askNotices() async {
+    final notices = ref.read(noticesProvider);
+    final prefs = ref.read(prefsProvider);
+    if (notices == null || prefs.noticesAsked) return;
+    if (!prefs.noticesReview && !prefs.noticesBanks) return;
+    final data = await ref.read(budgetDataProvider.future);
+    if (!mounted || !_idle || data.bankConnections.every((c) => c.deleted)) {
+      return;
+    }
+    await ref.read(newsProvider).ask();
   }
 
   /// Whether a panel nobody asked for can open: not in the middle of
@@ -305,6 +335,7 @@ class _AppShellState extends ConsumerState<AppShell>
       final repo = await ref.read(repositoryProvider.future);
       if (await repo.halfMerged() || !mounted) return;
       await ref.read(bankSyncProvider).ifDue();
+      if (mounted) await ref.read(newsProvider).tellBanks();
     } catch (_) {}
   }
 

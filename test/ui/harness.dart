@@ -10,6 +10,7 @@ import 'package:pecule/app/backup.dart';
 import 'package:pecule/app/budgets.dart';
 import 'package:pecule/app/device_name.dart';
 import 'package:pecule/app/device_sync.dart';
+import 'package:pecule/app/notices.dart';
 import 'package:pecule/app/providers.dart';
 import 'package:pecule/app/updates.dart';
 import 'package:pecule/budget/budget_math.dart';
@@ -31,6 +32,7 @@ import 'package:pecule/ui/transactions/pickers.dart';
 
 import '../demo_seed.dart';
 import '../app/budget_files.dart';
+import '../notices_fake.dart';
 
 Future<void> loadFonts() async {
   for (final (family, files) in const [
@@ -62,6 +64,10 @@ late DeviceDatabase testDevice;
 /// account is folded, for tests that look for one of them: a list only builds
 /// what is close to the screen.
 const foldedCard = {'account_card': 'false'};
+
+/// The notifications of the device in a [testApp] test, set before [testApp]
+/// prepares the budget.
+late FakeNotices notices;
 
 /// Runs [body] against the app on 20 December 2026, showing the demo budget
 /// or, without [seed], as a device that never held one. [picked] is the file
@@ -104,6 +110,7 @@ void testApp(
     // test.
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final files = budgetFiles = MemoryBudgetFiles();
+    notices = FakeNotices();
     final device = testDevice = DeviceDatabase(NativeDatabase.memory());
     await tester.runAsync(() async {
       await loadFonts();
@@ -130,6 +137,7 @@ void testApp(
         systemDeviceProvider.overrideWithValue(
           () async => (name: 'Cet appareil', kind: DeviceKind.phone),
         ),
+        noticesProvider.overrideWithValue(notices),
         biometricsEnrolledProvider.overrideWith((ref) => biometrics),
         installedAppProvider.overrideWith((ref) => installed),
         ...overrides,

@@ -8380,4 +8380,74 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get noticesTitle => 'Notifications';
+
+  @override
+  String get noticesSummary => 'Opérations à valider et banques';
+
+  @override
+  String get noticesWhat => 'Me prévenir';
+
+  @override
+  String get noticesReviewDesc =>
+      'Quand des lignes bancaires arrivent alors que Pécule n’est pas à l’écran.';
+
+  @override
+  String get noticesBanks => 'Accès aux banques';
+
+  @override
+  String get noticesBanksDesc =>
+      'Quand un consentement arrive à son terme, sur l’appareil qui interroge la banque.';
+
+  @override
+  String get noticesWhenClosed =>
+      'Pécule interroge vos banques même fermé, à la fréquence choisie pour chacune et au plus une fois par heure. Android peut espacer ces passages pour économiser la batterie.';
+
+  @override
+  String get noticesWhenOpen =>
+      'Tant que Pécule est ouvert, même si sa fenêtre est cachée.';
+
+  @override
+  String get noticesBlocked => 'Bloquées par le système';
+
+  @override
+  String get noticesBlockedDesc =>
+      'Autorisez les notifications de Pécule dans les réglages de l’appareil.';
+
+  @override
+  String get noticesAllow => 'Autoriser';
+
+  @override
+  String noticesReviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouvelles opérations à valider',
+      one: '$count nouvelle opération à valider',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noticesBankTitle(String bank) {
+    return '$bank : accès à renouveler';
+  }
+
+  @override
+  String noticesBankSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Il se termine dans $days jours. Ses opérations n’arriveront plus ensuite.',
+      one: 'Il se termine demain. Ses opérations n’arriveront plus ensuite.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticesBankOver =>
+      'Il est terminé : ses opérations n’arrivent plus.';
 }

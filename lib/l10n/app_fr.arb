@@ -6385,5 +6385,41 @@
         "type": "int"
       }
     }
-  }
+  },
+  "noticesTitle": "Notifications",
+  "noticesSummary": "Opérations à valider et banques",
+  "noticesWhat": "Me prévenir",
+  "noticesReviewDesc": "Quand des lignes bancaires arrivent alors que Pécule n’est pas à l’écran.",
+  "noticesBanks": "Accès aux banques",
+  "noticesBanksDesc": "Quand un consentement arrive à son terme, sur l’appareil qui interroge la banque.",
+  "noticesWhenClosed": "Pécule interroge vos banques même fermé, à la fréquence choisie pour chacune et au plus une fois par heure. Android peut espacer ces passages pour économiser la batterie.",
+  "noticesWhenOpen": "Tant que Pécule est ouvert, même si sa fenêtre est cachée.",
+  "noticesBlocked": "Bloquées par le système",
+  "noticesBlockedDesc": "Autorisez les notifications de Pécule dans les réglages de l’appareil.",
+  "noticesAllow": "Autoriser",
+  "noticesReviewTitle": "{count, plural, one{{count} nouvelle opération à valider} other{{count} nouvelles opérations à valider}}",
+  "@noticesReviewTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticesBankTitle": "{bank} : accès à renouveler",
+  "@noticesBankTitle": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "noticesBankSoon": "{days, plural, one{Il se termine demain. Ses opérations n’arriveront plus ensuite.} other{Il se termine dans {days} jours. Ses opérations n’arriveront plus ensuite.}}",
+  "@noticesBankSoon": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "noticesBankOver": "Il est terminé : ses opérations n’arrivent plus."
 }
