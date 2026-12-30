@@ -66,6 +66,7 @@ void main() {
         'Luxembourg',
         'Net',
         'Note',
+        'Notifications',
         'Orange',
         'Plan',
         'Point (23.60)',

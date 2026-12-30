@@ -5,6 +5,7 @@ import '../core/month.dart';
 import '../data/database.dart';
 import 'bank_api.dart';
 import 'rsa.dart';
+import 'statement.dart';
 
 /// What the interval between two syncs is counted in.
 enum BankUnit {
@@ -399,6 +400,64 @@ typedef LinkSync = ({DateTime success, String since, String? account});
 
 /// The day a link was read from, and the account its lines went to.
 typedef LinkRead = ({String since, String account});
+
+/// What a connection answered while the app was in the background, kept on
+/// this device for the app to bring into the budget once it is back.
+class BankHold {
+  const BankHold({required this.at, required this.links});
+
+  factory BankHold.fromJson(Map<String, Object?> json) => BankHold(
+    at: DateTime.parse(json['at']! as String),
+    links: {
+      for (final MapEntry(:key, :value)
+          in (json['links']! as Map<String, Object?>).entries)
+        if (value case <String, Object?>{
+          'since': final String since,
+          'account': final String account,
+          'lines': final List<Object?> lines,
+        })
+          key: (
+            read: (since: since, account: account),
+            lines: [
+              for (final line in lines.cast<Map<String, Object?>>())
+                StatementLine(
+                  date: line['date'] as String?,
+                  amount: line['amount'] as int?,
+                  label: line['label']! as String,
+                  memo: line['memo'] as String? ?? '',
+                  reference: line['reference'] as String?,
+                ),
+            ],
+          ),
+    },
+  );
+
+  final DateTime at;
+
+  /// By link id.
+  final Map<String, ({LinkRead read, List<StatementLine> lines})> links;
+
+  Map<String, Object?> toJson() => {
+    'at': at.toIso8601String(),
+    'links': {
+      for (final MapEntry(:key, :value) in links.entries)
+        key: {
+          'since': value.read.since,
+          'account': value.read.account,
+          'lines': [
+            for (final line in value.lines)
+              {
+                'date': line.date,
+                'amount': line.amount,
+                'label': line.label,
+                if (line.memo.isNotEmpty) 'memo': line.memo,
+                'reference': ?line.reference,
+              },
+          ],
+        },
+    },
+  };
+}
 
 /// Where an account shared by the bank goes.
 sealed class BankTarget {

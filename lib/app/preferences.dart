@@ -72,6 +72,16 @@ class Preferences {
   /// own.
   int? get updateOffered => int.tryParse(values['update_offered'] ?? '');
 
+  /// Tells of the bank lines that arrive while the app is not on screen.
+  bool get noticesReview => _flag('notices_review', true);
+
+  /// Tells of the banks whose access runs out.
+  bool get noticesBanks => _flag('notices_banks', true);
+
+  /// The user was asked to allow the notifications. The system may not let the
+  /// app ask twice.
+  bool get noticesAsked => _flag('notices_asked', false);
+
   /// Null for the name of the system.
   String? get deviceName => values['device_name'];
   bool get syncVisible => _flag('sync_visible', true);

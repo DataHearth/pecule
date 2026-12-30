@@ -12,6 +12,7 @@ import '../../app/backup.dart';
 import '../../app/bank_sync.dart';
 import '../../app/budgets.dart';
 import '../../app/device_sync.dart';
+import '../../app/notices.dart';
 import '../../app/preferences.dart';
 import '../../app/providers.dart';
 import '../../app/sealed_backup.dart';
@@ -42,6 +43,7 @@ import 'backup_password.dart';
 import 'categories_screen.dart';
 import 'devices_section.dart';
 import 'lock.dart';
+import 'notices_section.dart';
 import 'payees_section.dart';
 import 'settings_widgets.dart';
 
@@ -51,6 +53,7 @@ enum SettingsSection {
   language(PcIcons.note),
   categories(PcIcons.menu),
   payees(PcIcons.tag),
+  notices(PcIcons.bell),
   display(PcIcons.eye),
   security(PcIcons.lock),
   data(PcIcons.download),
@@ -66,12 +69,22 @@ enum SettingsSection {
     language => l10n.settingsLanguage,
     categories => l10n.commonCategories,
     payees => l10n.settingsPayees,
+    notices => l10n.noticesTitle,
     display => l10n.settingsDisplay,
     security => l10n.settingsSecurity,
     data => l10n.settingsData,
     about => l10n.settingsAbout,
   };
 }
+
+/// The sections there are on this device.
+final _sectionsProvider = Provider<List<SettingsSection>>((ref) {
+  final notices = ref.watch(noticesProvider) != null;
+  return [
+    for (final s in SettingsSection.values)
+      if (s != SettingsSection.notices || notices) s,
+  ];
+});
 
 typedef PickedFile = ({String name, Uint8List bytes});
 
@@ -487,6 +500,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _SectionNav(
+                  sections: ref.watch(_sectionsProvider),
                   current: section!,
                   budgetName: _budgetName(data),
                   onPick: widget.onSection,
@@ -606,6 +620,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           all.length,
           all.fold(0, (n, p) => n + p.rules.length),
         );
+      case SettingsSection.notices:
+        return l10n.noticesSummary;
       case SettingsSection.display:
         return l10n.settingsDisplaySummary;
       case SettingsSection.security:
@@ -845,7 +861,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ]),
             card([
-              for (final s in SettingsSection.values)
+              for (final s in ref.watch(_sectionsProvider))
                 row(
                   icon: s.icon,
                   label: s.title,
@@ -1147,6 +1163,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             children: [numbers, currency, weekStart],
           ),
         ];
+      case SettingsSection.notices:
+        return const [NoticesSection()];
       case SettingsSection.display:
         return [
           SettingsBlock(
@@ -1457,11 +1475,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 /// The permanent list of the sections, on wider layouts.
 class _SectionNav extends StatelessWidget {
   const _SectionNav({
+    required this.sections,
     required this.current,
     required this.budgetName,
     required this.onPick,
   });
 
+  final List<SettingsSection> sections;
   final SettingsSection current;
   final String budgetName;
   final ValueChanged<SettingsSection> onPick;
@@ -1539,7 +1559,7 @@ class _SectionNav extends StatelessWidget {
                 ),
               ),
             ),
-            for (final s in SettingsSection.values)
+            for (final s in sections)
               Padding(
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Tappable(

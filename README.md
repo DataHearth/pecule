@@ -71,6 +71,21 @@ still works when that device calls the other, but none can join it. With UDP
 5353 closed, joining takes the QR code, or the address and the code shown under
 it.
 
+## Notifications
+
+Pécule tells of the bank lines that arrive while it is not on screen, and of the
+banks whose access is about to end.
+
+| System              | When                                                        |
+| ------------------- | ----------------------------------------------------------- |
+| Android             | Even closed: banks are read at the frequency chosen for each, at most once an hour |
+| Linux               | As long as the app is open, even with its window out of focus |
+| iOS, macOS, Windows | Never                                                       |
+
+A closed app only reads the banks of the budget it opens on, and from the device
+that holds the key of the Enable Banking application. The lines enter the budget
+the next time it opens.
+
 ## NixOS
 
 The flake provides the Linux app, which `nix run github:DataHearth/pecule`
