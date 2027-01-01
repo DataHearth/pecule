@@ -167,6 +167,9 @@ String statusHint(CategoryBudget line, Month month) {
           ? l10n.budgetHintUnder(missing)
           : l10n.budgetHintUnderDue(missing, due);
     case CategoryStatus.onTrack:
+    // Funded for the month, which the bar tells apart from the whole goal.
+    case CategoryStatus.funded
+        when line.category.goalKind == 'yearly' && line.activity >= 0:
       final goal = formatCents(line.category.goalAmount!);
       return due == null
           ? l10n.budgetHintOnTrack(line.percent, goal)

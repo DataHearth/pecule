@@ -844,7 +844,8 @@ void main() {
       expect(look('Santé'), (100, c.accent, c.okBackground));
       expect(look('Courses'), (100, c.accent, c.okBackground));
       expect(look('Loyer'), (100, meterColor(c, CategoryStatus.spent), null));
-      expect(look('Maison'), (100, c.bad, c.badBackground));
+      // Given half of what it asks for, and overspent.
+      expect(look('Maison'), (50, c.bad, c.badBackground));
     },
   );
 

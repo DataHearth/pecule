@@ -41,6 +41,7 @@ class CategoryBudget {
     required this.assigned,
     required this.activity,
     required this.need,
+    this.setAside = 0,
     this.paused = false,
   });
 
@@ -58,6 +59,9 @@ class CategoryBudget {
   /// What the goal asks to assign this month; 0 without a goal.
   final int need;
 
+  /// See [goalSetAside].
+  final int setAside;
+
   /// Whether the goal is paused this month.
   final bool paused;
 
@@ -68,6 +72,7 @@ class CategoryBudget {
     assigned: assigned,
     activity: activity,
     need: need,
+    setAside: setAside,
     paused: paused,
   );
 
@@ -98,27 +103,32 @@ class CategoryBudget {
     return hasGoal ? CategoryStatus.funded : CategoryStatus.available;
   }
 
-  /// Fill of the progress bar, 0 to 100: savings progress when on track,
-  /// otherwise what was assigned of what is needed. Spending does not empty
-  /// it: a category stays as funded as it was.
+  /// What already counts towards the whole amount of the goal. Savings are
+  /// what the category holds; money meant to be spent still counts once it is.
+  int get _towardsGoal => switch (category.goalKind) {
+    'monthly' => assigned + (category.goalRefill ? carry : 0),
+    // Without a due date, nothing says when what was set aside started.
+    'yearly' =>
+      assigned +
+          (category.goalRefill || category.goalMonth == null
+              ? carry
+              : setAside),
+    _ => available,
+  };
+
+  /// Fill of the progress bar, 0 to 100: how much of the whole goal is there,
+  /// and not only of what it asks this month. Without a goal, the bar is full
+  /// as soon as the category was given something.
   int get percent {
-    switch (status) {
-      case CategoryStatus.over:
-      case CategoryStatus.spent:
-      case CategoryStatus.funded:
-      case CategoryStatus.available:
-      case CategoryStatus.card:
-        return 100;
-      case CategoryStatus.empty:
-        return 0;
-      case CategoryStatus.under:
-        return (100 * assigned / need).round().clamp(0, 100);
-      case CategoryStatus.onTrack:
-        final goal = category.goalAmount!;
-        return goal <= 0 ? 100 : (100 * available / goal).round().clamp(0, 100);
-      case CategoryStatus.paused:
-        return available > 0 ? 100 : 0;
+    final goal = category.goalAmount ?? 0;
+    if (hasGoal && !isCard && goal > 0) {
+      return (100 * _towardsGoal / goal).round().clamp(0, 100);
     }
+    return switch (status) {
+      CategoryStatus.empty => 0,
+      CategoryStatus.paused => available > 0 ? 100 : 0,
+      _ => 100,
+    };
   }
 }
 
@@ -640,19 +650,16 @@ BudgetMonth computeBudget(
         toAssign += activity[(c.id, m)] ?? 0;
         continue;
       }
+      final setAside = m == month
+          ? goalSetAside(c, m, (m) => assigned[(c.id, m)] ?? 0)
+          : 0;
       final line = CategoryBudget(
         category: c,
         carry: carry[c.id]!,
         assigned: assigned[(c.id, m)] ?? 0,
         activity: activity[(c.id, m)] ?? 0,
-        need: m == month
-            ? goalNeed(
-                c,
-                m,
-                carry[c.id]!,
-                setAside: goalSetAside(c, m, (m) => assigned[(c.id, m)] ?? 0),
-              )
-            : 0,
+        need: m == month ? goalNeed(c, m, carry[c.id]!, setAside: setAside) : 0,
+        setAside: setAside,
         paused:
             c.goalKind != null &&
             c.goalAmount != null &&

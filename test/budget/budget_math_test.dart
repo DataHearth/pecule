@@ -318,6 +318,38 @@ void main() {
       );
     });
 
+    test('fills its bar with the share of the whole goal', () {
+      // Funded for December, yet far from the whole amount.
+      final funded = line(
+        due: '2027-02',
+        assigned: {'2026-10': 7000, '2026-12': 2600},
+      );
+      expect((funded.status, funded.percent), (CategoryStatus.funded, 80));
+      final under = line(
+        due: '2027-02',
+        assigned: {'2026-10': 6000, '2026-12': 600},
+      );
+      expect((under.status, under.percent), (CategoryStatus.under, 55));
+      // What the previous term was assigned is left out, and what was spent
+      // still counts, unless the goal refills.
+      const spent = {'2026-10': 6000, '2026-12': 3000};
+      expect(line(due: '2026-11', assigned: {'2026-11': 12000}).percent, 0);
+      expect(line(due: '2027-02', assigned: spent, spent: 3000).percent, 75);
+      expect(
+        line(
+          due: '2027-02',
+          assigned: spent,
+          spent: 3000,
+          refill: true,
+        ).percent,
+        50,
+      );
+      expect(
+        line(due: '2027-02', assigned: spent).assigning(6000).percent,
+        100,
+      );
+    });
+
     test('follows its own pace', () {
       const paid = {'2025-06': 6000, '2026-08': 3000};
       // Every two years: what 2025 gave still counts.
@@ -351,6 +383,9 @@ void main() {
     ).categories.single;
     expect(trip.need, 12250);
     expect((trip.status, trip.percent), (CategoryStatus.onTrack, 43));
+    // Behind for the month, it still shows all that is saved.
+    final behind = trip.assigning(0);
+    expect((behind.status, behind.percent), (CategoryStatus.under, 35));
   });
 
   test('status without a goal follows what is left', () {
