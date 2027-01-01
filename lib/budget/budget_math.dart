@@ -132,11 +132,25 @@ class CategoryBudget {
 
   /// The part of [percent] that was spent. What a card holds is not spent from.
   int get spentPercent {
-    final given = hasGoal
-        ? math.max(carry + assigned, _towardsGoal)
-        : carry + assigned;
+    final given = _given;
     if (isCard || given <= 0) return 0;
     return (percent * (given - available) / given).round().clamp(0, percent);
+  }
+
+  /// What the bar stands for once full.
+  int get _given =>
+      hasGoal ? math.max(carry + assigned, _towardsGoal) : carry + assigned;
+
+  /// Where the bar is cut, 0 to 100, when the category was given its goal
+  /// several times over: one part for each, the last one with what exceeds.
+  /// Savings have a single amount to reach, and are never cut.
+  List<int> get goalCuts {
+    if (!_measured || _savesTowardsAmount || percent < 100) return const [];
+    final goal = category.goalAmount!;
+    final times = _given ~/ goal;
+    // Beyond, the parts would be too thin to be counted.
+    if (times > 12) return const [];
+    return [for (var i = 1; i < times; i++) (100 * i * goal / _given).round()];
   }
 
   /// How much of the goal is reached, 0 to 100: savings that were spent are to

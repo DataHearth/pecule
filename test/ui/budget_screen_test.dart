@@ -610,7 +610,7 @@ void main() {
     expect(find.text('Loyer'), findsNothing);
   });
 
-  testApp('the bar of a category is darker where it was spent', _phone, (
+  testApp('the bar of a category is striped where it was spent', _phone, (
     tester,
   ) async {
     Meter bar(String category) => tester.widget<Meter>(
@@ -632,10 +632,6 @@ void main() {
       expect((meter.percent, meter.spent), (100, spent), reason: category);
       expect(meter.color, c.accent);
     }
-    final spent = HSLColor.fromColor(spentShade(c.accent, Brightness.light));
-    final accent = HSLColor.fromColor(c.accent);
-    expect(spent.lightness, lessThan(accent.lightness * 0.7));
-    expect(spent.hue, closeTo(accent.hue, 3));
   });
 
   testApp('folding a group hides its categories', _phone, (tester) async {
@@ -847,7 +843,7 @@ void main() {
       expect(look('Courses'), (100, 53, c.accent, c.okBackground));
       expect(look('Loyer'), (100, 100, c.accent, null));
       // Given half of what it asks for, and overspent.
-      expect(look('Maison'), (50, 0, c.bad, c.badBackground));
+      expect(look('Maison'), (50, 50, c.bad, c.badBackground));
     },
   );
 

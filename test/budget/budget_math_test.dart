@@ -446,6 +446,37 @@ void main() {
     expect(bar(0, 4000, 4000, kind: 'balance', goal: 4000), (100, 100, 0));
   });
 
+  test('the bar is cut in as many parts as goals were given', () {
+    List<int> cuts(int carry, int assigned, {String kind = 'monthly'}) =>
+        _budget(
+          categories: [
+            _category(
+              'c',
+              goalKind: kind,
+              goalAmount: 1000,
+              goalMonth: kind == 'yearly' ? '2027-04' : null,
+            ),
+          ],
+          assignments: [
+            _assign('c', '2026-11', carry),
+            _assign('c', '2026-12', assigned),
+          ],
+        ).categories.single.goalCuts;
+
+    expect(cuts(0, 1000), isEmpty);
+    expect(cuts(0, 1900), isEmpty);
+    expect(cuts(0, 2000), [50]);
+    expect(cuts(1000, 1000), [50]);
+    expect(cuts(0, 3000), [33, 67]);
+    // What exceeds goes with the last part.
+    expect(cuts(0, 2500), [40]);
+    // This month still lacks its own.
+    expect(cuts(2000, 500), isEmpty);
+    expect(cuts(1500, 500, kind: 'yearly'), [50]);
+    expect(cuts(0, 3000, kind: 'balance'), isEmpty);
+    expect(cuts(0, 50000), isEmpty);
+  });
+
   test('hidden categories are not listed but still count', () {
     final budget = _budget(
       categories: [_category('old', hidden: true)],

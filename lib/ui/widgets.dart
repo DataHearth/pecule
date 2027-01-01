@@ -1,6 +1,7 @@
 import 'dart:ui' as ui show Image, PictureRecorder;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart' show PaintingContextCallback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -374,18 +375,13 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
-/// [color] for what was spent, on a [Meter]. The colours of the light theme are
-/// dark already: they have to go further to be told apart.
-Color spentShade(Color color, Brightness brightness) => Color.lerp(
-  color,
-  Colors.black,
-  brightness == Brightness.light ? 0.65 : 0.45,
-)!;
+/// What the stripes of a spent part are drawn over, on a [Meter] of [color].
+Color spentShade(Color color) => Color.lerp(color, Colors.black, 0.5)!;
 
-/// How much of its goal a category was given, in two shades: what was spent of
-/// it, then what is left.
+/// How much of its goal a category was given: what was spent of it, striped,
+/// then what is left. It is cut in as many parts as goals it was given.
 class CategoryMeter extends StatelessWidget {
-  const CategoryMeter(this.line, {super.key, this.height = 4});
+  const CategoryMeter(this.line, {super.key, this.height = 5});
 
   final CategoryBudget line;
   final double height;
@@ -393,8 +389,8 @@ class CategoryMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Meter(
     percent: line.percent,
-    // Overspent, it holds nothing to tell apart: the red says it all.
-    spent: line.status == CategoryStatus.over ? 0 : line.spentPercent,
+    spent: line.spentPercent,
+    cuts: line.goalCuts,
     color: meterColor(context.colors, line.status),
     height: height,
   );
@@ -406,13 +402,17 @@ class Meter extends StatelessWidget {
     required this.percent,
     required this.color,
     this.spent = 0,
+    this.cuts = const [],
     this.height = 4,
   });
 
   final int percent;
 
-  /// The part of [percent] drawn in a darker shade, from the start.
+  /// The part of [percent] drawn in stripes, from the start.
   final int spent;
+
+  /// Where it is cut in parts, 0 to 100.
+  final List<int> cuts;
   final Color color;
   final double height;
 
@@ -427,14 +427,29 @@ class Meter extends StatelessWidget {
           width: double.infinity,
           child: Stack(
             children: [
-              _fill(percent, color),
+              _grown(
+                percent,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(height / 2),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
               if (spent > 0)
-                _fill(
+                _grown(
                   spent,
-                  spentShade(color, Theme.of(context).brightness),
-                  // Two shades of one colour need more than that to part.
-                  gap: spent < percent ? 2 : 0,
-                  track: context.colors.surfaceMuted,
+                  CustomPaint(
+                    // Square where it meets what is left.
+                    painter: _Stripes(color, rounded: spent == percent),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              if (cuts.isNotEmpty)
+                CustomPaint(
+                  painter: _Cuts(cuts, context.colors.surfaceMuted),
+                  child: const SizedBox.expand(),
                 ),
             ],
           ),
@@ -443,27 +458,84 @@ class Meter extends StatelessWidget {
     );
   }
 
-  Widget _fill(int percent, Color color, {double gap = 0, Color? track}) =>
-      TweenAnimationBuilder<double>(
-        tween: Tween(end: percent / 100),
-        duration: const Duration(milliseconds: 450),
-        curve: peculeCurve,
-        builder: (context, fill, _) => FractionallySizedBox(
-          alignment: Alignment.centerLeft,
-          widthFactor: fill.clamp(0, 1),
-          child: Container(
-            color: gap > 0 ? track : null,
-            padding: EdgeInsets.only(right: gap),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(height / 2),
-              ),
-              child: const SizedBox.expand(),
-            ),
-          ),
+  Widget _grown(int percent, Widget child) => TweenAnimationBuilder<double>(
+    tween: Tween(end: percent / 100),
+    duration: const Duration(milliseconds: 450),
+    curve: peculeCurve,
+    builder: (context, fill, child) => FractionallySizedBox(
+      alignment: Alignment.centerLeft,
+      widthFactor: fill.clamp(0, 1),
+      child: child,
+    ),
+    child: child,
+  );
+}
+
+/// Cuts a [Meter] at [percents], down to its [track].
+class _Cuts extends CustomPainter {
+  const _Cuts(this.percents, this.track);
+
+  final List<int> percents;
+  final Color track;
+
+  static const _gap = 2.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final percent in percents) {
+      canvas.drawRect(
+        Rect.fromLTWH(
+          size.width * percent / 100 - _gap / 2,
+          0,
+          _gap,
+          size.height,
         ),
+        Paint()..color = track,
       );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Cuts old) =>
+      !listEquals(old.percents, percents) || old.track != track;
+}
+
+/// Slanted stripes of [color] over its [spentShade].
+class _Stripes extends CustomPainter {
+  const _Stripes(this.color, {required this.rounded});
+
+  final Color color;
+
+  /// Whether the end is as round as the one of a [Meter].
+  final bool rounded;
+
+  /// From one stripe to the next, half of it being the stripe.
+  static const _step = 7.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bar = Offset.zero & size;
+    final end = Radius.circular(rounded ? size.height / 2 : 0);
+    final stripes = Path();
+    for (var x = -size.height; x < size.width; x += _step) {
+      stripes.addPolygon([
+        Offset(x, size.height),
+        Offset(x + size.height, 0),
+        Offset(x + size.height + _step / 2, 0),
+        Offset(x + _step / 2, size.height),
+      ], true);
+    }
+    canvas
+      ..clipRRect(
+        RRect.fromRectAndCorners(bar, topRight: end, bottomRight: end),
+      )
+      ..drawRect(bar, Paint()..color = spentShade(color))
+      ..drawPath(stripes, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_Stripes old) =>
+      old.color != color || old.rounded != rounded;
 }
 
 /// Small caps label above a block.
