@@ -17,6 +17,10 @@ class FakeNotices implements Notices {
   final regular = <bool>[];
   var asked = 0;
   var settings = 0;
+
+  /// What the user set for the notification of the sync alone.
+  bool? sync = true;
+  var syncSettings = 0;
   final _opened = StreamController<NoticeKind>.broadcast();
 
   void tap(NoticeKind kind) => _opened.add(kind);
@@ -38,6 +42,15 @@ class FakeNotices implements Notices {
 
   @override
   Future<void> openSettings() async => settings++;
+
+  @override
+  Future<void> declare() async {}
+
+  @override
+  Future<bool?> syncAllowed() async => sync;
+
+  @override
+  Future<void> openSyncSettings() async => syncSettings++;
 
   @override
   Future<void> show(Notice notice) async => shown.add(notice);

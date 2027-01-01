@@ -7,15 +7,12 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.util.Log
-import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 private const val TAG = "BackgroundService"
-private const val CHANNEL = "background_sync"
 private const val NOTIFICATION = 1
 
 /**
@@ -46,7 +43,7 @@ class BackgroundService : Service() {
     }
 
     private fun notification(intent: Intent) =
-        NotificationCompat.Builder(this, CHANNEL)
+        NotificationCompat.Builder(this, SYNC_CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(intent.getStringExtra("title"))
             .setContentIntent(
@@ -75,12 +72,6 @@ class BackgroundService : Service() {
         }
 
         private fun start(call: MethodCall, result: MethodChannel.Result) {
-            NotificationManagerCompat.from(context).createNotificationChannel(
-                NotificationChannelCompat.Builder(
-                    CHANNEL,
-                    NotificationManagerCompat.IMPORTANCE_LOW,
-                ).setName(call.argument<String>("channel")!!).build(),
-            )
             val intent =
                 Intent(context, BackgroundService::class.java)
                     .putExtra("title", call.argument<String>("title"))

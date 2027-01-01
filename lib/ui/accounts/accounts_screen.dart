@@ -1244,7 +1244,7 @@ class _Tables extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
                     child: Text(
-                      closedOpen ? l10n.accountsHide : l10n.commonShow,
+                      closedOpen ? l10n.commonHide : l10n.commonShow,
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,

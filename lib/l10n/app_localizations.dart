@@ -699,6 +699,12 @@ abstract class AppLocalizations {
   /// **'Afficher'**
   String get commonShow;
 
+  /// No description provided for @commonHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer'**
+  String get commonHide;
+
   /// No description provided for @commonSearchPayee.
   ///
   /// In fr, this message translates to:
@@ -1070,12 +1076,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rouvrir'**
   String get accountsReopen;
-
-  /// No description provided for @accountsHide.
-  ///
-  /// In fr, this message translates to:
-  /// **'Masquer'**
-  String get accountsHide;
 
   /// No description provided for @accountsSelected.
   ///
@@ -12378,6 +12378,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Quand un consentement arrive à son terme, sur l’appareil qui interroge la banque.'**
   String get noticesBanksDesc;
+
+  /// No description provided for @noticesSyncDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'La notification qui reste affichée tant que vos autres appareils peuvent se synchroniser avec celui-ci.'**
+  String get noticesSyncDesc;
+
+  /// No description provided for @noticesSyncHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquée. Vos autres appareils peuvent toujours se synchroniser avec celui-ci.'**
+  String get noticesSyncHidden;
+
+  /// No description provided for @noticesSyncNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'La masquer n’arrête pas la synchronisation. Cela se fait dans les réglages d’Android, où chaque type de notification se règle à part.'**
+  String get noticesSyncNote;
 
   /// No description provided for @noticesWhenClosed.
   ///

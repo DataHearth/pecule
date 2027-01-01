@@ -68,6 +68,7 @@ class News with WidgetsBindingObserver {
       if (notices.onLook == look) notices.onLook = null;
     });
     unawaited(_quietly(() => notices.withdraw(NoticeKind.review)));
+    unawaited(_quietly(notices.declare));
   }
 
   // A window that lost the focus may be out of sight, on another workspace. A

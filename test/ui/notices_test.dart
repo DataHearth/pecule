@@ -243,4 +243,35 @@ void main() {
       'false',
     );
   });
+
+  testApp(
+    'the notification of the sync is hidden apart from the others',
+    _phone,
+    (tester) async {
+      await tapOn(tester, find.text('Plus'));
+      await tapOn(tester, find.text(l10n.noticesTitle));
+      expect(find.text(l10n.noticesSyncDesc), findsOneWidget);
+      await tapOn(tester, find.text(l10n.commonHide));
+      expect((notices.syncSettings, notices.settings), (1, 0));
+
+      notices.sync = false;
+      await _leave(tester);
+      await _comeBack(tester);
+      expect(find.text(l10n.noticesSyncHidden), findsOneWidget);
+      expect(find.text(l10n.commonShow), findsOneWidget);
+    },
+  );
+
+  testApp(
+    'nothing shows of the notification of the sync without one',
+    _desktop,
+    (tester) async {
+      notices.sync = null;
+      await tapOn(tester, find.text('Réglages'));
+      await tapOn(tester, find.text(l10n.noticesTitle));
+      expect(find.text(l10n.noticesReviewDesc), findsOneWidget);
+      expect(find.text(l10n.syncBackgroundChannel), findsNothing);
+    },
+    platform: TargetPlatform.linux,
+  );
 }
