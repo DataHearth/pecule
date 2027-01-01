@@ -289,8 +289,6 @@ Color meterColor(PeculeColors c, CategoryStatus status) {
   return switch (status) {
     CategoryStatus.over => c.bad,
     CategoryStatus.under => c.warn,
-    // As funded as any other, but told apart from money still there.
-    CategoryStatus.spent => Color.lerp(c.accent, Colors.black, 0.45)!,
     CategoryStatus.card => c.info,
     _ => c.accent,
   };
@@ -376,15 +374,45 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
+/// [color] for what was spent, on a [Meter]. The colours of the light theme are
+/// dark already: they have to go further to be told apart.
+Color spentShade(Color color, Brightness brightness) => Color.lerp(
+  color,
+  Colors.black,
+  brightness == Brightness.light ? 0.65 : 0.45,
+)!;
+
+/// How much of its goal a category was given, in two shades: what was spent of
+/// it, then what is left.
+class CategoryMeter extends StatelessWidget {
+  const CategoryMeter(this.line, {super.key, this.height = 4});
+
+  final CategoryBudget line;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Meter(
+    percent: line.percent,
+    // Overspent, it holds nothing to tell apart: the red says it all.
+    spent: line.status == CategoryStatus.over ? 0 : line.spentPercent,
+    color: meterColor(context.colors, line.status),
+    height: height,
+  );
+}
+
 class Meter extends StatelessWidget {
   const Meter({
     super.key,
     required this.percent,
     required this.color,
+    this.spent = 0,
     this.height = 4,
   });
 
   final int percent;
+
+  /// The part of [percent] drawn in a darker shade, from the start.
+  final int spent;
   final Color color;
   final double height;
 
@@ -397,25 +425,45 @@ class Meter extends StatelessWidget {
         child: SizedBox(
           height: height,
           width: double.infinity,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: percent / 100),
-            duration: const Duration(milliseconds: 450),
-            curve: peculeCurve,
-            builder: (context, fill, _) => FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: fill.clamp(0, 1),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(height / 2),
+          child: Stack(
+            children: [
+              _fill(percent, color),
+              if (spent > 0)
+                _fill(
+                  spent,
+                  spentShade(color, Theme.of(context).brightness),
+                  // Two shades of one colour need more than that to part.
+                  gap: spent < percent ? 2 : 0,
+                  track: context.colors.surfaceMuted,
                 ),
-              ),
-            ),
+            ],
           ),
         ),
       ),
     );
   }
+
+  Widget _fill(int percent, Color color, {double gap = 0, Color? track}) =>
+      TweenAnimationBuilder<double>(
+        tween: Tween(end: percent / 100),
+        duration: const Duration(milliseconds: 450),
+        curve: peculeCurve,
+        builder: (context, fill, _) => FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: fill.clamp(0, 1),
+          child: Container(
+            color: gap > 0 ? track : null,
+            padding: EdgeInsets.only(right: gap),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(height / 2),
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Small caps label above a block.

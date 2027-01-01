@@ -734,11 +734,10 @@ class GoalProgress extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        Meter(
-          percent: line.hasGoal ? line.percent : 0,
-          color: meterColor(c, line.status),
-          height: 6,
-        ),
+        if (line.hasGoal)
+          CategoryMeter(line, height: 6)
+        else
+          Meter(percent: 0, color: c.accent, height: 6),
         Amount.text(
           line.hasGoal ? statusHint(line, month) : l10n.budgetNoGoalHint,
           wrap: true,

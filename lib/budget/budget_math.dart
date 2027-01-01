@@ -103,33 +103,46 @@ class CategoryBudget {
     return hasGoal ? CategoryStatus.funded : CategoryStatus.available;
   }
 
-  /// What already counts towards the whole amount of the goal. Savings are
-  /// what the category holds; money meant to be spent still counts once it is.
+  /// What was put towards the whole amount of the goal, spent since or not.
   int get _towardsGoal => switch (category.goalKind) {
     'monthly' => assigned + (category.goalRefill ? carry : 0),
     // Without a due date, nothing says when what was set aside started.
-    'yearly' =>
-      assigned +
-          (category.goalRefill || category.goalMonth == null
-              ? carry
-              : setAside),
-    _ => available,
+    'yearly' when !category.goalRefill && category.goalMonth != null =>
+      assigned + setAside,
+    _ => carry + assigned,
   };
 
-  /// Fill of the progress bar, 0 to 100: how much of the whole goal is there,
+  /// [amount] as a percentage of the goal, which is above zero.
+  int _ofGoal(int amount) =>
+      (100 * amount / category.goalAmount!).round().clamp(0, 100);
+
+  bool get _measured => !isCard && hasGoal && category.goalAmount! > 0;
+
+  /// Fill of the progress bar, 0 to 100: how much of the whole goal was given,
   /// and not only of what it asks this month. Without a goal, the bar is full
   /// as soon as the category was given something.
   int get percent {
-    final goal = category.goalAmount ?? 0;
-    if (hasGoal && !isCard && goal > 0) {
-      return (100 * _towardsGoal / goal).round().clamp(0, 100);
-    }
+    if (_measured) return _ofGoal(_towardsGoal);
     return switch (status) {
       CategoryStatus.empty => 0,
       CategoryStatus.paused => available > 0 ? 100 : 0,
       _ => 100,
     };
   }
+
+  /// The part of [percent] that was spent. What a card holds is not spent from.
+  int get spentPercent {
+    final given = hasGoal
+        ? math.max(carry + assigned, _towardsGoal)
+        : carry + assigned;
+    if (isCard || given <= 0) return 0;
+    return (percent * (given - available) / given).round().clamp(0, percent);
+  }
+
+  /// How much of the goal is reached, 0 to 100: savings that were spent are to
+  /// be saved again.
+  int get reached =>
+      _measured && _savesTowardsAmount ? _ofGoal(available) : percent;
 }
 
 class GroupBudget {

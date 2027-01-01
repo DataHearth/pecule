@@ -403,6 +403,49 @@ void main() {
     expect(line(6000, -2450).percent, 100);
   });
 
+  test('the bar tells what was spent of what was given', () {
+    (int, int, int) bar(
+      int carry,
+      int assigned,
+      int spent, {
+      String? kind,
+      int? goal,
+      String? due,
+    }) {
+      final line = _budget(
+        categories: [
+          _category('c', goalKind: kind, goalAmount: goal, goalMonth: due),
+        ],
+        assignments: [
+          _assign('c', '2026-11', carry),
+          _assign('c', '2026-12', assigned),
+        ],
+        transactions: [
+          if (spent != 0) _txn('2026-12-02', -spent, category: 'c'),
+        ],
+      ).categories.single;
+      return (line.percent, line.spentPercent, line.reached);
+    }
+
+    expect(bar(0, 0, 0), (0, 0, 0));
+    expect(bar(0, 6000, 1500), (100, 25, 100));
+    expect(bar(0, 4000, 1000, kind: 'monthly', goal: 8000), (50, 13, 50));
+    // What was carried over is spent from as well.
+    expect(bar(2000, 8000, 5000, kind: 'monthly', goal: 8000), (100, 50, 100));
+    expect(bar(6000, 2000, 2000, kind: 'yearly', goal: 10000, due: '2027-04'), (
+      80,
+      20,
+      80,
+    ));
+    // Savings once spent are no longer reached.
+    expect(bar(6000, 2000, 2000, kind: 'target', goal: 10000, due: '2027-04'), (
+      80,
+      20,
+      60,
+    ));
+    expect(bar(0, 4000, 4000, kind: 'balance', goal: 4000), (100, 100, 0));
+  });
+
   test('hidden categories are not listed but still count', () {
     final budget = _budget(
       categories: [_category('old', hidden: true)],

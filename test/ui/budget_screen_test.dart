@@ -610,32 +610,33 @@ void main() {
     expect(find.text('Loyer'), findsNothing);
   });
 
-  testApp(
-    'a category spent to the last cent is darker than one with money left',
-    _phone,
-    (tester) async {
-      Color bar(String category) => tester
-          .widget<Meter>(
-            find.descendant(
-              of: find
-                  .ancestor(
-                    of: find.text(category),
-                    matching: find.byType(Column),
-                  )
-                  .first,
-              matching: find.byType(Meter),
-            ),
-          )
-          .color;
+  testApp('the bar of a category is darker where it was spent', _phone, (
+    tester,
+  ) async {
+    Meter bar(String category) => tester.widget<Meter>(
+      find.descendant(
+        of: find
+            .ancestor(of: find.text(category), matching: find.byType(Column))
+            .first,
+        matching: find.byType(Meter),
+      ),
+    );
 
-      final c = PeculeColors.of(Brightness.light);
-      expect(bar('Électricité'), c.accent);
-      final spent = HSLColor.fromColor(bar('Loyer'));
-      final accent = HSLColor.fromColor(c.accent);
-      expect(spent.lightness, lessThan(accent.lightness * 0.7));
-      expect(spent.hue, closeTo(accent.hue, 3));
-    },
-  );
+    final c = PeculeColors.of(Brightness.light);
+    for (final (category, spent) in [
+      ('Loyer', 100),
+      ('Électricité', 80),
+      ('Santé', 0),
+    ]) {
+      final meter = bar(category);
+      expect((meter.percent, meter.spent), (100, spent), reason: category);
+      expect(meter.color, c.accent);
+    }
+    final spent = HSLColor.fromColor(spentShade(c.accent, Brightness.light));
+    final accent = HSLColor.fromColor(c.accent);
+    expect(spent.lightness, lessThan(accent.lightness * 0.7));
+    expect(spent.hue, closeTo(accent.hue, 3));
+  });
 
   testApp('folding a group hides its categories', _phone, (tester) async {
     await tapOn(tester, find.text('CHARGES FIXES'));
@@ -820,7 +821,7 @@ void main() {
     platform: TargetPlatform.linux,
     (tester) async {
       final c = tester.element(find.text('Santé')).colors;
-      (int, Color, Color?) look(String category) {
+      (int, int, Color, Color?) look(String category) {
         final row = find
             .ancestor(of: find.text(category), matching: find.byType(Tappable))
             .first;
@@ -835,17 +836,18 @@ void main() {
         );
         return (
           meter.percent,
+          meter.spent,
           meter.color,
           (tag.decoration! as BoxDecoration).color,
         );
       }
 
       // Nothing spent yet, some of it, and all of it.
-      expect(look('Santé'), (100, c.accent, c.okBackground));
-      expect(look('Courses'), (100, c.accent, c.okBackground));
-      expect(look('Loyer'), (100, meterColor(c, CategoryStatus.spent), null));
+      expect(look('Santé'), (100, 0, c.accent, c.okBackground));
+      expect(look('Courses'), (100, 53, c.accent, c.okBackground));
+      expect(look('Loyer'), (100, 100, c.accent, null));
       // Given half of what it asks for, and overspent.
-      expect(look('Maison'), (50, c.bad, c.badBackground));
+      expect(look('Maison'), (50, 0, c.bad, c.badBackground));
     },
   );
 
