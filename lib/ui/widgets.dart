@@ -519,7 +519,7 @@ class _Stripes extends CustomPainter {
   final bool rounded;
 
   /// From one stripe to the next.
-  static const _step = 5.0;
+  static const _step = 8.0;
 
   /// Of a stripe, along the bar.
   static const _width = 2.0;
