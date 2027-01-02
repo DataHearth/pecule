@@ -178,7 +178,7 @@ void main() {
     );
 
     await typeKeys(tester, '5');
-    await tapOn(tester, find.bySemanticsLabel('Annuler'));
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
     expect(find.text('Dépassement de ${formatCents(10760)}'), findsOneWidget);
     await scrollToTop(tester);
     expect(find.text(formatCents(16400)), findsOneWidget);
@@ -241,7 +241,7 @@ void main() {
     var last = top();
     final open = last;
 
-    await tester.tap(find.bySemanticsLabel('Annuler'));
+    await tester.tap(find.bySemanticsLabel(l10n.commonDropAmount));
     await tester.pump();
     expect(top(), moreOrLessEquals(open, epsilon: 1));
     for (var i = 0; i < 3; i++) {
@@ -261,7 +261,7 @@ void main() {
     await typeKeys(tester, '40000');
     await reveal(tester, find.text('Restaurants'));
     await settle(tester);
-    await tester.tap(find.bySemanticsLabel('Annuler'));
+    await tester.tap(find.bySemanticsLabel(l10n.commonDropAmount));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
     expect(find.byType(AssignPad), findsOneWidget);
@@ -284,7 +284,7 @@ void main() {
     expect(find.text(formatCents(19793)), findsOneWidget);
     expect(find.text('À attribuer : ${formatCents(16400)}'), findsOneWidget);
 
-    await tapOn(tester, find.bySemanticsLabel('Annuler'));
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
     expect(find.text(formatCents(17793)), findsOneWidget);
     expect(find.textContaining('À attribuer :'), findsNothing);
   });
@@ -299,7 +299,7 @@ void main() {
     expect(find.text('380,00 + 20,00'), findsNothing);
     expect(find.text(formatCents(40000)), findsOneWidget);
     // Nothing is assigned yet.
-    await tapOn(tester, find.bySemanticsLabel('Annuler'));
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
     await scrollToTop(tester);
     expect(find.text(formatCents(18400)), findsOneWidget);
 
@@ -349,7 +349,7 @@ void main() {
       expect(offer, findsOneWidget);
       await tapOn(tester, offer);
       expect(offer, findsNothing);
-      await tapOn(tester, find.bySemanticsLabel('Annuler'));
+      await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
 
       await tapOn(tester, find.text('Cadeaux'));
       await tapOn(tester, _onPad(find.text(l10n.budgetFill)));

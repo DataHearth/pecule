@@ -246,12 +246,12 @@ Future<void> typeAmount(WidgetTester tester, String amount) async {
 }
 
 /// Presses [keys] on a keypad, one character each: `1250` types 12,50, `<`
-/// erases and `=` is « Terminé ».
+/// erases and `=` is « Terminé ». A panel over the budget has the last one.
 Future<void> typeKeys(WidgetTester tester, String keys) async {
   for (final key in keys.split('')) {
     await tester.tap(
       find.descendant(
-        of: find.byType(FormKeypad),
+        of: find.byType(AmountKeypad).last,
         matching: switch (key) {
           '<' => find.bySemanticsLabel(l10n.commonEraseDigit),
           '=' => find.bySemanticsLabel(l10n.commonDone),
@@ -265,22 +265,12 @@ Future<void> typeKeys(WidgetTester tester, String keys) async {
   await settle(tester);
 }
 
-/// Presses [keys] on the keypad that shows, one character each: `1250` types
-/// 12,50, `-` changes the sign and `<` erases.
+/// Presses [keys] as [typeKeys] does, on a keypad that may have to be
+/// scrolled to.
 Future<void> typeCentsOn(WidgetTester tester, String keys) async {
-  for (final key in keys.split('')) {
-    await tapOn(
-      tester,
-      find.descendant(
-        of: find.byType(AmountKeypad),
-        matching: switch (key) {
-          '-' => find.bySemanticsLabel(l10n.commonChangeSign),
-          '<' => find.bySemanticsLabel(l10n.commonEraseDigit),
-          _ => find.text(key),
-        },
-      ),
-    );
-  }
+  await tester.ensureVisible(find.byType(AmountKeypad).last);
+  await settle(tester);
+  await typeKeys(tester, keys);
 }
 
 /// Taps the amount [field] of a touch screen, then presses [keys] as

@@ -22,6 +22,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../accounts/account_widgets.dart';
 import '../accounts/add_account.dart';
+import '../budget/keypad.dart';
 import '../icons.dart';
 import '../labels.dart';
 import '../panel.dart';
@@ -270,8 +271,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// The split line the keypad types into; -1 for the amount.
   var _target = -1;
 
-  /// Nothing was typed into the split line yet: digits write over it.
-  var _fresh = true;
+  /// What is typed into the split line.
+  var _lineTape = const AmountTape(0);
+
+  /// The amount the keypad found, which its cross puts back.
+  var _kept = 0;
 
   /// The picker open beside the form of a tablet, and the split line it
   /// chooses for, or -1.
@@ -397,6 +401,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   void _setAmount(int cents) {
     _tape = AmountTape(cents);
+    _kept = cents;
     _amount.text = _typed(cents);
   }
 
@@ -474,40 +479,46 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   // Keypad.
 
   void _press(String key) {
-    if (key == FormKeypad.done) {
+    final line = _target < 0 ? null : _lines[_target];
+    if (key == AmountKeypad.done || key == AmountKeypad.cancel) {
       setState(() {
-        _tape = AmountTape(_total);
+        if (key == AmountKeypad.cancel) {
+          if (line == null) {
+            _tape = AmountTape(_kept);
+          } else {
+            line.amount.text = _typed(_kept);
+          }
+        }
         _pad = false;
-        _target = -1;
-      });
-      return;
-    }
-    if (_target >= 0 && _target < _lines.length) {
-      if (key == CalcKey.plus || key == CalcKey.minus) return;
-      final line = _lines[_target];
-      final from = _fresh && key != CalcKey.erase ? 0 : line.cents;
-      setState(() {
-        line.amount.text = _typed(typeCents(from, key));
-        _fresh = false;
+        _aim(-1);
       });
       return;
     }
     setState(() {
+      if (line != null) {
+        _lineTape = _lineTape.press(key);
+        line.amount.text = _typed(max(0, _lineTape.total));
+        return;
+      }
       _tape = _tape.press(key);
       if (_error == l10n.transactionNeedAmount) _error = null;
     });
   }
 
+  /// Has the keypad type into [target], keeping what was typed so far: digits
+  /// write a new amount.
+  void _aim(int target) {
+    _target = target;
+    _tape = AmountTape(_total);
+    _kept = target < 0 ? _total : _lines[target].cents;
+    _lineTape = AmountTape(_kept);
+  }
+
   void _typeInto(int target) {
     FocusScope.of(context).unfocus();
     setState(() {
-      // Coming back to an amount: digits write a new one.
-      if (!_pad || _target != target) {
-        _tape = AmountTape(_total);
-        _fresh = true;
-      }
+      if (!_pad || _target != target) _aim(target);
       _pad = true;
-      _target = target;
       _sheet = null;
     });
   }
@@ -530,13 +541,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       setState(() {
         _sheet = sheet;
         _sheetLine = line;
-        _target = -1;
+        _aim(-1);
       });
       return;
     }
     setState(() {
       if (widget.layout == _Layout.phone) _pad = false;
-      _target = -1;
+      _aim(-1);
     });
     await showPickerPanel(
       context,
@@ -710,7 +721,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   void _removeLine(int index) => setState(() {
     _lines.removeAt(index).amount.dispose();
-    _target = -1;
+    _aim(-1);
     if (_lines.isEmpty) _split = false;
   });
 
@@ -718,7 +729,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     final rest = _rest;
     if (rest <= 0 || _lines.isEmpty) return;
     final last = _lines.last;
-    setState(() => last.amount.text = _typed(last.cents + rest));
+    setState(() {
+      last.amount.text = _typed(last.cents + rest);
+      if (_target == _lines.length - 1) _lineTape = AmountTape(last.cents);
+    });
   }
 
   // Saving.
@@ -1361,10 +1375,18 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     );
   }
 
-  Widget _keypad({required bool tall}) => FormKeypad(
-    onKey: _press,
-    operator: _target < 0 ? _tape.operator : null,
-    tall: tall,
+  Widget _keypad({required bool tall}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      // The box of the whole amount shows its own.
+      if (_target >= 0) TapeLines(_lineTape),
+      AmountKeypad(
+        onKey: _press,
+        operator: (_target < 0 ? _tape : _lineTape).operator,
+        tall: tall,
+      ),
+    ],
   );
 
   Widget _phone(BuildContext context, BudgetData data) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -79,6 +81,9 @@ class MovePanel extends ConsumerStatefulWidget {
 
 class _MovePanelState extends ConsumerState<MovePanel> {
   final _entry = TextEditingController();
+
+  /// The amount as typed on the keypad of a touch screen.
+  var _tape = const AmountTape(0);
   String? _from;
   String? _to;
 
@@ -126,7 +131,7 @@ class _MovePanelState extends ConsumerState<MovePanel> {
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
-    setState(() {});
+    setState(() => _tape = AmountTape(cents));
   }
 
   @override
@@ -144,11 +149,13 @@ class _MovePanelState extends ConsumerState<MovePanel> {
     }
     final from = _side(budget, _from) ?? _side(budget, _pool)!;
     final to = _side(budget, _to);
-    final amount = parseCents(_entry.text) ?? 0;
+    final touch = context.metrics.touch;
+    final amount = touch
+        ? math.max(0, _tape.total)
+        : parseCents(_entry.text) ?? 0;
     final movable = from.available > 0 ? from.available : 0;
     final valid = to != null && _from != _to && amount > 0 && amount <= movable;
     final c = context.colors;
-    final touch = context.metrics.touch;
     final tooMuch = amount > movable
         ? l10n.budgetOnlyMovable(formatCents(movable))
         : null;
@@ -209,7 +216,7 @@ class _MovePanelState extends ConsumerState<MovePanel> {
                   ],
                 ),
                 if (touch) ...[
-                  AmountDisplay(amount),
+                  AmountDisplay(amount, tape: _tape),
                   if (tooMuch != null)
                     Text(
                       tooMuch,
@@ -241,7 +248,14 @@ class _MovePanelState extends ConsumerState<MovePanel> {
                     ],
                   ),
                 if (touch)
-                  AmountKeypad(onKey: (key) => _fill(typeCents(amount, key))),
+                  AmountKeypad(
+                    operator: _tape.operator,
+                    onKey: (key) => switch (key) {
+                      AmountKeypad.done => apply(),
+                      AmountKeypad.cancel => Navigator.of(context).pop(),
+                      _ => setState(() => _tape = _tape.press(key)),
+                    },
+                  ),
                 if (to != null)
                   Column(
                     children: [

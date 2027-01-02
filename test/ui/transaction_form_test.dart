@@ -13,6 +13,7 @@ import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/data/database.dart';
 import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/theme/pecule_theme.dart';
+import 'package:pecule/ui/budget/keypad.dart';
 import 'package:pecule/ui/labels.dart';
 import 'package:pecule/ui/panel.dart';
 import 'package:pecule/ui/transactions/form_parts.dart';
@@ -107,7 +108,7 @@ void main() {
     _phone,
     (tester) async {
       await _openForm(tester);
-      expect(find.byType(FormKeypad), findsOneWidget);
+      expect(find.byType(AmountKeypad), findsOneWidget);
       await typeKeys(tester, '1250');
       expect(find.text('−12,50\u00A0€'), findsOneWidget);
 
@@ -125,7 +126,7 @@ void main() {
       await tapOn(tester, _label(l10n.commonDone));
       expect(find.text('− ${formatCents(100)}'), findsNothing);
       expect(find.text('−14,50\u00A0€'), findsOneWidget);
-      expect(find.byType(FormKeypad), findsNothing);
+      expect(find.byType(AmountKeypad), findsNothing);
 
       await tapOn(tester, find.text('Entrée'));
       final income = find.text('+14,50\u00A0€');
@@ -137,6 +138,10 @@ void main() {
       await tapOn(tester, find.byType(AmountBox));
       await typeKeys(tester, '7');
       expect(find.text('+0,07\u00A0€'), findsOneWidget);
+      // The cross puts back the amount it found.
+      await tapOn(tester, _label(l10n.commonDropAmount));
+      expect(find.byType(AmountKeypad), findsNothing);
+      expect(income, findsOneWidget);
     },
   );
 
@@ -342,7 +347,10 @@ void main() {
       expect(_row('Abonnements'), findsOneWidget);
       await pickPayee(tester, 'Carrefour');
       await tapOn(tester, courses);
-      await typeKeys(tester, '2000');
+      await typeKeys(tester, '500');
+      await tapOn(tester, _label(l10n.commonDropAmount));
+      await tapOn(tester, courses);
+      await typeKeys(tester, '1500+500=');
       await pickPayee(tester, 'Netflix');
       expect(_row(l10n.transactionSplitValue(2)), findsOneWidget);
 
@@ -746,7 +754,7 @@ void main() {
       final dialog = find.byType(Dialog);
       final form = find.descendant(of: dialog, matching: find.byType(Column));
       expect(tester.getSize(form.first), const Size(640, 640));
-      final keypad = tester.getRect(find.byType(FormKeypad));
+      final keypad = tester.getRect(find.byType(AmountKeypad));
       expect(keypad.left, greaterThan(tester.getRect(_row('Tiers')).right));
       expect(find.text(l10n.transactionSaveAndNew), findsNothing);
 

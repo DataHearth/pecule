@@ -119,7 +119,7 @@
   "commonAccount": "Compte",
   "commonAmount": "Montant",
   "commonToReview": "À valider",
-  "commonChangeSign": "Changer le signe",
+  "commonDropAmount": "Annuler la saisie",
   "commonEraseDigit": "Effacer le dernier chiffre",
   "commonLeftToAssign": "Reste à attribuer",
   "commonChooseCategory": "Choisir une catégorie",

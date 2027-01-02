@@ -357,7 +357,7 @@ void main() {
     await tapOn(tester, find.text(l10n.accountsLoanTerms));
     expect(find.text('5,9'), findsOneWidget);
     expect(find.text('17,40'), findsOneWidget);
-    await typeCentsIn(tester, field(l10n.accountsLoanOther), '200-');
+    await typeCentsIn(tester, field(l10n.accountsLoanOther), '-200');
     await tapOn(tester, find.text('Enregistrer'));
     await tapOn(tester, find.bySemanticsLabel('Gérer le compte'));
     await tapOn(tester, find.text(l10n.accountsLoanTerms));

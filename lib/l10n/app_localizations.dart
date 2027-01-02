@@ -315,11 +315,11 @@ abstract class AppLocalizations {
   /// **'À valider'**
   String get commonToReview;
 
-  /// No description provided for @commonChangeSign.
+  /// No description provided for @commonDropAmount.
   ///
   /// In fr, this message translates to:
-  /// **'Changer le signe'**
-  String get commonChangeSign;
+  /// **'Annuler la saisie'**
+  String get commonDropAmount;
 
   /// No description provided for @commonEraseDigit.
   ///

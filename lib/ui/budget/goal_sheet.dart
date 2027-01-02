@@ -120,6 +120,9 @@ class _GoalPanelState extends ConsumerState<GoalPanel> {
   final _amount = TextEditingController();
   var _tape = const AmountTape(0);
 
+  /// The amount the keypad found, which its cross puts back.
+  var _kept = 0;
+
   /// The keypad is unfolded.
   var _pad = false;
   String? _kind;
@@ -136,6 +139,13 @@ class _GoalPanelState extends ConsumerState<GoalPanel> {
     _amount.dispose();
     super.dispose();
   }
+
+  /// Folds the keypad, or unfolds it, on [cents].
+  void _fold(int cents, {bool open = false}) => setState(() {
+    _tape = AmountTape(cents);
+    _kept = cents;
+    _pad = open;
+  });
 
   Month _defaultDue(String kind, Month month) =>
       month.plus(kind == 'yearly' ? _every : 6);
@@ -162,6 +172,7 @@ class _GoalPanelState extends ConsumerState<GoalPanel> {
       if (category.goalAmount case final amount?) {
         _amount.text = entryCents(amount);
         _tape = AmountTape(amount);
+        _kept = amount;
       } else {
         _pad = true;
       }
@@ -170,7 +181,9 @@ class _GoalPanelState extends ConsumerState<GoalPanel> {
     final dated = kind == 'yearly' || kind == 'target';
     final due = dated ? _due ?? _defaultDue(kind, month) : null;
     final touch = m.touch;
-    final amount = touch ? _tape.total : parseCents(_amount.text) ?? 0;
+    final amount = touch
+        ? math.max(0, _tape.total)
+        : parseCents(_amount.text) ?? 0;
     final amountLabel = _kinds.firstWhere((k) => k.$1 == kind).$4;
     final snoozed = _snooze
         ? month.key
@@ -291,15 +304,19 @@ class _GoalPanelState extends ConsumerState<GoalPanel> {
                         typing: _pad,
                         income: false,
                         shake: 0,
-                        onTap: () => setState(() => _pad = !_pad),
+                        onTap: () => _fold(amount, open: !_pad),
                       ),
                       Fold(
                         open: _pad,
                         child: Padding(
                           padding: const EdgeInsets.only(top: 10),
                           child: AmountKeypad(
-                            onKey: (key) =>
-                                setState(() => _tape = _tape.press(key)),
+                            operator: _tape.operator,
+                            onKey: (key) => switch (key) {
+                              AmountKeypad.done => _fold(amount),
+                              AmountKeypad.cancel => _fold(_kept),
+                              _ => setState(() => _tape = _tape.press(key)),
+                            },
                           ),
                         ),
                       ),

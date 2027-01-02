@@ -167,7 +167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonToReview => 'To review';
 
   @override
-  String get commonChangeSign => 'Change the sign';
+  String get commonDropAmount => 'Drop this amount';
 
   @override
   String get commonEraseDigit => 'Delete the last digit';

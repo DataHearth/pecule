@@ -5,6 +5,7 @@ import 'package:pecule/data/budget_repository.dart';
 import 'package:pecule/import/classify.dart';
 import 'package:pecule/import/statement.dart';
 import 'package:pecule/theme/pecule_theme.dart';
+import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/ui/budget/move_sheet.dart';
 
 import 'harness.dart';
@@ -246,7 +247,7 @@ void main() {
       await tapOn(tester, find.text(name));
       await tapOn(tester, find.text('Couvrir'));
       await tapOn(tester, find.text('Reste à attribuer').last);
-      await tapOn(tester, find.bySemanticsLabel('Annuler'));
+      await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
     }
 
     // Nothing else is overspent: no button leads there any more.
