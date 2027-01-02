@@ -41,6 +41,7 @@ class CategoryBudget {
     required this.assigned,
     required this.activity,
     required this.need,
+    this.setAside = 0,
     this.paused = false,
   });
 
@@ -58,6 +59,9 @@ class CategoryBudget {
   /// What the goal asks to assign this month; 0 without a goal.
   final int need;
 
+  /// See [goalSetAside].
+  final int setAside;
+
   /// Whether the goal is paused this month.
   final bool paused;
 
@@ -68,6 +72,7 @@ class CategoryBudget {
     assigned: assigned,
     activity: activity,
     need: need,
+    setAside: setAside,
     paused: paused,
   );
 
@@ -98,28 +103,96 @@ class CategoryBudget {
     return hasGoal ? CategoryStatus.funded : CategoryStatus.available;
   }
 
-  /// Fill of the progress bar, 0 to 100: savings progress when on track,
-  /// otherwise what was assigned of what is needed. Spending does not empty
-  /// it: a category stays as funded as it was.
-  int get percent {
-    switch (status) {
-      case CategoryStatus.over:
-      case CategoryStatus.spent:
-      case CategoryStatus.funded:
-      case CategoryStatus.available:
-      case CategoryStatus.card:
-        return 100;
-      case CategoryStatus.empty:
-        return 0;
-      case CategoryStatus.under:
-        return (100 * assigned / need).round().clamp(0, 100);
-      case CategoryStatus.onTrack:
-        final goal = category.goalAmount!;
-        return goal <= 0 ? 100 : (100 * available / goal).round().clamp(0, 100);
-      case CategoryStatus.paused:
-        return available > 0 ? 100 : 0;
-    }
+  /// What was put towards the whole amount of the goal, spent since or not.
+  int get _towardsGoal => switch (category.goalKind) {
+    'monthly' => assigned + (category.goalRefill ? carry : 0),
+    // Without a due date, nothing says when what was set aside started.
+    'yearly' when !category.goalRefill && category.goalMonth != null =>
+      assigned + setAside,
+    _ => carry + assigned,
+  };
+
+  /// [amount] as a percentage of the goal, which is above zero.
+  int _ofGoal(int amount) =>
+      (100 * amount / category.goalAmount!).round().clamp(0, 100);
+
+  bool get _measured => !isCard && hasGoal && category.goalAmount! > 0;
+
+  /// How much of the whole goal was given, 0 to 100, and not only of what it
+  /// asks this month. Without a goal, it is all there as soon as the category
+  /// was given something.
+  int get _givenPercent {
+    if (_measured) return _ofGoal(_towardsGoal);
+    return switch (status) {
+      CategoryStatus.empty => 0,
+      CategoryStatus.paused => available > 0 ? 100 : 0,
+      _ => 100,
+    };
   }
+
+  /// What was spent beyond what the category held, on the scale of
+  /// [_givenPercent], past 100 included.
+  double get _overPercent {
+    if (isCard || available >= 0) return 0;
+    final share = _given > 0 && _givenPercent > 0
+        ? _givenPercent * -available / _given
+        // It held nothing to compare with.
+        : _measured
+        ? math.min(100, 100 * -available / category.goalAmount!)
+        : 100;
+    // However small, it has to be seen.
+    return math.max(2, share.toDouble());
+  }
+
+  /// What the bar is shrunk by, for what was overspent to fit in.
+  double get _scale {
+    final whole = (_given > 0 ? _givenPercent : 0) + _overPercent;
+    return whole > 100 ? 100 / whole : 1;
+  }
+
+  /// Fill of the progress bar, 0 to 100: what was given, then what was
+  /// overspent.
+  int get percent {
+    if (available >= 0 || isCard) return _givenPercent;
+    final given = _given > 0 ? _givenPercent : 0;
+    return ((given + _overPercent) * _scale).round();
+  }
+
+  /// The part of [percent] that was spent out of what the category held. What
+  /// follows is what is left or, once overspent, what went beyond. What a card
+  /// holds is not spent from.
+  int get spentPercent {
+    final given = _given;
+    if (isCard || given <= 0) return 0;
+    if (available < 0) return (_givenPercent * _scale).round();
+    return (percent * (given - available) / given).round().clamp(0, percent);
+  }
+
+  /// What [_givenPercent] stands for.
+  int get _given =>
+      hasGoal ? math.max(carry + assigned, _towardsGoal) : carry + assigned;
+
+  /// Where the bar is cut, 0 to 100, when the category was given its goal
+  /// several times over: one part for each, the last one with what exceeds.
+  /// Savings have a single amount to reach, and are never cut.
+  List<int> get goalCuts {
+    if (!_measured || _savesTowardsAmount || _givenPercent < 100) {
+      return const [];
+    }
+    final goal = category.goalAmount!;
+    final times = _given ~/ goal;
+    // Beyond, the parts would be too thin to be counted.
+    if (times > 12) return const [];
+    return [
+      for (var i = 1; i < times; i++)
+        (100 * i * goal / _given * _scale).round(),
+    ];
+  }
+
+  /// How much of the goal is reached, 0 to 100: savings that were spent are to
+  /// be saved again.
+  int get reached =>
+      _measured && _savesTowardsAmount ? _ofGoal(available) : percent;
 }
 
 class GroupBudget {
@@ -640,19 +713,16 @@ BudgetMonth computeBudget(
         toAssign += activity[(c.id, m)] ?? 0;
         continue;
       }
+      final setAside = m == month
+          ? goalSetAside(c, m, (m) => assigned[(c.id, m)] ?? 0)
+          : 0;
       final line = CategoryBudget(
         category: c,
         carry: carry[c.id]!,
         assigned: assigned[(c.id, m)] ?? 0,
         activity: activity[(c.id, m)] ?? 0,
-        need: m == month
-            ? goalNeed(
-                c,
-                m,
-                carry[c.id]!,
-                setAside: goalSetAside(c, m, (m) => assigned[(c.id, m)] ?? 0),
-              )
-            : 0,
+        need: m == month ? goalNeed(c, m, carry[c.id]!, setAside: setAside) : 0,
+        setAside: setAside,
         paused:
             c.goalKind != null &&
             c.goalAmount != null &&

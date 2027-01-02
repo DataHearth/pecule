@@ -31,6 +31,19 @@ abstract interface class Notices {
   /// Leads to the place where the system allows them.
   Future<void> openSettings();
 
+  /// Tells the system every kind there is, for the user to set each apart there
+  /// without waiting for a first one.
+  Future<void> declare();
+
+  /// Whether the system shows the one that stays while the other devices can
+  /// sync with this one. Null where there is none, or where it only goes with
+  /// all the others.
+  Future<bool?> syncAllowed();
+
+  /// Leads to the place where the system shows or hides that one: Android
+  /// leaves it to the user alone.
+  Future<void> openSyncSettings();
+
   Future<void> show(Notice notice);
 
   /// Takes back those of [kind] still on display.
@@ -103,19 +116,55 @@ class AndroidNotices implements Notices {
   Future<bool> ask() async => (await _channel.invokeMethod<bool>('ask'))!;
 
   @override
-  Future<void> openSettings() => _channel.invokeMethod('openSettings');
+  Future<void> openSettings() async {
+    await declare();
+    await _channel.invokeMethod<void>('openSettings');
+  }
 
   @override
-  Future<void> show(Notice notice) => _channel.invokeMethod('show', {
-    'kind': notice.kind.name,
-    'channel': switch (notice.kind) {
-      NoticeKind.review => l10n.commonToReview,
-      NoticeKind.bank => l10n.noticesBanks,
+  Future<void> declare() => declareChannels();
+
+  /// Creates the channels of the notifications, or renames them in the language
+  /// of the moment. One has to exist before a notification goes through it.
+  static Future<void> declareChannels() => _channel.invokeMethod('declare', [
+    for (final kind in NoticeKind.values)
+      {
+        'id': kind.name,
+        'name': switch (kind) {
+          NoticeKind.review => l10n.commonToReview,
+          NoticeKind.bank => l10n.noticesBanks,
+        },
+        'description': switch (kind) {
+          NoticeKind.review => l10n.noticesReviewDesc,
+          NoticeKind.bank => l10n.noticesBanksDesc,
+        },
+      },
+    {
+      'id': 'background_sync',
+      'name': l10n.syncBackgroundChannel,
+      'description': l10n.noticesSyncDesc,
     },
-    'tag': notice.tag,
-    'title': notice.title,
-    'text': notice.text,
-  });
+  ]);
+
+  @override
+  Future<bool?> syncAllowed() => _channel.invokeMethod('syncAllowed');
+
+  @override
+  Future<void> openSyncSettings() async {
+    await declare();
+    await _channel.invokeMethod<void>('openSyncSettings');
+  }
+
+  @override
+  Future<void> show(Notice notice) async {
+    await declare();
+    await _channel.invokeMethod<void>('show', {
+      'kind': notice.kind.name,
+      'tag': notice.tag,
+      'title': notice.title,
+      'text': notice.text,
+    });
+  }
 
   @override
   Future<void> withdraw(NoticeKind kind) =>
@@ -166,6 +215,15 @@ class LinuxNotices implements Notices {
 
   @override
   Future<void> openSettings() async {}
+
+  @override
+  Future<void> declare() async {}
+
+  @override
+  Future<bool?> syncAllowed() async => null;
+
+  @override
+  Future<void> openSyncSettings() async {}
 
   @override
   Future<void> lookRegularly(bool on) async {}

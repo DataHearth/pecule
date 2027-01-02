@@ -178,7 +178,7 @@ void main() {
     );
 
     await typeKeys(tester, '5');
-    await tapOn(tester, find.bySemanticsLabel('Annuler'));
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
     expect(find.text('Dépassement de ${formatCents(10760)}'), findsOneWidget);
     await scrollToTop(tester);
     expect(find.text(formatCents(16400)), findsOneWidget);
@@ -241,7 +241,7 @@ void main() {
     var last = top();
     final open = last;
 
-    await tester.tap(find.bySemanticsLabel('Annuler'));
+    await tester.tap(find.bySemanticsLabel(l10n.commonDropAmount));
     await tester.pump();
     expect(top(), moreOrLessEquals(open, epsilon: 1));
     for (var i = 0; i < 3; i++) {
@@ -261,7 +261,7 @@ void main() {
     await typeKeys(tester, '40000');
     await reveal(tester, find.text('Restaurants'));
     await settle(tester);
-    await tester.tap(find.bySemanticsLabel('Annuler'));
+    await tester.tap(find.bySemanticsLabel(l10n.commonDropAmount));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
     expect(find.byType(AssignPad), findsOneWidget);
@@ -284,7 +284,7 @@ void main() {
     expect(find.text(formatCents(19793)), findsOneWidget);
     expect(find.text('À attribuer : ${formatCents(16400)}'), findsOneWidget);
 
-    await tapOn(tester, find.bySemanticsLabel('Annuler'));
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
     expect(find.text(formatCents(17793)), findsOneWidget);
     expect(find.textContaining('À attribuer :'), findsNothing);
   });
@@ -299,7 +299,7 @@ void main() {
     expect(find.text('380,00 + 20,00'), findsNothing);
     expect(find.text(formatCents(40000)), findsOneWidget);
     // Nothing is assigned yet.
-    await tapOn(tester, find.bySemanticsLabel('Annuler'));
+    await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
     await scrollToTop(tester);
     expect(find.text(formatCents(18400)), findsOneWidget);
 
@@ -349,7 +349,7 @@ void main() {
       expect(offer, findsOneWidget);
       await tapOn(tester, offer);
       expect(offer, findsNothing);
-      await tapOn(tester, find.bySemanticsLabel('Annuler'));
+      await tapOn(tester, find.bySemanticsLabel(l10n.commonDropAmount));
 
       await tapOn(tester, find.text('Cadeaux'));
       await tapOn(tester, _onPad(find.text(l10n.budgetFill)));
@@ -610,32 +610,29 @@ void main() {
     expect(find.text('Loyer'), findsNothing);
   });
 
-  testApp(
-    'a category spent to the last cent is darker than one with money left',
-    _phone,
-    (tester) async {
-      Color bar(String category) => tester
-          .widget<Meter>(
-            find.descendant(
-              of: find
-                  .ancestor(
-                    of: find.text(category),
-                    matching: find.byType(Column),
-                  )
-                  .first,
-              matching: find.byType(Meter),
-            ),
-          )
-          .color;
+  testApp('the bar of a category is striped where it was spent', _phone, (
+    tester,
+  ) async {
+    Meter bar(String category) => tester.widget<Meter>(
+      find.descendant(
+        of: find
+            .ancestor(of: find.text(category), matching: find.byType(Column))
+            .first,
+        matching: find.byType(Meter),
+      ),
+    );
 
-      final c = PeculeColors.of(Brightness.light);
-      expect(bar('Électricité'), c.accent);
-      final spent = HSLColor.fromColor(bar('Loyer'));
-      final accent = HSLColor.fromColor(c.accent);
-      expect(spent.lightness, lessThan(accent.lightness * 0.7));
-      expect(spent.hue, closeTo(accent.hue, 3));
-    },
-  );
+    final c = PeculeColors.of(Brightness.light);
+    for (final (category, spent) in [
+      ('Loyer', 100),
+      ('Électricité', 80),
+      ('Santé', 0),
+    ]) {
+      final meter = bar(category);
+      expect((meter.percent, meter.spent), (100, spent), reason: category);
+      expect(meter.color, c.accent);
+    }
+  });
 
   testApp('folding a group hides its categories', _phone, (tester) async {
     await tapOn(tester, find.text('CHARGES FIXES'));
@@ -820,7 +817,7 @@ void main() {
     platform: TargetPlatform.linux,
     (tester) async {
       final c = tester.element(find.text('Santé')).colors;
-      (int, Color, Color?) look(String category) {
+      (int, int, Color, Color?) look(String category) {
         final row = find
             .ancestor(of: find.text(category), matching: find.byType(Tappable))
             .first;
@@ -835,16 +832,18 @@ void main() {
         );
         return (
           meter.percent,
+          meter.spent,
           meter.color,
           (tag.decoration! as BoxDecoration).color,
         );
       }
 
       // Nothing spent yet, some of it, and all of it.
-      expect(look('Santé'), (100, c.accent, c.okBackground));
-      expect(look('Courses'), (100, c.accent, c.okBackground));
-      expect(look('Loyer'), (100, meterColor(c, CategoryStatus.spent), null));
-      expect(look('Maison'), (100, c.bad, c.badBackground));
+      expect(look('Santé'), (100, 0, c.accent, c.okBackground));
+      expect(look('Courses'), (100, 53, c.accent, c.okBackground));
+      expect(look('Loyer'), (100, 100, c.accent, null));
+      // Given half of what it asks for, then a little overspent.
+      expect(look('Maison'), (55, 50, c.accent, c.badBackground));
     },
   );
 

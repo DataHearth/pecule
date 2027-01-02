@@ -23,6 +23,9 @@ import io.flutter.plugin.common.MethodChannel
 private const val TAG = "Notices"
 private const val EXTRA = "notice"
 
+/** The channel of the notification of BackgroundService. The others are named after their kind. */
+internal const val SYNC_CHANNEL = "background_sync"
+
 /** Apart from the one of BackgroundService. */
 private const val NOTIFICATION = 2
 
@@ -52,6 +55,15 @@ class Notices(
             "ask" -> ask(result)
             "openSettings" -> {
                 openSettings()
+                result.success(null)
+            }
+            "declare" -> {
+                declare(call.arguments())
+                result.success(null)
+            }
+            "syncAllowed" -> result.success(syncAllowed())
+            "openSyncSettings" -> {
+                openSyncSettings()
                 result.success(null)
             }
             "show" -> {
@@ -114,13 +126,43 @@ class Notices(
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    private fun declare(channels: List<Map<String, String>>?) {
+        manager.createNotificationChannelsCompat(
+            channels!!.map {
+                val id = it.getValue("id")
+                val importance =
+                    if (id == SYNC_CHANNEL) {
+                        NotificationManagerCompat.IMPORTANCE_LOW
+                    } else {
+                        NotificationManagerCompat.IMPORTANCE_DEFAULT
+                    }
+                NotificationChannelCompat.Builder(id, importance)
+                    .setName(it.getValue("name"))
+                    .setDescription(it.getValue("description"))
+                    .build()
+            },
+        )
+    }
+
+    /** Null before Android 8, which knows no channels. */
+    private fun syncAllowed(): Boolean? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        val channel = manager.getNotificationChannelCompat(SYNC_CHANNEL) ?: return true
+        return channel.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
+
+    private fun openSyncSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return openSettings()
+        context.startActivity(
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, SYNC_CHANNEL)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
     private fun show(call: MethodCall) {
         val kind = call.argument<String>("kind")!!
-        manager.createNotificationChannel(
-            NotificationChannelCompat.Builder(kind, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                .setName(call.argument<String>("channel")!!)
-                .build(),
-        )
         val text = call.argument<String>("text")
         val notification =
             NotificationCompat.Builder(context, kind)

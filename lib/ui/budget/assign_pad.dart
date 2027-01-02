@@ -12,9 +12,9 @@ import '../../core/month.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pecule_theme.dart';
 import '../icons.dart';
-import '../transactions/form_parts.dart';
 import '../widgets.dart';
 import 'assign_sheet.dart';
+import 'keypad.dart';
 import 'move_sheet.dart';
 
 /// Types what a category is assigned, on a keypad under the budget. Leaving
@@ -96,9 +96,9 @@ class AssignPadState extends ConsumerState<AssignPad> {
   }
 
   void _press(String key) {
-    if (key == FormKeypad.done) {
+    if (key == AmountKeypad.done) {
       _done();
-    } else if (key == FormKeypad.cancel) {
+    } else if (key == AmountKeypad.cancel) {
       widget.onClose();
     } else {
       _type(_tape.press(key));
@@ -110,7 +110,7 @@ class AssignPadState extends ConsumerState<AssignPad> {
     final key = switch (event.logicalKey) {
       LogicalKeyboardKey.backspace => CalcKey.erase,
       LogicalKeyboardKey.enter ||
-      LogicalKeyboardKey.numpadEnter => FormKeypad.done,
+      LogicalKeyboardKey.numpadEnter => AmountKeypad.done,
       _ => switch (event.character) {
         '+' => CalcKey.plus,
         '-' || '−' => CalcKey.minus,
@@ -277,12 +277,7 @@ class AssignPadState extends ConsumerState<AssignPad> {
           ],
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: FormKeypad(
-              onKey: _press,
-              operator: _tape.operator,
-              tall: false,
-              cancels: true,
-            ),
+            child: AmountKeypad(onKey: _press, operator: _tape.operator),
           ),
         ],
       ),

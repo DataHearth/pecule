@@ -19,6 +19,9 @@ class _NoticesSectionState extends ConsumerState<NoticesSection> {
   late final AppLifecycleListener _lifecycle;
   var _allowed = true;
 
+  /// See [Notices.syncAllowed].
+  bool? _sync;
+
   Notices get _notices => ref.read(noticesProvider)!;
 
   @override
@@ -37,7 +40,12 @@ class _NoticesSectionState extends ConsumerState<NoticesSection> {
 
   Future<void> _read() async {
     final allowed = await _notices.allowed();
-    if (mounted) setState(() => _allowed = allowed);
+    final sync = await _notices.syncAllowed();
+    if (!mounted) return;
+    setState(() {
+      _allowed = allowed;
+      _sync = sync;
+    });
   }
 
   Future<void> _set(String key, bool on) async {
@@ -58,7 +66,7 @@ class _NoticesSectionState extends ConsumerState<NoticesSection> {
   @override
   Widget build(BuildContext context) {
     final prefs = ref.watch(prefsProvider);
-    return SettingsBlock(
+    final what = SettingsBlock(
       title: l10n.noticesWhat,
       note: _notices.looksWhenClosed
           ? l10n.noticesWhenClosed
@@ -85,6 +93,34 @@ class _NoticesSectionState extends ConsumerState<NoticesSection> {
           description: l10n.noticesBanksDesc,
           value: prefs.noticesBanks,
           onChanged: (on) => _set('notices_banks', on),
+        ),
+      ],
+    );
+    final sync = _sync;
+    // Blocked with all the others, it has nothing of its own to set.
+    if (sync == null || !_allowed) return what;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 20,
+      children: [
+        what,
+        SettingsBlock(
+          title: l10n.settingsSync,
+          note: l10n.noticesSyncNote,
+          children: [
+            SettingRow(
+              label: l10n.syncBackgroundChannel,
+              description: sync ? l10n.noticesSyncDesc : l10n.noticesSyncHidden,
+              trailing: RowButton(
+                label: sync ? l10n.commonHide : l10n.commonShow,
+                semanticLabel: l10n.commonLabelValue(
+                  l10n.syncBackgroundChannel,
+                  sync ? l10n.commonHide : l10n.commonShow,
+                ),
+                onTap: _notices.openSyncSettings,
+              ),
+            ),
+          ],
         ),
       ],
     );

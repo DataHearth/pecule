@@ -318,6 +318,38 @@ void main() {
       );
     });
 
+    test('fills its bar with the share of the whole goal', () {
+      // Funded for December, yet far from the whole amount.
+      final funded = line(
+        due: '2027-02',
+        assigned: {'2026-10': 7000, '2026-12': 2600},
+      );
+      expect((funded.status, funded.percent), (CategoryStatus.funded, 80));
+      final under = line(
+        due: '2027-02',
+        assigned: {'2026-10': 6000, '2026-12': 600},
+      );
+      expect((under.status, under.percent), (CategoryStatus.under, 55));
+      // What the previous term was assigned is left out, and what was spent
+      // still counts, unless the goal refills.
+      const spent = {'2026-10': 6000, '2026-12': 3000};
+      expect(line(due: '2026-11', assigned: {'2026-11': 12000}).percent, 0);
+      expect(line(due: '2027-02', assigned: spent, spent: 3000).percent, 75);
+      expect(
+        line(
+          due: '2027-02',
+          assigned: spent,
+          spent: 3000,
+          refill: true,
+        ).percent,
+        50,
+      );
+      expect(
+        line(due: '2027-02', assigned: spent).assigning(6000).percent,
+        100,
+      );
+    });
+
     test('follows its own pace', () {
       const paid = {'2025-06': 6000, '2026-08': 3000};
       // Every two years: what 2025 gave still counts.
@@ -351,6 +383,9 @@ void main() {
     ).categories.single;
     expect(trip.need, 12250);
     expect((trip.status, trip.percent), (CategoryStatus.onTrack, 43));
+    // Behind for the month, it still shows all that is saved.
+    final behind = trip.assigning(0);
+    expect((behind.status, behind.percent), (CategoryStatus.under, 35));
   });
 
   test('status without a goal follows what is left', () {
@@ -366,6 +401,110 @@ void main() {
     expect(line(0, 0).percent, 0);
     expect(line(6000, 0).percent, 100);
     expect(line(6000, -2450).percent, 100);
+  });
+
+  test('the bar tells what was spent of what was given', () {
+    (int, int, int) bar(
+      int carry,
+      int assigned,
+      int spent, {
+      String? kind,
+      int? goal,
+      String? due,
+    }) {
+      final line = _budget(
+        categories: [
+          _category('c', goalKind: kind, goalAmount: goal, goalMonth: due),
+        ],
+        assignments: [
+          _assign('c', '2026-11', carry),
+          _assign('c', '2026-12', assigned),
+        ],
+        transactions: [
+          if (spent != 0) _txn('2026-12-02', -spent, category: 'c'),
+        ],
+      ).categories.single;
+      return (line.percent, line.spentPercent, line.reached);
+    }
+
+    expect(bar(0, 0, 0), (0, 0, 0));
+    expect(bar(0, 6000, 1500), (100, 25, 100));
+    expect(bar(0, 4000, 1000, kind: 'monthly', goal: 8000), (50, 13, 50));
+    // What was carried over is spent from as well.
+    expect(bar(2000, 8000, 5000, kind: 'monthly', goal: 8000), (100, 50, 100));
+    expect(bar(6000, 2000, 2000, kind: 'yearly', goal: 10000, due: '2027-04'), (
+      80,
+      20,
+      80,
+    ));
+    // Savings once spent are no longer reached.
+    expect(bar(6000, 2000, 2000, kind: 'target', goal: 10000, due: '2027-04'), (
+      80,
+      20,
+      60,
+    ));
+    expect(bar(0, 4000, 4000, kind: 'balance', goal: 4000), (100, 100, 0));
+  });
+
+  test('the bar ends with what was overspent', () {
+    /// Its fill, the part spent out of what was given, and its cuts.
+    List<int> bar(int assigned, int spent, {int? goal}) {
+      final line = _budget(
+        categories: [
+          _category(
+            'c',
+            goalKind: goal == null ? null : 'monthly',
+            goalAmount: goal,
+          ),
+        ],
+        assignments: [_assign('c', '2026-12', assigned)],
+        transactions: [_txn('2026-12-02', -spent, category: 'c')],
+      ).categories.single;
+      return [line.percent, line.spentPercent, ...line.goalCuts];
+    }
+
+    // Short of its goal, it goes on past what was given.
+    expect(bar(4000, 5000, goal: 10000), [50, 40]);
+    // Past the goal, everything shrinks to fit.
+    expect(bar(8000, 10000, goal: 8000), [100, 80]);
+    expect(bar(8000, 10000, goal: 4000), [100, 80, 40]);
+    expect(bar(6000, 8000), [100, 75]);
+    // Nothing was given: all of it is too much.
+    expect(bar(0, 5000), [100, 0]);
+    expect(bar(0, 5000, goal: 10000), [50, 0]);
+    // However small, it is seen.
+    expect(bar(10000, 10001, goal: 10000), [100, 98]);
+  });
+
+  test('the bar is cut in as many parts as goals were given', () {
+    List<int> cuts(int carry, int assigned, {String kind = 'monthly'}) =>
+        _budget(
+          categories: [
+            _category(
+              'c',
+              goalKind: kind,
+              goalAmount: 1000,
+              goalMonth: kind == 'yearly' ? '2027-04' : null,
+            ),
+          ],
+          assignments: [
+            _assign('c', '2026-11', carry),
+            _assign('c', '2026-12', assigned),
+          ],
+        ).categories.single.goalCuts;
+
+    expect(cuts(0, 1000), isEmpty);
+    expect(cuts(0, 1900), isEmpty);
+    expect(cuts(0, 2000), [50]);
+    expect(cuts(1000, 1000), [50]);
+    expect(cuts(0, 3000), [33, 67]);
+    // What exceeds goes with the last part.
+    expect(cuts(0, 2500), [40]);
+    // This month still lacks its own.
+    expect(cuts(2000, 500), isEmpty);
+    expect(cuts(1500, 500, kind: 'yearly'), [50]);
+    expect(cuts(0, 3000, kind: 'balance'), isEmpty);
+    expect(cuts(0, 50000), isEmpty);
   });
 
   test('hidden categories are not listed but still count', () {

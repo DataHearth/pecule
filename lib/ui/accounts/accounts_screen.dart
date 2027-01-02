@@ -1244,7 +1244,7 @@ class _Tables extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
                     child: Text(
-                      closedOpen ? l10n.accountsHide : l10n.commonShow,
+                      closedOpen ? l10n.commonHide : l10n.commonShow,
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -1463,7 +1463,7 @@ class _Preview extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: linked ? c.okBackground : c.surfaceMuted,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 linked ? l10n.accountsSynced : l10n.accountsManual,

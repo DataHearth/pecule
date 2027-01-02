@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
+import 'notices.dart';
 
 /// Answered by MainActivity.
 const _channel = MethodChannel('io.github.datahearth.pecule/background');
@@ -24,8 +25,8 @@ Future<bool> _keepRunning(bool on) async {
       await _channel.invokeMethod<void>('stop');
       return false;
     }
+    await AndroidNotices.declareChannels();
     return (await _channel.invokeMethod<bool>('start', {
-      'channel': l10n.syncBackgroundChannel,
       'title': l10n.syncBackgroundTitle,
     }))!;
   } on PlatformException catch (error) {

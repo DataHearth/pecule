@@ -19,6 +19,7 @@ import 'package:pecule/data/journal.dart';
 import 'package:pecule/import/rules.dart';
 import 'package:pecule/l10n/l10n.dart';
 import 'package:pecule/theme/pecule_theme.dart';
+import 'package:pecule/ui/budget/keypad.dart';
 import 'package:pecule/ui/panel.dart';
 import 'package:pecule/ui/labels.dart';
 import 'package:pecule/ui/review/review_parts.dart';
@@ -371,6 +372,20 @@ void main() {
       await typeCentsIn(tester, _field(l10n.settingsOptional).first, '5000');
       await typeCentsIn(tester, _field(l10n.settingsOptional).last, '10000');
       expect(find.text(l10n.settingsRuleCatches(2)), findsOneWidget);
+
+      // The cross puts back what the field held, the tick keeps a calculation.
+      await tapOn(tester, _label(l10n.commonDone));
+      await typeCentsIn(tester, _field(l10n.settingsOptional).last, '1');
+      await tapOn(tester, _label(l10n.commonDropAmount));
+      expect(find.text('100,00'), findsOneWidget);
+      expect(find.byType(AmountKeypad).hitTestable(), findsNothing);
+      await typeCentsIn(
+        tester,
+        _field(l10n.settingsOptional).last,
+        '9000+1000=',
+      );
+      expect(find.text('100,00'), findsOneWidget);
+      expect(find.byType(AmountKeypad).hitTestable(), findsNothing);
 
       await tapOn(tester, find.text(l10n.commonSave));
       final summary = [

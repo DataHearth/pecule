@@ -86,6 +86,10 @@ A closed app only reads the banks of the budget it opens on, and from the device
 that holds the key of the Enable Banking application. The lines enter the budget
 the next time it opens.
 
+On Android, each kind of notification has a channel of its own: the one that
+stays while the other devices can sync with this one can be hidden without
+losing the rest, nor the sync.
+
 ## NixOS
 
 The flake provides the Linux app, which `nix run github:DataHearth/pecule`

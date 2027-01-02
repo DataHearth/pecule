@@ -167,7 +167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonToReview => 'To review';
 
   @override
-  String get commonChangeSign => 'Change the sign';
+  String get commonDropAmount => 'Drop this amount';
 
   @override
   String get commonEraseDigit => 'Delete the last digit';
@@ -357,6 +357,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonShow => 'Show';
+
+  @override
+  String get commonHide => 'Hide';
 
   @override
   String get commonSearchPayee => 'Search for a payee';
@@ -648,9 +651,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountsReopen => 'Reopen';
-
-  @override
-  String get accountsHide => 'Hide';
 
   @override
   String get accountsSelected => 'Selected account';
@@ -8356,6 +8356,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noticesBanksDesc =>
       'When a consent is about to end, on the device that reads the bank.';
+
+  @override
+  String get noticesSyncDesc =>
+      'The notification that stays as long as your other devices can sync with this one.';
+
+  @override
+  String get noticesSyncHidden =>
+      'Hidden. Your other devices can still sync with this one.';
+
+  @override
+  String get noticesSyncNote =>
+      'Hiding it does not stop the sync. This is done in the settings of Android, where each kind of notification is set apart.';
 
   @override
   String get noticesWhenClosed =>

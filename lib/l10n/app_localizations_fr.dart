@@ -167,7 +167,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonToReview => 'À valider';
 
   @override
-  String get commonChangeSign => 'Changer le signe';
+  String get commonDropAmount => 'Annuler la saisie';
 
   @override
   String get commonEraseDigit => 'Effacer le dernier chiffre';
@@ -357,6 +357,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get commonShow => 'Afficher';
+
+  @override
+  String get commonHide => 'Masquer';
 
   @override
   String get commonSearchPayee => 'Rechercher un tiers';
@@ -646,9 +649,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountsReopen => 'Rouvrir';
-
-  @override
-  String get accountsHide => 'Masquer';
 
   @override
   String get accountsSelected => 'Compte sélectionné';
@@ -8400,6 +8400,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get noticesBanksDesc =>
       'Quand un consentement arrive à son terme, sur l’appareil qui interroge la banque.';
+
+  @override
+  String get noticesSyncDesc =>
+      'La notification qui reste affichée tant que vos autres appareils peuvent se synchroniser avec celui-ci.';
+
+  @override
+  String get noticesSyncHidden =>
+      'Masquée. Vos autres appareils peuvent toujours se synchroniser avec celui-ci.';
+
+  @override
+  String get noticesSyncNote =>
+      'La masquer n’arrête pas la synchronisation. Cela se fait dans les réglages d’Android, où chaque type de notification se règle à part.';
 
   @override
   String get noticesWhenClosed =>

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -95,11 +96,16 @@ class FieldKeypad extends StatefulWidget {
 }
 
 class _FieldKeypadState extends State<FieldKeypad> {
-  /// The field typed into since it got the focus. Until then, digits write a
-  /// new amount over the one it holds.
-  FocusNode? _typed;
+  /// The field typed into, the text it had when it got the focus, which the
+  /// cross puts back, and what was typed since.
+  FocusNode? _field;
+  var _kept = '';
+  var _tape = const AmountTape(0);
 
   Timer? _reveal;
+
+  FocusNode? get _focused =>
+      widget.fields.keys.where((f) => f.hasFocus).firstOrNull;
 
   @override
   void initState() {
@@ -133,11 +139,16 @@ class _FieldKeypadState extends State<FieldKeypad> {
 
   /// Scrolls to the whole keypad once it has unfolded.
   void _onFocus() {
-    setState(() => _typed = null);
+    final focus = _focused;
+    setState(() {
+      if (focus != _field && focus != null) {
+        _kept = widget.fields[focus]!.text;
+        _tape = AmountTape(_cents(_kept));
+      }
+      _field = focus;
+    });
     _reveal?.cancel();
-    if (!context.metrics.touch || !widget.fields.keys.any((f) => f.hasFocus)) {
-      return;
-    }
+    if (!context.metrics.touch || focus == null) return;
     _reveal = Timer(
       foldDuration,
       () => Scrollable.ensureVisible(
@@ -148,41 +159,55 @@ class _FieldKeypadState extends State<FieldKeypad> {
     );
   }
 
+  static int _cents(String text) => parseSignedCents(text) ?? 0;
+
+  int get _total => widget.signed ? _tape.total : math.max(0, _tape.total);
+
   void _press(FocusNode focus, String key) {
     final field = widget.fields[focus]!;
-    final cents = parseSignedCents(field.text) ?? 0;
-    var minus = field.text.startsWith('-');
-    var typed = cents.abs();
-    if (key == CalcKey.sign) {
-      minus = !minus;
-    } else if (key == CalcKey.erase || _typed == focus) {
-      typed = typeCents(typed, key);
-    } else {
-      typed = typeCents(0, key);
-      minus = minus && cents == 0;
+    if (key == AmountKeypad.done || key == AmountKeypad.cancel) {
+      if (key == AmountKeypad.cancel) {
+        field.text = _kept;
+        widget.onChanged();
+      }
+      focus.unfocus();
+      return;
     }
-    _typed = focus;
-    field.text = key == CalcKey.erase && typed == 0
-        ? ''
-        : '${minus ? '-' : ''}${entryCents(typed)}';
+    // Something else may have written in the field, as what is left to split.
+    if (_cents(field.text) != _total) _tape = AmountTape(_cents(field.text));
+    final digit = int.tryParse(key) != null;
+    setState(() => _tape = _tape.press(key));
+    if (_total == 0 && !digit) {
+      // Erased to nothing: the next amount does not keep its sign.
+      if (_tape.lines.length < 2) _tape = const AmountTape(0);
+      field.text = '';
+    } else {
+      field.text = '${_total < 0 ? '-' : ''}${entryCents(_total.abs())}';
+    }
     widget.onChanged();
   }
 
   @override
   Widget build(BuildContext context) {
     if (!context.metrics.touch) return const SizedBox();
-    final focus = widget.fields.keys.where((f) => f.hasFocus).firstOrNull;
+    final focus = _focused;
     return Fold(
       open: focus != null,
       // A mouse on it would otherwise take the focus from the field.
       child: TextFieldTapRegion(
         child: Padding(
           padding: widget.padding,
-          child: AmountKeypad(
-            signed: widget.signed,
-            onKey: (key) {
-              if (focus != null) _press(focus, key);
-            },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              TapeLines(_tape),
+              AmountKeypad(
+                operator: _tape.operator,
+                onKey: (key) {
+                  if (focus != null) _press(focus, key);
+                },
+              ),
+            ],
           ),
         ),
       ),

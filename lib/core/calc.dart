@@ -6,8 +6,6 @@ abstract final class CalcKey {
   static const plus = '+';
   static const minus = '-';
   static const equals = '=';
-  static const doubleZero = '00';
-  static const sign = '±';
 }
 
 /// Cents typed as on a till: every digit pushes the amount one place to the

@@ -1055,7 +1055,7 @@ class _WideRow extends StatelessWidget {
                               color: done == _Done.entered
                                   ? c.okBackground
                                   : c.surfaceMuted,
-                              borderRadius: BorderRadius.circular(5),
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               note,

@@ -1149,11 +1149,7 @@ class _PhoneRowState extends ConsumerState<_PhoneRow> {
                     ),
                     // Below the amount rather than beside it: every bar has
                     // the same length, whatever the amount.
-                    if (bars)
-                      Meter(
-                        percent: line.percent,
-                        color: meterColor(c, line.status),
-                      ),
+                    if (bars) CategoryMeter(line),
                     if (selected)
                       Row(
                         spacing: 12,
@@ -1768,8 +1764,7 @@ class _WideRow extends ConsumerWidget {
                   ),
                 ],
               ),
-              if (ref.watch(prefsProvider).bars)
-                Meter(percent: line.percent, color: meterColor(c, line.status)),
+              if (ref.watch(prefsProvider).bars) CategoryMeter(line),
             ],
           ),
           AssignedCell(
