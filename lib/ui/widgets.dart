@@ -334,7 +334,7 @@ class AvailableTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: padding),
       decoration: BoxDecoration(
         color: filled ? bg : null,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(height / 2),
       ),
       child: Center(
         widthFactor: 1,
