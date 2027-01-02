@@ -518,8 +518,11 @@ class _Stripes extends CustomPainter {
   /// Whether the end is as round as the one of a [Meter].
   final bool rounded;
 
-  /// From one stripe to the next, half of it being the stripe.
-  static const _step = 7.0;
+  /// From one stripe to the next.
+  static const _step = 5.0;
+
+  /// Of a stripe, along the bar.
+  static const _width = 2.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -530,8 +533,8 @@ class _Stripes extends CustomPainter {
       stripes.addPolygon([
         Offset(x, size.height),
         Offset(x + size.height, 0),
-        Offset(x + size.height + _step / 2, 0),
-        Offset(x + _step / 2, size.height),
+        Offset(x + size.height + _width, 0),
+        Offset(x + _width, size.height),
       ], true);
     }
     canvas
