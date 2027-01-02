@@ -340,7 +340,7 @@ class InfoTag extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 7, vertical: 2),
       decoration: BoxDecoration(
         color: c.infoBackground,
-        borderRadius: BorderRadius.circular(dense ? 5 : 6),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         text,

@@ -1088,7 +1088,7 @@ class _TableState extends ConsumerState<_Table> {
                       ),
                       decoration: BoxDecoration(
                         color: background,
-                        borderRadius: BorderRadius.circular(5),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         label,
