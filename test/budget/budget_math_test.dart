@@ -446,6 +446,36 @@ void main() {
     expect(bar(0, 4000, 4000, kind: 'balance', goal: 4000), (100, 100, 0));
   });
 
+  test('the bar ends with what was overspent', () {
+    /// Its fill, the part spent out of what was given, and its cuts.
+    List<int> bar(int assigned, int spent, {int? goal}) {
+      final line = _budget(
+        categories: [
+          _category(
+            'c',
+            goalKind: goal == null ? null : 'monthly',
+            goalAmount: goal,
+          ),
+        ],
+        assignments: [_assign('c', '2026-12', assigned)],
+        transactions: [_txn('2026-12-02', -spent, category: 'c')],
+      ).categories.single;
+      return [line.percent, line.spentPercent, ...line.goalCuts];
+    }
+
+    // Short of its goal, it goes on past what was given.
+    expect(bar(4000, 5000, goal: 10000), [50, 40]);
+    // Past the goal, everything shrinks to fit.
+    expect(bar(8000, 10000, goal: 8000), [100, 80]);
+    expect(bar(8000, 10000, goal: 4000), [100, 80, 40]);
+    expect(bar(6000, 8000), [100, 75]);
+    // Nothing was given: all of it is too much.
+    expect(bar(0, 5000), [100, 0]);
+    expect(bar(0, 5000, goal: 10000), [50, 0]);
+    // However small, it is seen.
+    expect(bar(10000, 10001, goal: 10000), [100, 98]);
+  });
+
   test('the bar is cut in as many parts as goals were given', () {
     List<int> cuts(int carry, int assigned, {String kind = 'monthly'}) =>
         _budget(

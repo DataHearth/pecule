@@ -288,7 +288,6 @@ InlineSpan amountSpan(String text, {TextStyle? style}) {
 
 Color meterColor(PeculeColors c, CategoryStatus status) {
   return switch (status) {
-    CategoryStatus.over => c.bad,
     CategoryStatus.under => c.warn,
     CategoryStatus.card => c.info,
     _ => c.accent,
@@ -375,13 +374,11 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
-/// What the stripes of a spent part are drawn over, on a [Meter] of [color].
-Color spentShade(Color color) => Color.lerp(color, Colors.black, 0.5)!;
-
 /// How much of its goal a category was given: what was spent of it, striped,
-/// then what is left. It is cut in as many parts as goals it was given.
+/// then what is left or, in red, what went beyond. It is cut in as many parts as
+/// goals it was given.
 class CategoryMeter extends StatelessWidget {
-  const CategoryMeter(this.line, {super.key, this.height = 5});
+  const CategoryMeter(this.line, {super.key, this.height = 6});
 
   final CategoryBudget line;
   final double height;
@@ -392,6 +389,7 @@ class CategoryMeter extends StatelessWidget {
     spent: line.spentPercent,
     cuts: line.goalCuts,
     color: meterColor(context.colors, line.status),
+    rest: line.status == CategoryStatus.over ? context.colors.bad : null,
     height: height,
   );
 }
@@ -403,6 +401,7 @@ class Meter extends StatelessWidget {
     required this.color,
     this.spent = 0,
     this.cuts = const [],
+    this.rest,
     this.height = 4,
   });
 
@@ -414,6 +413,9 @@ class Meter extends StatelessWidget {
   /// Where it is cut in parts, 0 to 100.
   final List<int> cuts;
   final Color color;
+
+  /// For what follows [spent], [color] when null.
+  final Color? rest;
   final double height;
 
   @override
@@ -431,7 +433,7 @@ class Meter extends StatelessWidget {
                 percent,
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: color,
+                    color: rest ?? color,
                     borderRadius: BorderRadius.circular(height / 2),
                   ),
                   child: const SizedBox.expand(),
@@ -442,13 +444,18 @@ class Meter extends StatelessWidget {
                   spent,
                   CustomPaint(
                     // Square where it meets what is left.
-                    painter: _Stripes(color, rounded: spent == percent),
+                    painter: _Stripes(
+                      color,
+                      // Close to the surface, for the stripes to stand out.
+                      Color.lerp(color, context.colors.surface, 0.75)!,
+                      rounded: spent == percent,
+                    ),
                     child: const SizedBox.expand(),
                   ),
                 ),
               if (cuts.isNotEmpty)
                 CustomPaint(
-                  painter: _Cuts(cuts, context.colors.surfaceMuted),
+                  painter: _Cuts(cuts, context.colors.surface),
                   child: const SizedBox.expand(),
                 ),
             ],
@@ -471,14 +478,15 @@ class Meter extends StatelessWidget {
   );
 }
 
-/// Cuts a [Meter] at [percents], down to its [track].
+/// Cuts a [Meter] at [percents], down to the [surface] it lies on.
 class _Cuts extends CustomPainter {
-  const _Cuts(this.percents, this.track);
+  const _Cuts(this.percents, this.surface);
 
   final List<int> percents;
-  final Color track;
+  final Color surface;
 
-  static const _gap = 2.0;
+  /// Wider than the space between two stripes, or it would pass for one.
+  static const _gap = 4.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -490,21 +498,22 @@ class _Cuts extends CustomPainter {
           _gap,
           size.height,
         ),
-        Paint()..color = track,
+        Paint()..color = surface,
       );
     }
   }
 
   @override
   bool shouldRepaint(_Cuts old) =>
-      !listEquals(old.percents, percents) || old.track != track;
+      !listEquals(old.percents, percents) || old.surface != surface;
 }
 
-/// Slanted stripes of [color] over its [spentShade].
+/// Slanted stripes of [color] over [under].
 class _Stripes extends CustomPainter {
-  const _Stripes(this.color, {required this.rounded});
+  const _Stripes(this.color, this.under, {required this.rounded});
 
   final Color color;
+  final Color under;
 
   /// Whether the end is as round as the one of a [Meter].
   final bool rounded;
@@ -529,13 +538,13 @@ class _Stripes extends CustomPainter {
       ..clipRRect(
         RRect.fromRectAndCorners(bar, topRight: end, bottomRight: end),
       )
-      ..drawRect(bar, Paint()..color = spentShade(color))
+      ..drawRect(bar, Paint()..color = under)
       ..drawPath(stripes, Paint()..color = color);
   }
 
   @override
   bool shouldRepaint(_Stripes old) =>
-      old.color != color || old.rounded != rounded;
+      old.color != color || old.under != under || old.rounded != rounded;
 }
 
 /// Small caps label above a block.
